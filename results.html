@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f8fa">
+    <meta name="theme-color" content="#f6f3eb">
     <meta name="description" content="Bekijk je met Yalsify gesynchroniseerde Smartschool-resultaten.">
     <title>Yalsify · Puntenoverzicht</title>
     <link rel="icon" href="icon_128.png">
@@ -11,9 +11,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
-      :root { color-scheme:light;--page:#f6f8fa;--panel:#fff;--ink:#1e2735;--muted:#647083;--line:#dce2eb;--blue:#073797;--blue-pale:#e8eefb;--orange:#f16643;--good:#28714b;--bad:#b8423c;font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility; }
+      :root { color-scheme:light;--page:#f6f3eb;--panel:#fffdf8;--ink:#263246;--muted:#6e6c63;--line:#ded8cb;--blue:#315fbd;--blue-pale:#edf1f8;--orange:#d9684a;--good:#28714b;--bad:#b8423c;font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility; }
       * { box-sizing:border-box; }
-      body { min-width:320px;min-height:100vh;margin:0;background:radial-gradient(ellipse at 82% 5%,#fff 0,transparent 34%),var(--page); }
+      body { min-width:320px;min-height:100vh;margin:0;background:var(--page); }
       button,input { font:inherit; }
       a:focus-visible,button:focus-visible,input:focus-visible { outline:3px solid #91a9df;outline-offset:2px; }
       .frame { width:min(1000px,calc(100% - 40px));margin:0 auto; }
@@ -21,7 +21,7 @@
       .brand { display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none; }
       .brand img { width:34px;height:34px;object-fit:contain; }
       .brand span { display:grid;gap:1px; }
-      .brand strong { font-family:"Space Grotesk",sans-serif;font-size:16px; }
+      .brand strong { font-family:Georgia,"Times New Roman",serif;font-size:18px; }
       .brand small { color:var(--muted);font-size:10px; }
       .back-link { color:var(--muted);font-size:12px;text-decoration:none; }
       .back-link:hover { color:var(--blue); }
@@ -32,10 +32,10 @@
       h1 { margin-bottom:7px;font-size:32px; }
       .intro { margin:0;color:var(--muted);font-size:13px;line-height:1.6; }
       .summary { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:23px 0; }
-      .summary-card { min-height:92px;padding:15px;border:1px solid var(--line);border-radius:6px;background:var(--panel); }
+      .summary-card { min-height:92px;padding:15px;border:1px solid var(--line);border-radius:3px;background:var(--panel); }
       .summary-card span { display:block;margin-bottom:8px;color:var(--muted);font-size:10px; }
       .summary-card strong { display:block;overflow:hidden;font-family:"Space Grotesk",sans-serif;font-size:20px;text-overflow:ellipsis;white-space:nowrap; }
-      .results-panel { overflow:hidden;border:1px solid var(--line);border-radius:7px;background:var(--panel);box-shadow:0 8px 26px #2639540b; }
+      .results-panel { overflow:hidden;border:1px solid var(--line);border-radius:3px;background:var(--panel); }
       .results-head { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 17px;border-bottom:1px solid var(--line); }
       .results-head h2 { margin:0;font-size:14px; }
       .results-head p { margin:4px 0 0;color:var(--muted);font-size:10px; }
@@ -53,9 +53,10 @@
       .empty-state p { max-width:540px;margin:0;color:var(--muted);font-size:12px;line-height:1.65; }
       .status { min-height:1.3em;margin:12px 0 0;color:var(--muted);font-size:11px; }
       .status.error { color:var(--bad); }
-      .button { display:inline-flex;min-height:38px;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--blue);border-radius:4px;background:var(--blue);color:#fff;font-size:11px;font-weight:650;text-decoration:none; }
+      .button { display:inline-flex;min-height:38px;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--blue);border-radius:3px;background:var(--blue);color:#fff;font-size:11px;font-weight:650;text-decoration:none; }
       .button:hover { background:#264f9f; }
       .footnote { margin:14px 0 0;color:var(--muted);font-size:10px;line-height:1.55; }
+      [hidden] { display:none !important; }
       @media(max-width:640px) {
         .frame { width:calc(100% - 24px); }
         main { padding-top:24px; }
@@ -80,7 +81,7 @@
       <main>
         <p class="eyebrow">Jouw cijfers, helder in beeld</p>
         <h1>Puntenoverzicht</h1>
-        <p class="intro">Dit overzicht toont de resultaten die je met de Yalsify-extensie vanaf Smartschool hebt gesynchroniseerd.</p>
+        <p class="intro">Dit overzicht toont de resultaten die de extensie op Smartschool bijhoudt.</p>
         <section class="summary" aria-label="Samenvatting resultaten" id="results-summary" hidden>
           <div class="summary-card"><span>Aantal resultaten</span><strong id="result-count">—</strong></div>
           <div class="summary-card"><span>Gemiddelde van beschikbare percentages</span><strong id="result-average">—</strong></div>
@@ -98,8 +99,8 @@
             </table>
           </div>
           <div class="empty-state" id="results-empty">
-            <h2>Nog geen gesynchroniseerde resultaten</h2>
-            <p>Open Smartschool met de Yalsify-extensie en start daar de synchronisatie van je punten. Daarna verschijnen je resultaten hier op dit apparaat.</p>
+            <h2>Nog geen punten opgeslagen</h2>
+            <p>Open Smartschool met de Yalsify-extensie en bekijk je resultaten. De extensie houdt ze bij; daarna verschijnen ze hier vanzelf op dit apparaat.</p>
             <a class="button" href="https://www.smartschool.be/" target="_blank" rel="noopener noreferrer">Open Smartschool ↗</a>
           </div>
         </section>
@@ -107,6 +108,7 @@
         <p class="footnote">Resultaten worden alleen op dit apparaat getoond. Controleer officiële cijfers altijd in Smartschool; dit overzicht kan punten of wegingsfactoren niet aanpassen.</p>
       </main>
     </div>
+    <script src="grades-bridge.js" defer></script>
     <script src="results-page.js" defer></script>
   </body>
 </html>

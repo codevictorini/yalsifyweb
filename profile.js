@@ -5526,28 +5526,28 @@ function gpInstallHomePomodoro() {
   const shadow = host.attachShadow({ mode: "open" });
   shadow.innerHTML = `
     <style>
-      :host { display:block; margin:0 0 12px; color:#343a40; font-family:inherit; font-size:14px; line-height:1.45; }
+      :host { display:block; margin:0 0 12px; color:#263246; font-family:inherit; font-size:14px; line-height:1.45; }
       * { box-sizing:border-box; }
-      .card { overflow:hidden; border:1px solid #d6d8da; border-radius:5px; background:#f5f6f7; }
+      .card { overflow:hidden; border:1px solid #ded8cb; border-radius:3px; background:#fffdf8; }
       .head { display:flex; align-items:center; gap:10px; padding:13px 20px 5px; }
       .logo { width:25px; height:25px; object-fit:contain; }
-      .title { flex:1; min-width:0; color:#ed5148; font-size:20px; font-weight:500; }
-      .intro { margin:0; padding:10px 20px 7px; font-size:14px; font-weight:600; }
+      .title { flex:1; min-width:0; color:#263246; font-family:Georgia,"Times New Roman",serif; font-size:19px; font-weight:600; }
+      .intro { margin:0; padding:10px 20px 7px; color:#6e6c63; font-size:13px; font-weight:400; }
       .widgets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; padding:0 20px 17px; }
       .home-widget { min-width:0; }
       .home-widget[data-home-widget="overview"],.home-widget[data-home-widget="grades"] { grid-column:1 / -1; }
-      .summary { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; padding:8px 11px; border:1px solid #d6d6d6; border-radius:6px; background:#eeeeef; font-size:13px; }
-      .grade-section { padding:10px 12px; border:1px solid #d5d5d5; border-radius:6px; background:#eeeeef; }
-      .grade-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; color:#e64d3d; font-size:12px; font-weight:700; text-transform:uppercase; }
+      .summary { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; padding:8px 11px; border:1px solid #ded8cb; border-radius:3px; background:#fff; font-size:13px; }
+      .grade-section { padding:10px 12px; border:1px solid #ded8cb; border-radius:3px; background:#fff; }
+      .grade-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; color:#315fbd; font-size:12px; font-weight:650; }
       .grade-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-      .grade-stat { min-width:0; min-height:70px; padding:9px 11px; border:1px solid #d5d5d5; border-radius:6px; background:#eeeeef; }
-      .grade-label { display:block; margin-bottom:4px; color:#e64d3d; font-size:10px; font-weight:600; text-transform:uppercase; }
+      .grade-stat { min-width:0; min-height:70px; padding:9px 11px; border:1px solid #e8e2d7; border-radius:3px; background:#fcfaf5; }
+      .grade-label { display:block; margin-bottom:4px; color:#6e6c63; font-size:10px; font-weight:600; }
       .grade-value { display:block; overflow:hidden; color:#27323c; font-size:16px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
-      .grade-detail { display:block; margin-top:2px; color:#707982; font-size:11px; }
-      .grade-status { margin:6px 0 0; color:#707982; font-size:11px; }
-      .summary-help { margin:6px 20px 0; color:#707982; font-size:11px; line-height:1.45; }
-      .stat { min-width:0; min-height:68px; padding:10px 12px; border:1px solid #d5d5d5; border-radius:6px; background:#eeeeef; }
-      .stat-label { display:block; margin-bottom:5px; color:#e64d3d; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.015em; }
+      .grade-detail { display:block; margin-top:2px; color:#6e6c63; font-size:11px; }
+      .grade-status { margin:6px 0 0; color:#6e6c63; font-size:11px; }
+      .summary-help { margin:6px 20px 0; color:#6e6c63; font-size:11px; line-height:1.45; }
+      .stat { min-width:0; min-height:68px; padding:10px 12px; border:1px solid #ded8cb; border-radius:3px; background:#fff; }
+      .stat-label { display:block; margin-bottom:5px; color:#6e6c63; font-size:10px; font-weight:650; }
       .stat-value { display:block; overflow:hidden; color:#27323c; font-size:17px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
       .focus-line { display:flex; align-items:center; justify-content:space-between; gap:8px; }
       .phase { display:block; margin-top:2px; color:#707982; font-size:11px; }
@@ -5556,16 +5556,16 @@ function gpInstallHomePomodoro() {
       .rounds { margin-top:3px; color:#707982; font-size:11px; }
       .progress { height:4px; margin-top:7px; overflow:hidden; border-radius:9px; background:#edf0f2; }
       .progress span { display:block; height:100%; width:0; border-radius:inherit; background:#ff520e; transition:width .3s linear; }
-      button { min-height:30px; padding:0 10px; border:1px solid #d0d0d0; border-radius:5px; background:#fff; color:#343a40; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
-      button:hover { background:#f5f6f7; }
-      button.toggle,button.summary-action { border-color:#ff8b4d; background:#fff; color:#e94e0a; }
-      button.toggle:hover,button.summary-action:hover { background:#fff6f1; }
+      button { min-height:30px; padding:0 10px; border:1px solid #cfc8ba; border-radius:3px; background:#fffdf8; color:#263246; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+      button:hover { background:#f6f3eb; }
+      button.toggle,button.summary-action { border-color:#315fbd; background:#315fbd; color:#fff; }
+      button.toggle:hover,button.summary-action:hover { background:#294f9e; }
       button:focus-visible { outline:2px solid #245eaa; outline-offset:2px; }
       @media(max-width:560px) { .widgets,.grade-stats { grid-template-columns:1fr; } .summary { align-items:flex-start; flex-direction:column; } }
     </style>
     <section class="card" aria-label="Yalsify samenvatting">
-      <header class="head"><img class="logo" src="${chrome.runtime.getURL("icon_48.png")}" alt=""><strong class="title">Yalsify samenvatting</strong><button class="settings" type="button">Timer instellen</button></header>
-      <p class="intro">Focus, huiswerk, favorieten en vermeldingen in één overzicht.</p>
+      <header class="head"><img class="logo" src="${chrome.runtime.getURL("icon_48.png")}" alt=""><strong class="title">Jouw overzicht</strong><button class="settings" type="button">Timer instellen</button></header>
+      <p class="intro">Handige dingen voor je schooldag, op één plek.</p>
       <div class="widgets" id="gg-home-widgets">
       <div class="home-widget" data-home-widget="overview"><div class="summary"><span class="summary-text">Je Yalsify-overzicht wordt geladen…</span><button class="summary-action" type="button">Pomodoro starten</button></div></div>
       <section class="home-widget grade-section" data-home-widget="grades" aria-label="Puntenoverzicht">
@@ -5575,7 +5575,7 @@ function gpInstallHomePomodoro() {
           <article class="grade-stat"><span class="grade-label">Beste vak</span><strong class="grade-value grade-best">—</strong><span class="grade-detail grade-best-detail"></span></article>
           <article class="grade-stat"><span class="grade-label">Zwakste vak</span><strong class="grade-value grade-worst">—</strong><span class="grade-detail grade-worst-detail"></span></article>
         </div>
-        <p class="grade-status" aria-live="polite">Open Smartschool om je punten te laden.</p>
+        <p class="grade-status" aria-live="polite">Punten worden opgehaald zodra je Yalsify opent.</p>
       </section>
         <article class="home-widget stat" data-home-widget="pomodoro"><span class="stat-label">Pomodoro</span><div class="focus-line"><div><strong class="time">25:00</strong><span class="phase">Focusblok · 1/4</span></div><button class="toggle" type="button">Start</button></div><div class="progress" role="progressbar" aria-label="Voortgang van de Pomodoro-fase" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><span class="rounds">0 focusblokken voltooid</span></article>
         <article class="home-widget stat" data-home-widget="homework"><span class="stat-label">Huiswerk</span><strong class="stat-value homework-count">0 taken</strong></article>
@@ -5583,13 +5583,13 @@ function gpInstallHomePomodoro() {
         <article class="home-widget stat" data-home-widget="mentions"><span class="stat-label">Vermeldingen</span><strong class="stat-value mentions-count">0 nieuwe vermeldingen</strong></article>
       </div>
     </section>
-    <p class="summary-help">Verberg of pas de Yalsify-samenvatting aan via Aanpassen (Yalsify → Aanpassen → Samenvatting).</p>`;
+    <p class="summary-help">Pas deze samenvatting aan via Yalsify → Aanpassen.</p>`;
   shadow.querySelector(".toggle").addEventListener("click", () => gpHomePomoControls?.toggle());
   shadow
     .querySelector(".summary-action")
     .addEventListener("click", () => gpHomePomoControls?.toggle());
   shadow.querySelector(".settings").addEventListener("click", () => gpHomePomoControls?.settings());
-  shadow.querySelector(".grade-refresh").addEventListener("click", () => gpLoadGradeSummary(true));
+  shadow.querySelector(".grade-refresh").addEventListener("click", () => gpLoadGradeSummary());
   target.parent.insertBefore(host, target.before || null);
   gpApplyHomeWidgetPrefs();
   gpHomePomoControls.render(gpHomePomoSnapshot);
@@ -5642,41 +5642,73 @@ function gpComputeGradeSummary(raw) {
   };
 }
 
-function gpLoadGradeSummary(force = false) {
+function gpReadLocalGradePayload() {
+  try {
+    const payload = JSON.parse(localStorage.getItem("yalsifyGrades") || "null");
+    if (
+      payload?.format === "yalsify-grades" &&
+      payload.version === 1 &&
+      Array.isArray(payload.grades)
+    ) {
+      return payload;
+    }
+  } catch (error) {
+    console.error("Yalsify kon lokaal opgeslagen punten niet lezen:", error);
+  }
+  return null;
+}
+
+function gpComputeGradeSummaryFromPayload(payload) {
+  if (!Array.isArray(payload?.grades)) return null;
+  const evaluations = payload.grades
+    .filter((grade) => grade && typeof grade.course === "string" && typeof grade.score === "string")
+    .map((grade) => ({
+      type: "normal",
+      courses: [{ name: grade.course }],
+      graphic: { description: grade.score },
+    }));
+  return gpComputeGradeSummary(evaluations);
+}
+
+function gpLoadGradeSummary() {
   const storageKey = `${GP_GRADE_SUMMARY_KEY}:${location.hostname}`;
   const shadow = document.getElementById(GP_HOME_POMO_ID)?.shadowRoot;
   const status = shadow?.querySelector(".grade-status");
-  chrome.storage.local.get({ [storageKey]: null }, (result) => {
-    const saved = result[storageKey];
-    if (!force && saved?.updatedAt && Date.now() - saved.updatedAt < 15 * 60 * 1000) {
-      gpRefreshHomeSummary();
-      return;
-    }
-    if (gpGradeSummaryLoading) return;
-    gpGradeSummaryLoading = true;
-    if (status) status.textContent = "Punten worden geladen…";
-    fetch("/results/api/v1/evaluations?itemsOnPage=500", { credentials: "include" })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Smartschool antwoordde met ${response.status}`);
-        return response.json();
-      })
-      .then((raw) => {
-        const summary = gpComputeGradeSummary(raw);
-        chrome.storage.local.set({ [storageKey]: summary }, () => {
-          gpGradeSummaryLoading = false;
-          if (chrome.runtime.lastError) {
-            if (status) status.textContent = "Punten konden niet lokaal worden bewaard.";
-            return;
-          }
-          gpRefreshHomeSummary();
-        });
-      })
-      .catch(() => {
+  gpRefreshHomeSummary();
+  if (gpGradeSummaryLoading) return;
+  gpGradeSummaryLoading = true;
+  if (status) status.textContent = "Punten ophalen…";
+
+  const extensionRequest = typeof window.yalsifyRequestExtensionGrades === "function"
+    ? window.yalsifyRequestExtensionGrades()
+    : Promise.resolve(null);
+  extensionRequest
+    .then((payload) => {
+      const grades = payload || gpReadLocalGradePayload();
+      if (!grades) {
         gpGradeSummaryLoading = false;
-        if (status)
-          status.textContent = "Punten niet geladen. Klik op Vernieuwen wanneer je bent ingelogd.";
+        if (status) status.textContent = "Open eerst je Smartschool-resultaten met de extensie.";
+        return;
+      }
+      const summary = gpComputeGradeSummaryFromPayload(grades);
+      if (!summary) {
+        gpGradeSummaryLoading = false;
+        if (status) status.textContent = "De opgeslagen punten hebben een ongeldig formaat.";
+        return;
+      }
+      chrome.storage.local.set({ [storageKey]: summary }, () => {
+        gpGradeSummaryLoading = false;
+        if (chrome.runtime.lastError) {
+          if (status) status.textContent = "Punten konden niet lokaal worden bewaard.";
+          return;
+        }
+        gpRefreshHomeSummary();
       });
-  });
+    })
+    .catch((error) => {
+      gpGradeSummaryLoading = false;
+      if (status) status.textContent = error.message || "Punten konden niet worden opgehaald.";
+    });
 }
 
 function gpRefreshHomeSummary() {

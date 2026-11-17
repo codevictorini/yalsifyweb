@@ -37,8 +37,7 @@
       (grade.percent === null ||
         (typeof grade.percent === "number" &&
           Number.isFinite(grade.percent) &&
-          grade.percent >= 0 &&
-          grade.percent <= 100))
+          grade.percent >= 0))
     );
     if (grades.length !== payload.grades.length) {
       throw new Error("Een of meer resultaten zijn ongeldig. Synchroniseer ze opnieuw vanuit Smartschool.");
@@ -117,22 +116,28 @@
       best ? `${best.course} · ${formatPercent(best.average)}` : "Niet beschikbaar";
   }
 
-  try {
-    const grades = readGrades();
-    if (grades?.length) {
-      document.getElementById("results-summary").hidden = false;
-      document.getElementById("results-head").hidden = false;
-      document.getElementById("results-table-wrap").hidden = false;
+  async function loadResults() {
+    try {
+      if (typeof window.yalsifyRequestExtensionGrades === "function") {
+        await window.yalsifyRequestExtensionGrades();
+      }
+      const grades = readGrades();
+      if (grades?.length) {
+        document.getElementById("results-summary").hidden = false;
+        document.getElementById("results-head").hidden = false;
+        document.getElementById("results-table-wrap").hidden = false;
+        document.getElementById("results-empty").hidden = true;
+        renderSummary(grades);
+        renderRows(grades, "");
+        document.getElementById("results-filter").addEventListener("input", (event) => {
+          renderRows(grades, event.currentTarget.value);
+        });
+      }
+    } catch (error) {
       document.getElementById("results-empty").hidden = true;
-      renderSummary(grades);
-      renderRows(grades, "");
-      document.getElementById("results-filter").addEventListener("input", (event) => {
-        renderRows(grades, event.currentTarget.value);
-      });
+      status.textContent = error.message;
+      status.classList.add("error");
     }
-  } catch (error) {
-    document.getElementById("results-empty").hidden = true;
-    status.textContent = error.message;
-    status.classList.add("error");
   }
+  void loadResults();
 })();
