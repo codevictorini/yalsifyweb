@@ -62,7 +62,7 @@
       if (!result) {
         averageElement.textContent = "—";
         countElement.textContent = "Nog geen resultaten";
-        statusElement.textContent = "Open je puntenpagina in Smartschool; daarna verschijnen je punten hier vanzelf.";
+        statusElement.textContent = "Open Smartschool met de extensie; daarna verschijnen je punten hier vanzelf.";
         return;
       }
       averageElement.textContent = `${result.percent.toLocaleString("nl-BE", {

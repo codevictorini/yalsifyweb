@@ -5687,7 +5687,7 @@ function gpLoadGradeSummary() {
       const grades = payload || gpReadLocalGradePayload();
       if (!grades) {
         gpGradeSummaryLoading = false;
-        if (status) status.textContent = "Open eerst je Smartschool-resultaten met de extensie.";
+        if (status) status.textContent = "Open Smartschool met de extensie; je punten verschijnen hier automatisch.";
         return;
       }
       const summary = gpComputeGradeSummaryFromPayload(grades);

@@ -70,7 +70,7 @@
         const payload = validatePayload(event.data.payload);
         if (!payload) {
           state.textContent = "De ontvangen punten konden niet worden gecontroleerd.";
-          copy.textContent = "Sluit dit venster en start de synchronisatie opnieuw vanuit Smartschool.";
+          copy.textContent = "Open Smartschool met de Yalsify-extensie om je punten automatisch bij te werken.";
           return;
         }
         try {
@@ -94,12 +94,12 @@
           window.opener.postMessage({ type: "yalsify-grades-sync-ready", nonce }, openerOrigin);
         } else {
           state.textContent = "Smartschool-tab kon niet worden gecontroleerd.";
-          copy.textContent = "Start de synchronisatie opnieuw vanuit de resultatenpagina in Smartschool.";
+          copy.textContent = "Open Smartschool met de Yalsify-extensie om je punten automatisch bij te werken.";
           dashboardLink.hidden = false;
         }
       } else {
-        state.textContent = "Geen extensieverbinding";
-        copy.textContent = "Open deze pagina opnieuw met de Sync with Yalsify-knop vanuit de extensie.";
+        state.textContent = "Geen punten ontvangen";
+        copy.textContent = "Open Smartschool met de Yalsify-extensie; je punten verschijnen daarna vanzelf op de website.";
         dashboardLink.hidden = false;
       }
     </script>

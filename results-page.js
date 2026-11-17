@@ -45,10 +45,6 @@
     return grades;
   }
 
-  function average(values) {
-    return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
-  }
-
   function setCell(row, value, className = "") {
     const cell = document.createElement("td");
     cell.textContent = value;
@@ -95,22 +91,38 @@
   }
 
   function renderSummary(grades) {
-    const available = grades.filter((grade) => grade.percent !== null);
-    const overallAverage = average(available.map((grade) => grade.percent));
+    let total = 0;
+    let totalWeight = 0;
+    const byCourse = new Map();
+    grades.forEach((grade) => {
+      let percent = grade.percent;
+      let weight = 1;
+      const score = grade.score.match(/^([\d,.]+)\/([\d,.]+)$/);
+      if (score) {
+        const numerator = Number.parseFloat(score[1].replace(",", "."));
+        const denominator = Number.parseFloat(score[2].replace(",", "."));
+        if (Number.isFinite(numerator) && Number.isFinite(denominator) && denominator > 0) {
+          percent = (numerator / denominator) * 100;
+          weight = denominator;
+        }
+      }
+      if (typeof percent !== "number" || !Number.isFinite(percent)) return;
+      total += percent * weight;
+      totalWeight += weight;
+      const course = byCourse.get(grade.course) || { total: 0, weight: 0 };
+      course.total += percent * weight;
+      course.weight += weight;
+      byCourse.set(grade.course, course);
+    });
+    const overallAverage = totalWeight > 0 ? total / totalWeight : null;
     document.getElementById("result-count").textContent = String(grades.length);
     document.getElementById("result-average").textContent =
       overallAverage === null
         ? "Niet beschikbaar"
         : formatPercent(overallAverage);
 
-    const byCourse = new Map();
-    available.forEach((grade) => {
-      const current = byCourse.get(grade.course) || [];
-      current.push(grade.percent);
-      byCourse.set(grade.course, current);
-    });
     const best = [...byCourse.entries()]
-      .map(([course, values]) => ({ course, average: average(values) }))
+      .map(([course, values]) => ({ course, average: values.total / values.weight }))
       .sort((left, right) => right.average - left.average)[0];
     document.getElementById("result-best-course").textContent =
       best ? `${best.course} · ${formatPercent(best.average)}` : "Niet beschikbaar";
