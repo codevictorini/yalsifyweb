@@ -211,7 +211,7 @@
     if (!["google", "github", "discord"].includes(provider)) throw new Error("Deze aanmeldmethode wordt niet ondersteund.");
     const url = new URL(`${API_URL}/auth/v1/authorize`);
     url.searchParams.set("provider", provider);
-    url.searchParams.set("redirect_to", "https://yals.netlify.app/index.html");
+    url.searchParams.set("redirect_to", "https://yalsify.vercel.app/index.html");
     url.searchParams.set("flow_type", "implicit");
     return url.toString();
   }

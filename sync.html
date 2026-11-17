@@ -28,7 +28,6 @@
     <script>
       "use strict";
 
-      const EXTENSION_ORIGIN = "https://yals.netlify.app";
       const STORAGE_KEY = "yalsifyGrades";
       const state = document.getElementById("sync-state");
       const copy = document.getElementById("sync-copy");
@@ -42,6 +41,19 @@
           return origin.protocol === "https:" && (origin.hostname === "smartschool.be" || origin.hostname.endsWith(".smartschool.be"));
         } catch {
           return false;
+        }
+      }
+
+      function getSmartschoolOpenerOrigin() {
+        const requestedOrigin = new URL(location.href).searchParams.get("origin");
+        if (requestedOrigin && isSmartschoolOrigin(requestedOrigin)) {
+          return new URL(requestedOrigin).origin;
+        }
+        try {
+          const origin = new URL(document.referrer).origin;
+          return isSmartschoolOrigin(origin) ? origin : "";
+        } catch {
+          return "";
         }
       }
 
@@ -77,10 +89,17 @@
       });
 
       if (window.opener && !window.opener.closed) {
-        window.opener.postMessage({ type: "yalsify-grades-sync-ready", nonce }, EXTENSION_ORIGIN);
+        const openerOrigin = getSmartschoolOpenerOrigin();
+        if (openerOrigin) {
+          window.opener.postMessage({ type: "yalsify-grades-sync-ready", nonce }, openerOrigin);
+        } else {
+          state.textContent = "Smartschool-tab kon niet worden gecontroleerd.";
+          copy.textContent = "Start de synchronisatie opnieuw vanuit de resultatenpagina in Smartschool.";
+          dashboardLink.hidden = false;
+        }
       } else {
         state.textContent = "Geen extensieverbinding";
-        copy.textContent = "Open deze pagina opnieuw met de Sync with YALS-knop vanuit de Yalsify-extensie.";
+        copy.textContent = "Open deze pagina opnieuw met de Sync with Yalsify-knop vanuit de extensie.";
         dashboardLink.hidden = false;
       }
     </script>
