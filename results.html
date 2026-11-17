@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8fa">
+    <meta name="description" content="Bekijk je met Yalsify gesynchroniseerde Smartschool-resultaten.">
+    <title>Yalsify · Puntenoverzicht</title>
+    <link rel="icon" href="icon_128.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root { color-scheme:light;--page:#f6f8fa;--panel:#fff;--ink:#1e2735;--muted:#647083;--line:#dce2eb;--blue:#073797;--blue-pale:#e8eefb;--orange:#f16643;--good:#28714b;--bad:#b8423c;font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility; }
+      * { box-sizing:border-box; }
+      body { min-width:320px;min-height:100vh;margin:0;background:radial-gradient(ellipse at 82% 5%,#fff 0,transparent 34%),var(--page); }
+      button,input { font:inherit; }
+      a:focus-visible,button:focus-visible,input:focus-visible { outline:3px solid #91a9df;outline-offset:2px; }
+      .frame { width:min(1000px,calc(100% - 40px));margin:0 auto; }
+      .masthead { display:flex;min-height:72px;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line); }
+      .brand { display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none; }
+      .brand img { width:34px;height:34px;object-fit:contain; }
+      .brand span { display:grid;gap:1px; }
+      .brand strong { font-family:"Space Grotesk",sans-serif;font-size:16px; }
+      .brand small { color:var(--muted);font-size:10px; }
+      .back-link { color:var(--muted);font-size:12px;text-decoration:none; }
+      .back-link:hover { color:var(--blue); }
+      main { padding:34px 0 52px; }
+      .eyebrow { margin:0 0 5px;color:var(--orange);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase; }
+      h1,h2,p { margin-top:0; }
+      h1,h2 { font-family:"Space Grotesk",sans-serif; }
+      h1 { margin-bottom:7px;font-size:32px; }
+      .intro { margin:0;color:var(--muted);font-size:13px;line-height:1.6; }
+      .summary { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:23px 0; }
+      .summary-card { min-height:92px;padding:15px;border:1px solid var(--line);border-radius:6px;background:var(--panel); }
+      .summary-card span { display:block;margin-bottom:8px;color:var(--muted);font-size:10px; }
+      .summary-card strong { display:block;overflow:hidden;font-family:"Space Grotesk",sans-serif;font-size:20px;text-overflow:ellipsis;white-space:nowrap; }
+      .results-panel { overflow:hidden;border:1px solid var(--line);border-radius:7px;background:var(--panel);box-shadow:0 8px 26px #2639540b; }
+      .results-head { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 17px;border-bottom:1px solid var(--line); }
+      .results-head h2 { margin:0;font-size:14px; }
+      .results-head p { margin:4px 0 0;color:var(--muted);font-size:10px; }
+      .filter { width:min(100%,260px);height:36px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font-size:11px; }
+      .table-wrap { overflow:auto; }
+      table { width:100%;border-collapse:collapse;text-align:left; }
+      th,td { padding:11px 15px;border-bottom:1px solid #edf0f5;font-size:11px; }
+      th { background:#f8f9fc;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase; }
+      td { color:#344052; }
+      tbody tr:last-child td { border-bottom:0; }
+      .percent { font-weight:700;font-variant-numeric:tabular-nums; }
+      .empty-state { display:grid;justify-items:start;gap:9px;padding:28px 20px; }
+      .empty-state[hidden] { display:none; }
+      .empty-state h2 { margin:0;font-size:16px; }
+      .empty-state p { max-width:540px;margin:0;color:var(--muted);font-size:12px;line-height:1.65; }
+      .status { min-height:1.3em;margin:12px 0 0;color:var(--muted);font-size:11px; }
+      .status.error { color:var(--bad); }
+      .button { display:inline-flex;min-height:38px;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--blue);border-radius:4px;background:var(--blue);color:#fff;font-size:11px;font-weight:650;text-decoration:none; }
+      .button:hover { background:#264f9f; }
+      .footnote { margin:14px 0 0;color:var(--muted);font-size:10px;line-height:1.55; }
+      @media(max-width:640px) {
+        .frame { width:calc(100% - 24px); }
+        main { padding-top:24px; }
+        h1 { font-size:28px; }
+        .summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .summary-card:last-child { grid-column:1/-1; }
+        .results-head { align-items:flex-start;flex-direction:column; }
+        .filter { width:100%; }
+        th,td { padding:10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="masthead">
+        <a class="brand" href="./">
+          <img src="icon_128.png" alt="">
+          <span><strong>Yalsify</strong><small>Jouw Smartschool, slimmer.</small></span>
+        </a>
+        <a class="back-link" href="./">← Terug naar start</a>
+      </header>
+      <main>
+        <p class="eyebrow">Jouw cijfers, helder in beeld</p>
+        <h1>Puntenoverzicht</h1>
+        <p class="intro">Dit overzicht toont de resultaten die je met de Yalsify-extensie vanaf Smartschool hebt gesynchroniseerd.</p>
+        <section class="summary" aria-label="Samenvatting resultaten" id="results-summary" hidden>
+          <div class="summary-card"><span>Aantal resultaten</span><strong id="result-count">—</strong></div>
+          <div class="summary-card"><span>Gemiddelde van beschikbare percentages</span><strong id="result-average">—</strong></div>
+          <div class="summary-card"><span>Hoogste gemiddelde per vak</span><strong id="result-best-course">—</strong></div>
+        </section>
+        <section class="results-panel" aria-label="Resultaten">
+          <div class="results-head" id="results-head" hidden>
+            <div><h2>Alle resultaten</h2><p>Je kunt zoeken op vak, onderdeel of periode.</p></div>
+            <label for="results-filter" hidden>Zoek resultaten</label><input class="filter" id="results-filter" type="search" aria-label="Zoek resultaten" placeholder="Zoek resultaten…" autocomplete="off">
+          </div>
+          <div class="table-wrap" id="results-table-wrap" hidden>
+            <table>
+              <thead><tr><th>Vak</th><th>Onderdeel</th><th>Periode</th><th>Datum</th><th>Punt</th><th>Percentage</th></tr></thead>
+              <tbody id="results-rows"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="results-empty">
+            <h2>Nog geen gesynchroniseerde resultaten</h2>
+            <p>Open Smartschool met de Yalsify-extensie en start daar de synchronisatie van je punten. Daarna verschijnen je resultaten hier op dit apparaat.</p>
+            <a class="button" href="https://www.smartschool.be/" target="_blank" rel="noopener noreferrer">Open Smartschool ↗</a>
+          </div>
+        </section>
+        <p class="status" id="results-status" role="status" aria-live="polite"></p>
+        <p class="footnote">Resultaten worden alleen op dit apparaat getoond. Controleer officiële cijfers altijd in Smartschool; dit overzicht kan punten of wegingsfactoren niet aanpassen.</p>
+      </main>
+    </div>
+    <script src="results-page.js" defer></script>
+  </body>
+</html>

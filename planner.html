@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8fa">
+    <meta name="description" content="Beheer je eigen studietaken en bewaarde links met Yalsify.">
+    <title>Yalsify · Planning & favorieten</title>
+    <link rel="icon" href="icon_128.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root { color-scheme:light;--page:#f6f8fa;--panel:#fff;--ink:#1e2735;--muted:#647083;--line:#dce2eb;--blue:#073797;--blue-pale:#e8eefb;--orange:#f16643;--bad:#b8423c;font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility; }
+      * { box-sizing:border-box; }
+      body { min-width:320px;min-height:100vh;margin:0;background:radial-gradient(ellipse at 82% 5%,#fff 0,transparent 34%),var(--page); }
+      button,input { font:inherit; }
+      a:focus-visible,button:focus-visible,input:focus-visible { outline:3px solid #91a9df;outline-offset:2px; }
+      .frame { width:min(1000px,calc(100% - 40px));margin:0 auto; }
+      .masthead { display:flex;min-height:72px;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line); }
+      .brand { display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none; }
+      .brand img { width:34px;height:34px;object-fit:contain; }
+      .brand span { display:grid;gap:1px; }
+      .brand strong { font-family:"Space Grotesk",sans-serif;font-size:16px; }
+      .brand small { color:var(--muted);font-size:10px; }
+      .back-link { color:var(--muted);font-size:12px;text-decoration:none; }
+      main { padding:34px 0 52px; }
+      .eyebrow { margin:0 0 5px;color:var(--orange);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase; }
+      h1,h2,p { margin-top:0; }
+      h1,h2 { font-family:"Space Grotesk",sans-serif; }
+      h1 { margin-bottom:7px;font-size:32px; }
+      .intro { max-width:650px;margin:0;color:var(--muted);font-size:13px;line-height:1.6; }
+      .columns { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:24px; }
+      .panel { min-width:0;padding:19px;border:1px solid var(--line);border-radius:7px;background:var(--panel);box-shadow:0 8px 26px #2639540b; }
+      .panel h2 { margin:0 0 5px;font-size:16px; }
+      .panel > p { margin:0 0 16px;color:var(--muted);font-size:11px;line-height:1.55; }
+      .form { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px; }
+      .form input { width:100%;min-width:0;height:39px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font-size:11px; }
+      .form input[type="date"] { grid-column:1/-1; }
+      .form button,.remove { min-height:38px;padding:0 11px;border:1px solid var(--blue);border-radius:4px;background:var(--blue);color:#fff;font-size:11px;font-weight:650;cursor:pointer; }
+      .form button:hover { background:#264f9f; }
+      .list { display:grid;gap:6px;margin:15px 0 0;padding:0;list-style:none; }
+      .list:empty::after { padding:12px 0;color:var(--muted);font-size:11px;content:"Nog niets toegevoegd."; }
+      .list-item { display:flex;min-width:0;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #edf0f5; }
+      .list-item:last-child { border-bottom:0; }
+      .list-item input[type="checkbox"] { width:16px;height:16px;flex:none;accent-color:var(--blue); }
+      .item-copy { display:grid;min-width:0;flex:1;gap:3px; }
+      .item-copy strong,.item-copy a { overflow:hidden;color:var(--ink);font-size:11px;text-overflow:ellipsis;white-space:nowrap; }
+      .item-copy a { color:var(--blue);text-decoration:none; }
+      .item-copy a:hover { text-decoration:underline; }
+      .item-copy small { color:var(--muted);font-size:9px; }
+      .is-done .item-copy strong { color:var(--muted);text-decoration:line-through; }
+      .remove { min-height:28px;padding:0 8px;border-color:var(--line);background:#fff;color:var(--muted);font-weight:500; }
+      .remove:hover { border-color:#d6aaa6;color:var(--bad); }
+      .status { min-height:1.3em;margin:10px 0 0;color:var(--muted);font-size:10px; }
+      .status.error { color:var(--bad); }
+      .notice { margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted);font-size:10px;line-height:1.6; }
+      @media(max-width:680px) { .frame { width:calc(100% - 24px); }main { padding-top:24px; }h1 { font-size:28px; }.columns { grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="masthead">
+        <a class="brand" href="./">
+          <img src="icon_128.png" alt="">
+          <span><strong>Yalsify</strong><small>Jouw Smartschool, slimmer.</small></span>
+        </a>
+        <a class="back-link" href="./">← Terug naar start</a>
+      </header>
+      <main>
+        <p class="eyebrow">Een beetje meer overzicht</p>
+        <h1>Planning & favorieten</h1>
+        <p class="intro">Bewaar je eigen studietaken en links op dit apparaat. Deze persoonlijke lijst is niet gekoppeld aan of gesynchroniseerd met je Smartschool-account.</p>
+        <div class="columns">
+          <section class="panel" aria-labelledby="tasks-title">
+            <h2 id="tasks-title">Mijn taken</h2>
+            <p>Schrijf op wat je nog wilt doen en vink het af als je klaar bent.</p>
+            <form class="form" id="task-form">
+              <input id="task-title" type="text" maxlength="160" placeholder="Bijvoorbeeld: hoofdstuk 3 herhalen" aria-label="Nieuwe taak" required>
+              <button type="submit">Taak toevoegen</button>
+              <input id="task-date" type="date" aria-label="Optionele deadline">
+            </form>
+            <p class="status" id="task-status" role="status" aria-live="polite"></p>
+            <ul class="list" id="task-list" aria-label="Taken"></ul>
+          </section>
+          <section class="panel" aria-labelledby="favorites-title">
+            <h2 id="favorites-title">Bewaarde links</h2>
+            <p>Bewaar websites die je vaak gebruikt. Alleen http- en https-links zijn toegestaan.</p>
+            <form class="form" id="favorite-form">
+              <input id="favorite-title" type="text" maxlength="80" placeholder="Naam van de link" aria-label="Naam van de link" required>
+              <input id="favorite-url" type="url" maxlength="2000" placeholder="https://…" aria-label="Webadres" required>
+              <button type="submit">Link bewaren</button>
+            </form>
+            <p class="status" id="favorite-status" role="status" aria-live="polite"></p>
+            <ul class="list" id="favorite-list" aria-label="Bewaarde links"></ul>
+          </section>
+        </div>
+        <p class="notice">Taken en links worden lokaal in deze browser opgeslagen. Gebruik Yalsify in Smartschool om daar huiswerk automatisch te herkennen en Smartschool-pagina’s als favoriet te bewaren.</p>
+      </main>
+    </div>
+    <script src="planner.js" defer></script>
+  </body>
+</html>
