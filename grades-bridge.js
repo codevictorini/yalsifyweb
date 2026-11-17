@@ -4,8 +4,12 @@
   const SITE_ORIGIN = "https://yalsify.vercel.app";
   const STORAGE_KEY = "yalsifyGrades";
   const ACCENT_STORAGE_KEY = "yalsifyAccentColor";
-  const NEW_GRADES_STORAGE_KEY = "yalsifyHasNewGrades";
+  const CUSTOM_ACCENT_STORAGE_KEY = "yalsifyCustomAccentColor";
+  const NOTICE_STORAGE_KEY = "yalsifyGradeNotice";
+  const BADGE_ENABLED_STORAGE_KEY = "yalsifyGradeBadgeEnabled";
   const REQUEST_TIMEOUT_MS = 3000;
+  let badgeEnabled = true;
+  let noticeState = "none";
 
   function isValidPayload(payload) {
     return Boolean(
@@ -36,6 +40,17 @@
 
   function applyAccentColor(color) {
     if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) return;
+    let accentColor = color;
+    try {
+      const customColor = localStorage.getItem(CUSTOM_ACCENT_STORAGE_KEY);
+      if (typeof customColor === "string" && /^#[0-9a-f]{6}$/i.test(customColor)) {
+        accentColor = customColor;
+      } else {
+        localStorage.setItem(ACCENT_STORAGE_KEY, color);
+      }
+    } catch (error) {
+      console.error("Yalsify kon de accentkleur niet lokaal lezen:", error);
+    }
     const mixColor = (first, second, weight) => {
       const channels = [1, 3, 5].map((index) => {
         const left = Number.parseInt(first.slice(index, index + 2), 16);
@@ -46,10 +61,10 @@
       });
       return `#${channels.join("")}`;
     };
-    document.documentElement.style.setProperty("--blue", color);
-    document.documentElement.style.setProperty("--blue-dark", mixColor(color, "#000000", 0.16));
-    document.documentElement.style.setProperty("--blue-pale", mixColor(color, "#ffffff", 0.9));
-    document.documentElement.style.setProperty("--focus-outline", mixColor(color, "#ffffff", 0.48));
+    document.documentElement.style.setProperty("--blue", accentColor);
+    document.documentElement.style.setProperty("--blue-dark", mixColor(accentColor, "#000000", 0.16));
+    document.documentElement.style.setProperty("--blue-pale", mixColor(accentColor, "#ffffff", 0.9));
+    document.documentElement.style.setProperty("--focus-outline", mixColor(accentColor, "#ffffff", 0.48));
     try {
       localStorage.setItem(ACCENT_STORAGE_KEY, color);
     } catch (error) {
@@ -57,46 +72,95 @@
     }
   }
 
+  window.yalsifySetCustomAccentColor = function yalsifySetCustomAccentColor(color) {
+    if (color !== null && (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color))) {
+      throw new Error("Kies een geldige accentkleur.");
+    }
+    if (color === null) localStorage.removeItem(CUSTOM_ACCENT_STORAGE_KEY);
+    else localStorage.setItem(CUSTOM_ACCENT_STORAGE_KEY, color);
+    applyAccentColor(localStorage.getItem(ACCENT_STORAGE_KEY) || "#315fbd");
+  };
+  window.yalsifyGetCustomAccentColor = function yalsifyGetCustomAccentColor() {
+    return localStorage.getItem(CUSTOM_ACCENT_STORAGE_KEY);
+  };
+
   function gradeIds(payload) {
     return payload.grades.map((grade) =>
       JSON.stringify([grade.period, grade.course, grade.name, grade.date, grade.score])
     );
   }
 
-  function setNewGradeNotice(enabled) {
+  function renderGradeNotice() {
+    const visibleState = badgeEnabled ? noticeState : "none";
     document.querySelectorAll(".brand").forEach((brand) => {
-      brand.classList.toggle("has-new-grades", enabled);
-      if (enabled) {
-        brand.setAttribute("title", "Er zijn nieuwe punten");
+      brand.classList.toggle("has-new-grades", visibleState === "new");
+      brand.classList.toggle("has-no-grades", visibleState === "missing");
+      if (visibleState !== "none") {
+        const labelText = visibleState === "new" ? "Er zijn nieuwe punten" : "Er zijn nog geen punten";
+        brand.setAttribute("title", labelText);
         const label = brand.getAttribute("aria-label") || "Yalsify";
-        brand.setAttribute("aria-label", `${label.replace(/ · Nieuwe punten$/, "")} · Nieuwe punten`);
+        brand.setAttribute(
+          "aria-label",
+          `${label.replace(/ · (Nieuwe punten|Nog geen punten)$/, "")} · ${
+            visibleState === "new" ? "Nieuwe punten" : "Nog geen punten"
+          }`
+        );
       } else {
         brand.removeAttribute("title");
         const label = brand.getAttribute("aria-label");
-        if (label) brand.setAttribute("aria-label", label.replace(/ · Nieuwe punten$/, ""));
+        if (label) brand.setAttribute("aria-label", label.replace(/ · (Nieuwe punten|Nog geen punten)$/, ""));
       }
     });
+  }
+
+  function setGradeNotice(state) {
+    noticeState = state;
     try {
-      localStorage.setItem(NEW_GRADES_STORAGE_KEY, enabled ? "true" : "false");
+      localStorage.setItem(NOTICE_STORAGE_KEY, state);
     } catch (error) {
       console.error("Yalsify kon de puntenmelding niet lokaal bewaren:", error);
     }
+    renderGradeNotice();
+  }
+
+  function setBadgeEnabled(enabled) {
+    badgeEnabled = enabled;
+    try {
+      localStorage.setItem(BADGE_ENABLED_STORAGE_KEY, enabled ? "true" : "false");
+    } catch (error) {
+      console.error("Yalsify kon de meldingsvoorkeur niet lokaal bewaren:", error);
+    }
+    renderGradeNotice();
   }
 
   function updateNewGradeNotice(payload) {
     if (!isValidPayload(payload)) return;
     try {
       const previousPayload = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (!isValidPayload(previousPayload)) return;
+      if (!payload.grades.length) {
+        setGradeNotice("missing");
+        return;
+      }
+      if (!isValidPayload(previousPayload)) {
+        if (noticeState === "missing") setGradeNotice("none");
+        return;
+      }
       const previousIds = new Set(gradeIds(previousPayload));
-      if (gradeIds(payload).some((id) => !previousIds.has(id))) setNewGradeNotice(true);
+      if (gradeIds(payload).some((id) => !previousIds.has(id))) setGradeNotice("new");
+      else if (noticeState === "missing") setGradeNotice("none");
     } catch (error) {
       console.error("Yalsify kon de bekeken punten niet lezen:", error);
     }
   }
 
   function acknowledgeNewGrades() {
-    setNewGradeNotice(false);
+    try {
+      const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      setGradeNotice(isValidPayload(payload) && payload.grades.length === 0 ? "missing" : "none");
+    } catch (error) {
+      console.error("Yalsify kon de puntenstatus niet lezen:", error);
+      setGradeNotice("none");
+    }
   }
 
   function saveExtensionGrades(payload) {
@@ -114,8 +178,16 @@
 
   try {
     const savedAccent = localStorage.getItem(ACCENT_STORAGE_KEY);
-    if (savedAccent) applyAccentColor(savedAccent);
-    setNewGradeNotice(localStorage.getItem(NEW_GRADES_STORAGE_KEY) === "true");
+    applyAccentColor(savedAccent || "#315fbd");
+    badgeEnabled = localStorage.getItem(BADGE_ENABLED_STORAGE_KEY) !== "false";
+    const savedNotice = localStorage.getItem(NOTICE_STORAGE_KEY);
+    if (savedNotice === "new" || savedNotice === "missing" || savedNotice === "none") {
+      noticeState = savedNotice;
+    } else {
+      const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      noticeState = isValidPayload(payload) && payload.grades.length > 0 ? "none" : "missing";
+    }
+    renderGradeNotice();
   } catch (error) {
     console.error("Yalsify kon de websitevoorkeuren niet lezen:", error);
   }
@@ -133,6 +205,7 @@
       return;
     }
     applyAccentColor(update.accentColor);
+    if (typeof update.badgeEnabled === "boolean") setBadgeEnabled(update.badgeEnabled);
     if (update.payload) saveExtensionGrades(update.payload);
   });
 
@@ -165,6 +238,7 @@
         }
         cleanup();
         applyAccentColor(response.accentColor);
+        if (typeof response.badgeEnabled === "boolean") setBadgeEnabled(response.badgeEnabled);
         if (typeof response.error === "string" && response.error) {
           reject(new Error(response.error));
           return;

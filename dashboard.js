@@ -1,6 +1,18 @@
 "use strict";
 
 (() => {
+  const DASHBOARD_FEATURES_KEY = "yalsifyDashboardFeatures";
+  try {
+    const savedFeatures = JSON.parse(localStorage.getItem(DASHBOARD_FEATURES_KEY) || "{}");
+    if (savedFeatures && typeof savedFeatures === "object" && !Array.isArray(savedFeatures)) {
+      document.querySelectorAll("[data-dashboard-feature]").forEach((feature) => {
+        feature.hidden = savedFeatures[feature.dataset.dashboardFeature] === false;
+      });
+    }
+  } catch (error) {
+    console.error("Yalsify kon de dashboardvoorkeuren niet lezen:", error);
+  }
+
   const date = document.getElementById("today-date");
   if (date) {
     const now = new Date();

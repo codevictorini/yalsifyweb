@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3eb">
+    <meta name="description" content="Pas Yalsify aan met je eigen accentkleur en dashboardknoppen.">
+    <title>Yalsify · Instellingen</title>
+    <link rel="icon" href="icon_128.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f6f3eb;
+        --panel: #fffdf8;
+        --ink: #263246;
+        --muted: #6e6c63;
+        --line: #ded8cb;
+        --blue: #315fbd;
+        --blue-dark: #294f9e;
+        --blue-pale: #edf1f8;
+        --focus-outline: #91a9df;
+        --orange: #d9684a;
+        font-family: "DM Sans", sans-serif;
+        color: var(--ink);
+        background: var(--page);
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+      * { box-sizing: border-box; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--page); }
+      button, input { font: inherit; }
+      a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--focus-outline); outline-offset: 3px; }
+      .frame { width: min(840px, calc(100% - 40px)); margin: 0 auto; }
+      .site-header { display: flex; min-height: 74px; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+      .brand { position: relative; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+      .brand img { width: 34px; height: 34px; object-fit: contain; }
+      .brand.has-new-grades::after, .brand.has-no-grades::after { position: absolute; top: -5px; left: 24px; display: grid; width: 17px; height: 17px; place-items: center; border: 2px solid var(--page); border-radius: 50%; color: #fff; content: "!"; font-size: 11px; font-weight: 700; line-height: 1; }
+      .brand.has-new-grades::after { background: #258653; }
+      .brand.has-no-grades::after { background: #c43d3d; }
+      .brand-copy { display: grid; gap: 1px; }
+      .brand-copy strong { color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 16px; }
+      .brand-copy small { color: var(--muted); font-size: 10px; }
+      .back-link { color: var(--muted); font-size: 12px; text-decoration: none; }
+      .back-link:hover { color: var(--blue); }
+      main { padding: 38px 0 52px; }
+      .eyebrow { margin: 0 0 6px; color: var(--orange); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+      h1, h2, p { margin-top: 0; }
+      h1, h2 { font-family: "Space Grotesk", sans-serif; }
+      h1 { margin-bottom: 8px; font-size: 32px; }
+      .intro { margin-bottom: 25px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+      .settings-panel { margin-top: 14px; padding: 21px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+      .settings-panel h2 { margin: 0 0 5px; font-size: 17px; }
+      .panel-copy { margin: 0 0 17px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .color-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; }
+      .color-controls input[type="color"] { width: 46px; height: 40px; padding: 3px; border: 1px solid var(--line); border-radius: 4px; background: #fff; cursor: pointer; }
+      .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+      .swatch { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid #26324630; border-radius: 50%; background: var(--swatch); cursor: pointer; }
+      .swatch[aria-pressed="true"] { outline: 2px solid var(--swatch); outline-offset: 3px; }
+      .reset-button { min-height: 35px; margin-left: auto; padding: 0 11px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); font-size: 11px; cursor: pointer; }
+      .reset-button:hover { border-color: var(--blue); color: var(--blue); }
+      .feature-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+      .feature-setting { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 12px; }
+      .feature-setting input { width: 17px; height: 17px; flex: none; accent-color: var(--blue); cursor: pointer; }
+      .settings-status { min-height: 1.4em; margin: 14px 0 0; color: var(--muted); font-size: 11px; }
+      .settings-status.error { color: #b8423c; }
+      @media (max-width: 600px) {
+        .frame { width: calc(100% - 24px); }
+        main { padding-top: 27px; }
+        h1 { font-size: 28px; }
+        .settings-panel { padding: 17px 15px; }
+        .feature-list { grid-template-columns: 1fr; }
+        .reset-button { margin-left: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header frame">
+      <a class="brand" href="./" aria-label="Yalsify startpagina">
+        <img src="icon_128.png" alt="">
+        <span class="brand-copy"><strong>Yalsify</strong><small>Tools voor je schoolwerk.</small></span>
+      </a>
+      <a class="back-link" href="./">← Terug naar dashboard</a>
+    </header>
+    <main class="frame">
+      <p class="eyebrow">Jouw werkplek</p>
+      <h1>Instellingen</h1>
+      <p class="intro">Kies een kleur die bij je past en bepaal welke tools je op het dashboard wilt zien. Je keuzes worden lokaal in deze browser bewaard.</p>
+
+      <section class="settings-panel" aria-labelledby="color-heading">
+        <h2 id="color-heading">Accentkleur</h2>
+        <p class="panel-copy">De kleur wordt gebruikt voor knoppen, links en accenten op Yalsify.</p>
+        <div class="color-controls">
+          <label for="accent-color">Kies een kleur</label>
+          <input id="accent-color" type="color" value="#315fbd" aria-label="Kies een accentkleur">
+          <div class="swatches" aria-label="Voorgestelde kleuren">
+            <button class="swatch" type="button" data-color="#315fbd" style="--swatch:#315fbd" aria-label="Blauw" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#258653" style="--swatch:#258653" aria-label="Groen" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#8b55a1" style="--swatch:#8b55a1" aria-label="Paars" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#c05a45" style="--swatch:#c05a45" aria-label="Terracotta" aria-pressed="false"></button>
+            <button class="swatch" type="button" data-color="#187f87" style="--swatch:#187f87" aria-label="Turkoois" aria-pressed="false"></button>
+          </div>
+          <button class="reset-button" id="reset-accent" type="button">Standaardkleur</button>
+        </div>
+      </section>
+
+      <section class="settings-panel" aria-labelledby="features-heading">
+        <h2 id="features-heading">Knoppen op je dashboard</h2>
+        <p class="panel-copy">Zet een tool uit om de bijbehorende knop en snelkoppelingen op het dashboard te verbergen.</p>
+        <div class="feature-list">
+          <label class="feature-setting">Rekenmachine<input type="checkbox" data-dashboard-setting="calc" checked></label>
+          <label class="feature-setting">Notitieblok<input type="checkbox" data-dashboard-setting="note" checked></label>
+          <label class="feature-setting">Flashcards<input type="checkbox" data-dashboard-setting="flashcards" checked></label>
+          <label class="feature-setting">Focus-timer<input type="checkbox" data-dashboard-setting="timer" checked></label>
+          <label class="feature-setting">Minigames<input type="checkbox" data-dashboard-setting="games" checked></label>
+          <label class="feature-setting">Planning & favorieten<input type="checkbox" data-dashboard-setting="planner" checked></label>
+          <label class="feature-setting">Studiehulp<input type="checkbox" data-dashboard-setting="assistant" checked></label>
+          <label class="feature-setting">Jouw Yalsify<input type="checkbox" data-dashboard-setting="profiel" checked></label>
+          <label class="feature-setting">Communitychat<input type="checkbox" data-dashboard-setting="chat" checked></label>
+        </div>
+        <p class="settings-status" id="settings-status" role="status" aria-live="polite">Instellingen worden automatisch bewaard.</p>
+      </section>
+    </main>
+    <script src="grades-bridge.js" defer></script>
+    <script src="settings.js" defer></script>
+  </body>
+</html>
