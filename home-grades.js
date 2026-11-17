@@ -79,5 +79,19 @@
     }
   }
 
+  window.addEventListener("yalsify-grades-updated", (event) => {
+    const result = calculateAverage(event.detail?.payload);
+    if (!result) return;
+    averageElement.textContent = `${result.percent.toLocaleString("nl-BE", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    })}%`;
+    countElement.textContent = `${result.count} ${result.count === 1 ? "resultaat" : "resultaten"}`;
+    const updatedAt = new Date(event.detail.payload.exportedAt);
+    statusElement.textContent = Number.isNaN(updatedAt.getTime())
+      ? "Je punten worden op dit apparaat bewaard."
+      : `Bijgewerkt op ${updatedAt.toLocaleDateString("nl-BE")}.`;
+  });
+
   void loadAverage();
 })();

@@ -21,6 +21,7 @@
         --blue: #315fbd;
         --blue-dark: #294f9e;
         --blue-pale: #edf1f8;
+        --focus-outline: #91a9df;
         --orange: #d9684a;
         --orange-pale: #f8ebe4;
         --good: #28714b;
@@ -35,11 +36,12 @@
       body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--page); }
       button, input { font: inherit; }
       button, a { -webkit-tap-highlight-color: transparent; }
-      button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #91a9df; outline-offset: 2px; }
+      button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--focus-outline); outline-offset: 2px; }
       .frame { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
       .masthead { display: flex; min-height: 70px; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
-      .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+      .brand { position: relative; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
       .brand img { width: 34px; height: 34px; object-fit: contain; }
+      .brand.has-new-grades::after { position: absolute; top: -5px; left: 24px; display: grid; width: 17px; height: 17px; place-items: center; border: 2px solid var(--page); border-radius: 50%; background: var(--orange); color: #fff; content: "!"; font-size: 11px; font-weight: 700; line-height: 1; }
       .brand-copy { display: grid; gap: 1px; }
       .brand-copy strong { color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 16px; }
       .brand-copy small { color: var(--muted); font-size: 10px; }
