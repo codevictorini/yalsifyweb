@@ -21,6 +21,7 @@
         --blue: #315fbd;
         --blue-dark: #294f9e;
         --blue-pale: #edf1f8;
+        --accent-line: #b7c5df;
         --focus-outline: #91a9df;
         --orange: #d9684a;
         --orange-pale: #f8ebe4;
@@ -70,9 +71,9 @@
       .button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 0 13px; border: 1px solid var(--blue); border-radius: 4px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 650; text-decoration: none; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
       .button:hover:not(:disabled) { border-color: var(--blue-dark); background: var(--blue-dark); }
       .button.secondary { border-color: var(--line); background: #fff; color: var(--ink); }
-      .button.secondary:hover:not(:disabled) { border-color: #b7c5df; background: var(--blue-pale); }
+      .button.secondary:hover:not(:disabled) { border-color: var(--accent-line); background: var(--blue-pale); }
       .button.orange { border-color: var(--orange); background: var(--orange); }
-      .button.orange:hover:not(:disabled) { border-color: #d85031; background: #d85031; }
+      .button.orange:hover:not(:disabled) { border-color: var(--blue-dark); background: var(--blue-dark); }
       .button.small { min-height: 33px; padding: 0 10px; font-size: 11px; }
       .button:disabled { cursor: not-allowed; opacity: .48; }
       .chat-status { min-height: 1.3em; margin: 10px 0 0; color: var(--muted); font-size: 11px; }
@@ -105,8 +106,9 @@
       .chat-bootstrap [hidden] { display: none; }
       .site-shell { min-height: 100vh; background: var(--page); }
       .site-header { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); }
-      .site-nav { display: flex; align-items: center; gap: 5px; }
-      .site-nav button, .site-nav a { min-height: 36px; padding: 0 11px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; }
+      .site-nav { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; white-space: nowrap; }
+      .site-nav button, .site-nav a { display: inline-flex; min-height: 36px; flex: 0 0 auto; align-items: center; justify-content: center; padding: 0 11px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; }
+      .site-nav .nav-settings { line-height: 1; }
       .site-nav button:hover, .site-nav a:hover { background: var(--blue-pale); color: var(--blue); }
       .site-nav .nav-chat { background: var(--blue); color: #fff; }
       .site-nav .nav-chat:hover { background: var(--blue-dark); color: #fff; }
@@ -138,8 +140,8 @@
       .welcome-date { color: var(--muted); font-size: 11px; }
       .feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
       .feature-card { display: flex; min-height: 155px; flex-direction: column; align-items: flex-start; padding: 17px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
-      .feature-card:hover { border-color: #b7c5df; background: #fff; }
-      .feature-card:focus-visible { outline: 3px solid #91a9df; outline-offset: 2px; }
+      .feature-card:hover { border-color: var(--accent-line); background: #fff; }
+      .feature-card:focus-visible { outline: 3px solid var(--focus-outline); outline-offset: 2px; }
       .feature-icon { display: block; width: 30px; height: 30px; margin-bottom: 13px; color: var(--blue); }
       .feature-icon svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
       .feature-card.accent .feature-icon { color: var(--orange); }
@@ -154,7 +156,12 @@
       .site-footer a:hover { color: var(--blue); }
       @media (max-width: 920px) { .site-nav button:not(.nav-chat) { display: none; } .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 640px) {
-        .site-header { min-height: 64px; }
+        .site-header { min-height: 64px; gap: 8px; }
+        .brand { gap: 7px; }
+        .brand img { width: 30px; height: 30px; }
+        .brand-copy small { display: none; }
+        .site-nav { gap: 3px; }
+        .site-nav button, .site-nav a { padding-inline: 8px; font-size: 10px; }
         .hero { min-height: 0; grid-template-columns: 1fr; gap: 4px; padding: 26px 20px 10px; }
         .hero h1 { font-size: 34px; }
         .hero-art { min-height: 0; padding: 17px 0 0; border-top: 1px solid var(--line); border-left: 0; }

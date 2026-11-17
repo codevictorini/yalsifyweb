@@ -65,6 +65,10 @@
     document.documentElement.style.setProperty("--blue-dark", mixColor(accentColor, "#000000", 0.16));
     document.documentElement.style.setProperty("--blue-pale", mixColor(accentColor, "#ffffff", 0.9));
     document.documentElement.style.setProperty("--focus-outline", mixColor(accentColor, "#ffffff", 0.48));
+    document.documentElement.style.setProperty("--accent", accentColor);
+    document.documentElement.style.setProperty("--accent-line", mixColor(accentColor, "#ffffff", 0.64));
+    document.documentElement.style.setProperty("--orange", accentColor);
+    document.documentElement.style.setProperty("--orange-pale", mixColor(accentColor, "#ffffff", 0.9));
     try {
       localStorage.setItem(ACCENT_STORAGE_KEY, color);
     } catch (error) {

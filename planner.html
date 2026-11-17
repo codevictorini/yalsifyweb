@@ -11,11 +11,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
-      :root { color-scheme:light;--page:#f6f8fa;--panel:#fff;--ink:#1e2735;--muted:#647083;--line:#dce2eb;--blue:#073797;--blue-pale:#e8eefb;--orange:#f16643;--bad:#b8423c;font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility; }
+      :root { color-scheme:light;--page:#f6f8fa;--panel:#fff;--ink:#1e2735;--muted:#647083;--line:#dce2eb;--blue:#073797;--blue-dark:#062d7c;--blue-pale:#e8eefb;--accent-line:#afc5ed;--focus-outline:#91a9df;--orange:#f16643;--orange-pale:#fff0eb;--bad:#b8423c;font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility; }
       * { box-sizing:border-box; }
       body { min-width:320px;min-height:100vh;margin:0;background:radial-gradient(ellipse at 82% 5%,#fff 0,transparent 34%),var(--page); }
       button,input { font:inherit; }
-      a:focus-visible,button:focus-visible,input:focus-visible { outline:3px solid #91a9df;outline-offset:2px; }
+      a:focus-visible,button:focus-visible,input:focus-visible { outline:3px solid var(--focus-outline,#91a9df);outline-offset:2px; }
       .frame { width:min(1000px,calc(100% - 40px));margin:0 auto; }
       .masthead { display:flex;min-height:72px;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line); }
       .brand { display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none; }
@@ -38,7 +38,7 @@
       .form input { width:100%;min-width:0;height:39px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font-size:11px; }
       .form input[type="date"] { grid-column:1/-1; }
       .form button,.remove { min-height:38px;padding:0 11px;border:1px solid var(--blue);border-radius:4px;background:var(--blue);color:#fff;font-size:11px;font-weight:650;cursor:pointer; }
-      .form button:hover { background:#264f9f; }
+      .form button:hover { background:var(--blue-dark); }
       .list { display:grid;gap:6px;margin:15px 0 0;padding:0;list-style:none; }
       .list:empty::after { padding:12px 0;color:var(--muted);font-size:11px;content:"Nog niets toegevoegd."; }
       .list-item { display:flex;min-width:0;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #edf0f5; }
@@ -98,6 +98,7 @@
         <p class="notice">Taken en links worden lokaal in deze browser opgeslagen. Gebruik Yalsify in Smartschool om daar huiswerk automatisch te herkennen en Smartschool-pagina’s als favoriet te bewaren.</p>
       </main>
     </div>
+    <script src="grades-bridge.js" defer></script>
     <script src="planner.js" defer></script>
   </body>
 </html>
