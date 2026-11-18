@@ -3,67 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7f2">
+  <meta name="theme-color" content="#f6f3eb">
   <title>Yalsify downloaden</title>
-  <meta name="description" content="Kies Yalsify Lite voor een rustige versie of Yalsify voor alle functies.">
   <link rel="icon" href="icon_128.png">
   <style>
-    :root { --page:#f7f8f5;--ink:#202722;--muted:#667067;--line:#d9dfd8;--green:#477b50;--orange:#a84f38; }
-    * { box-sizing:border-box; }
-    body { margin:0;min-height:100vh;background:var(--page);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif; }
-    .frame { width:min(980px,calc(100% - 40px));margin:auto; }
-    header { display:flex;min-height:64px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line); }
-    .brand { display:flex;align-items:center;gap:9px;color:var(--ink);font-size:16px;font-weight:700;text-decoration:none; }
-    .brand img { width:32px;height:32px;object-fit:contain; }
-    nav { display:flex;gap:18px; }
-    nav a { color:var(--muted);font-size:13px;text-decoration:none; }
-    nav a:hover { color:var(--ink); }
-    main { padding:48px 0 64px; }
-    .eyebrow { margin:0 0 8px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase; }
-    h1 { max-width:680px;margin:0;font-size:44px;line-height:1.12;letter-spacing:-.02em; }
-    .intro { max-width:620px;margin:14px 0 32px;color:var(--muted);font-size:16px;line-height:1.6; }
-    .versions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
-    .card { padding:24px;border:1px solid var(--line);border-radius:8px;background:#fff; }
-    .card-head { display:flex;align-items:center;gap:13px; }
-    .card-head img { width:48px;height:48px;object-fit:contain; }
-    .card h2 { margin:0;font-size:21px; }
-    .card p { color:var(--muted);line-height:1.55; }
-    .feature-list { display:grid;gap:7px;margin:18px 0 24px;padding:0 0 0 18px;color:#405047;font-size:14px;line-height:1.45; }
-    .actions { display:flex;flex-wrap:wrap;gap:9px; }
-    .button { display:inline-flex;min-height:42px;align-items:center;justify-content:center;padding:0 14px;border:1px solid var(--green);border-radius:5px;background:var(--green);color:#fff;font-size:13px;font-weight:700;text-decoration:none; }
-    .button.secondary { border-color:var(--line);background:#fff;color:var(--ink); }
-    .button.full { border-color:var(--orange);background:var(--orange); }
-    .button:hover { filter:brightness(.96); }
-    @media(max-width:760px){ .frame{width:calc(100% - 28px)}main{padding:42px 0}.versions{grid-template-columns:1fr}.intro{font-size:16px}nav{display:none} }
+    :root{color-scheme:light;--page:#f6f3eb;--panel:#fffdf8;--ink:#263246;--muted:#6e6c63;--line:#ded8cb;--blue:#315fbd;--orange:#d9684a}
+    *{box-sizing:border-box}body{min-width:320px;min-height:100vh;margin:0;background:var(--page);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif}a{color:inherit}
+    .frame{width:min(1120px,calc(100% - 48px));margin:auto}.masthead{display:flex;min-height:70px;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line)}.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none}.brand img{width:34px;height:34px}.brand strong{font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px}.nav{display:flex;gap:6px}.nav a{min-height:36px;display:inline-flex;align-items:center;padding:0 11px;border-radius:4px;color:var(--muted);font-size:11px;font-weight:700;text-decoration:none}.nav a:hover{background:#edf1f8;color:var(--blue)}
+    main{padding:30px 0 50px}.eyebrow{margin:0 0 8px;color:var(--orange);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:44px;font-weight:500;letter-spacing:-.03em}.intro{max-width:680px;margin:12px 0 28px;color:var(--muted);font-size:14px;line-height:1.7}.versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:22px;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:3px;background:var(--panel)}.card.full{border-left-color:var(--orange)}.card-head{display:flex;align-items:center;gap:12px}.card-head img{width:48px;height:48px;object-fit:contain}.card h2{margin:0;font-size:20px}.card p{color:var(--muted);font-size:13px;line-height:1.6}.feature-list{margin:18px 0 22px;padding-left:18px;color:#405047;font-size:13px;line-height:1.8}.actions{display:flex;flex-wrap:wrap;gap:8px}.button{min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 13px;border:1px solid var(--blue);border-radius:4px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;text-decoration:none}.button.secondary{border-color:var(--line);background:#fff;color:var(--ink)}.button.full{border-color:var(--orange);background:var(--orange)}
+    @media(max-width:760px){.frame{width:calc(100% - 24px)}.nav a:not(.nav-download){display:none}.versions{grid-template-columns:1fr}h1{font-size:36px}}
   </style>
 </head>
 <body>
-  <header class="frame">
-    <a class="brand" href="/download.html"><img src="lite-logo-transparent.png" alt="">Yalsify</a>
-    <nav><a href="/lite.html">Lite</a><a href="/full.html">Volledige versie</a><a href="/chat.html">Chat</a></nav>
+  <header class="masthead frame">
+    <a class="brand" href="./"><img src="icon_128.png" alt=""><span><strong>Yalsify</strong><small>Tools voor je schoolwerk.</small></span></a>
+    <nav class="nav" aria-label="Pagina's"><a href="./">Start</a><a href="lite.html">Lite</a><a class="nav-download" href="download.html">Downloads</a></nav>
   </header>
   <main class="frame">
-    <p class="eyebrow">Kies jouw Yalsify</p>
-    <h1>Meer focus. Minder afleiding.</h1>
-    <p class="intro">Yalsify Lite houdt alleen de handige studiefuncties. Kies de volledige versie voor chat, AI-studiehulp en minigames.</p>
-    <div class="versions">
-      <article class="card lite">
+    <p class="eyebrow">Yalsify-extensies</p>
+    <h1>Kies jouw versie</h1>
+    <p class="intro">Gebruik Yalsify Lite voor een rustige weergave zonder sociale functies, of kies de volledige versie voor chat, AI-hulp, minigames en communityfuncties.</p>
+    <section class="versions">
+      <article class="card">
         <div class="card-head"><img src="lite-logo-transparent.png" alt=""><h2>Yalsify Lite</h2></div>
-        <p>Een rustige extensie voor punten, planning en persoonlijke weergave zonder sociale functies.</p>
-        <ul class="feature-list">
-          <li>Puntenoverzicht en samenvatting</li><li>Notities en flashcards</li><li>Pomodoro-timer</li><li>Thema’s en navigatie-aanpassingen</li>
-        </ul>
-        <div class="actions"><a class="button" href="/downloads/yalsify-lite.zip" download>Download Lite</a><a class="button secondary" href="/lite.html">Meer over Lite</a></div>
+        <p>Alle praktische hulpmiddelen voor schoolwerk, zonder chat en community.</p>
+        <ul class="feature-list"><li>Puntenoverzicht en resultaten</li><li>Notities en flashcards</li><li>Pomodoro-timer en planning</li><li>Thema’s en persoonlijke weergave</li></ul>
+        <div class="actions"><a class="button" href="downloads/yalsify-lite.zip" download>Download Lite</a><a class="button secondary" href="lite.html">Meer over Lite</a></div>
       </article>
       <article class="card full">
         <div class="card-head"><img src="icon_128.png" alt=""><h2>Yalsify Volledig</h2></div>
-        <p>De complete Yalsify-ervaring met communitytools, AI en entertainment naast je studiehulpmiddelen.</p>
-        <ul class="feature-list">
-          <li>Alles uit Yalsify Lite</li><li>Yalsify-chat en AI-studiehulp</li><li>Minigames en scoreborden</li><li>Owner- en communitybeheer</li>
-        </ul>
-        <div class="actions"><a class="button full" href="https://chromewebstore.google.com/detail/yalsify-smartschool/milkjfkemfcabnobbbobmimndgbfgmcp?authuser=0&hl=en" target="_blank" rel="noopener noreferrer">Chrome</a><a class="button secondary" href="https://addons.mozilla.org/nl/firefox/addon/yalsify/" target="_blank" rel="noopener noreferrer">Firefox</a><a class="button secondary" href="/full.html">Meer over Volledig</a></div>
+        <p>De complete Yalsify-ervaring naast je punten, planning en studiehulpmiddelen.</p>
+        <ul class="feature-list"><li>Alles uit Yalsify Lite</li><li>Yalsify-chat en AI-studiehulp</li><li>Minigames en scoreborden</li><li>Profielen en communitybeheer</li></ul>
+        <div class="actions"><a class="button full" href="https://chromewebstore.google.com/detail/yalsify-smartschool/milkjfkemfcabnobbbobmimndgbfgmcp?authuser=0&hl=en" target="_blank" rel="noopener noreferrer">Chrome</a><a class="button secondary" href="https://addons.mozilla.org/nl/firefox/addon/yalsify/" target="_blank" rel="noopener noreferrer">Firefox</a></div>
       </article>
-    </div>
+    </section>
   </main>
 </body>
 </html>

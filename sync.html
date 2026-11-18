@@ -23,7 +23,7 @@
       <p class="state" id="sync-state" role="status">Wachten op Yalsify…</p>
       <h1>Verbinden met Yalsify</h1>
       <p id="sync-copy">Dit venster opent vanuit de browserextensie. Je keert na de overdracht terug naar de Yalsify-chat.</p>
-      <a href="chat.html#chat" id="open-dashboard" hidden>Open Yalsify-chat</a>
+      <a href="index.html#chat" id="open-dashboard" hidden>Open Yalsify-chat</a>
     </main>
     <script>
       "use strict";
@@ -57,8 +57,6 @@
         }
       }
 
-      const openerOrigin = getSmartschoolOpenerOrigin();
-
       function validatePayload(payload) {
         if (!payload || payload.format !== "yalsify-grades" || payload.version !== 1 || !Array.isArray(payload.grades) || payload.grades.length > 10000) return null;
         const grades = payload.grades.filter((grade) => grade && typeof grade === "object" && typeof grade.course === "string" && grade.course.length <= 160 && typeof grade.name === "string" && grade.name.length <= 300 && typeof grade.period === "string" && grade.period.length <= 120 && typeof grade.date === "string" && grade.date.length <= 80 && typeof grade.score === "string" && grade.score.length <= 80 && (grade.percent === null || (typeof grade.percent === "number" && Number.isFinite(grade.percent) && grade.percent >= 0 && grade.percent <= 100))).map((grade) => ({ period: grade.period, course: grade.course, name: grade.name, date: grade.date, score: grade.score, percent: grade.percent }));
@@ -67,12 +65,12 @@
       }
 
       window.addEventListener("message", (event) => {
-        if (event.source !== window.opener || event.origin !== openerOrigin || received) return;
+        if (event.source !== window.opener || !isSmartschoolOrigin(event.origin) || received) return;
         if (event.data?.type !== "yalsify-grades-sync-data" || event.data.nonce !== nonce) return;
         const payload = validatePayload(event.data.payload);
         if (!payload) {
           state.textContent = "De ontvangen punten konden niet worden gecontroleerd.";
-          copy.textContent = "Sluit dit venster en start de synchronisatie opnieuw vanuit Smartschool.";
+          copy.textContent = "Open Smartschool met de Yalsify-extensie om je punten automatisch bij te werken.";
           return;
         }
         try {
@@ -91,16 +89,17 @@
       });
 
       if (window.opener && !window.opener.closed) {
+        const openerOrigin = getSmartschoolOpenerOrigin();
         if (openerOrigin) {
           window.opener.postMessage({ type: "yalsify-grades-sync-ready", nonce }, openerOrigin);
         } else {
           state.textContent = "Smartschool-tab kon niet worden gecontroleerd.";
-          copy.textContent = "Start de synchronisatie opnieuw vanuit de resultatenpagina in Smartschool.";
+          copy.textContent = "Open Smartschool met de Yalsify-extensie om je punten automatisch bij te werken.";
           dashboardLink.hidden = false;
         }
       } else {
-        state.textContent = "Geen extensieverbinding";
-        copy.textContent = "Open deze pagina opnieuw met de Sync with YALS-knop vanuit de Yalsify-extensie.";
+        state.textContent = "Geen punten ontvangen";
+        copy.textContent = "Open Smartschool met de Yalsify-extensie; je punten verschijnen daarna vanzelf op de website.";
         dashboardLink.hidden = false;
       }
     </script>

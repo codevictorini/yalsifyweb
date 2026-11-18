@@ -666,10 +666,6 @@
       }
       #${CHAT_MODAL_ID}.fullscreen .gg-chat-card { width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0; }
       .gg-chat-head { display:flex;align-items:center;gap:9px;flex:none;padding:13px 17px;border-bottom:1px solid var(--chat-line); }
-       .gg-chat-downloads { display:flex;flex:none;align-items:center;gap:5px;margin-left:2px; }
-       .gg-chat-download-link { display:inline-flex;min-height:31px;align-items:center;padding:0 9px;border:1px solid var(--chat-line);border-radius:6px;background:var(--chat-surface);color:var(--chat-accent);font-size:.69rem;font-weight:700;text-decoration:none;white-space:nowrap; }
-       .gg-chat-download-link:hover { border-color:var(--chat-accent);background:var(--chat-subtle); }
-       .gg-chat-download-link.secondary { color:var(--chat-muted); }
       .gg-chat-presence { position:relative;display:inline-flex;flex:none;align-items:center;gap:6px;margin-right:auto;padding:4px 7px;border:1px solid var(--chat-line);border-radius:5px;background:var(--chat-subtle);color:var(--chat-muted);font:inherit;font-size:.69rem;font-weight:600;text-align:left;line-height:normal;white-space:nowrap;cursor:help; }
       .gg-chat-presence-icon { display:block;width:14px;height:14px;flex:none; }
       .gg-chat-presence-tooltip { position:absolute;top:calc(100% + 7px);left:0;z-index:10;display:none;width:max-content;min-width:190px;max-width:min(320px,calc(100vw - 40px));max-height:240px;overflow:auto;padding:10px 12px;border:1px solid var(--chat-line);border-radius:7px;background:var(--chat-surface);color:var(--chat-ink);box-shadow:0 8px 24px rgba(16,24,40,.18);white-space:normal; }
@@ -1318,148 +1314,6 @@
         .gg-chat-custom-emoji-form { grid-template-columns:1fr; }
         .gg-chat-msg { padding:9px 10px; }
       }
-      body.smpp #${CHAT_MODAL_ID},
-      body.smpp #${COUNTING_MODAL_ID},
-      body.smpp #${GUESS_NUMBER_MODAL_ID},
-      body.smpp #${WORD_SNAKE_MODAL_ID} {
-        --chat-ink:var(--color-text,#202938);
-        --chat-muted:var(--color-text,#697586);
-        --chat-line:var(--color-base02,#e5e9ef);
-        --chat-surface:var(--color-base01,#fff);
-        --chat-subtle:var(--color-base00,#f6f8fa);
-        --chat-accent:var(--color-accent,#315fbd);
-        --chat-accent-hover:var(--color-base03,#d7dde6);
-        color:var(--color-text,#202938) !important;
-        font-family:var(--font-family,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif) !important;
-      }
-      body.smpp #${NAME_MODAL_ID} {
-        color:var(--color-text,#202938) !important;
-        font-family:var(--font-family,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif) !important;
-      }
-      body.smpp #gg-chat-profile .gg-chat-profile-card {
-        background:var(--color-base01,#fff) !important;
-        border-color:var(--color-base02,#e5e9ef) !important;
-        color:var(--color-text,#202938) !important;
-        font-family:var(--font-family,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif) !important;
-        border-radius:1.25rem;
-      }
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-card,
-      body.smpp #${COUNTING_MODAL_ID} .gg-chat-card,
-      body.smpp #${GUESS_NUMBER_MODAL_ID} .gg-chat-card,
-      body.smpp #${WORD_SNAKE_MODAL_ID} .gg-chat-card,
-      body.smpp #${NAME_MODAL_ID} .gg-chat-name-card {
-        background:var(--color-base01,#fff) !important;
-        border-color:var(--color-base02,#e5e9ef) !important;
-        color:var(--color-text,#202938) !important;
-        border-radius:1.25rem;
-        box-shadow:0 12px 36px var(--color-shadow,rgba(0,0,0,.2)) !important;
-      }
-      body.smpp #${CHAT_MODAL_ID}.fullscreen .gg-chat-card { border-radius:0; }
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-head,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-topbar,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-settings,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-compose,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-message-toolbar,
-      body.smpp #${COUNTING_MODAL_ID} .gg-chat-head,
-      body.smpp #${GUESS_NUMBER_MODAL_ID} .gg-chat-head,
-      body.smpp #${WORD_SNAKE_MODAL_ID} .gg-chat-head {
-        background:var(--color-base01,#fff) !important;
-        border-color:var(--color-base02,#e5e9ef) !important;
-        color:var(--color-text,#202938) !important;
-      }
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-messages,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-action-menu-panel,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-settings-panel,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-admin-section,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-user-directory,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-command-help,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-auth-card,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-word-alert-list,
-      body.smpp #${COUNTING_MODAL_ID} .gg-chat-messages,
-      body.smpp #${GUESS_NUMBER_MODAL_ID} .gg-chat-messages,
-      body.smpp #${WORD_SNAKE_MODAL_ID} .gg-chat-messages {
-        background:var(--color-base00,#f6f8fa) !important;
-        border-color:var(--color-base02,#e5e9ef) !important;
-        color:var(--color-text,#202938) !important;
-      }
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-msg,
-      body.smpp #${COUNTING_MODAL_ID} .gg-chat-msg,
-      body.smpp #${GUESS_NUMBER_MODAL_ID} .gg-chat-msg,
-      body.smpp #${WORD_SNAKE_MODAL_ID} .gg-chat-msg {
-        background:var(--color-base01,#fff) !important;
-        border-color:var(--color-base02,#e5e9ef) !important;
-        color:var(--color-text,#202938) !important;
-        border-radius:1rem;
-      }
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-title,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-msg,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-msg-content,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-name-card h2,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-name-card p,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-settings label,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-admin-section,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-user-directory,
-      body.smpp #${COUNTING_MODAL_ID} .gg-chat-title,
-      body.smpp #${GUESS_NUMBER_MODAL_ID} .gg-chat-title,
-      body.smpp #${WORD_SNAKE_MODAL_ID} .gg-chat-title,
-      body.smpp #${NAME_MODAL_ID} .gg-chat-name-card h2,
-      body.smpp #${NAME_MODAL_ID} .gg-chat-name-card p {
-        color:var(--color-text,#202938) !important;
-      }
-      body.smpp #${CHAT_MODAL_ID} input:not([type="checkbox"]):not([type="range"]),
-      body.smpp #${CHAT_MODAL_ID} textarea,
-      body.smpp #${CHAT_MODAL_ID} select,
-      body.smpp #${NAME_MODAL_ID} input:not([type="checkbox"]):not([type="range"]),
-      body.smpp #${NAME_MODAL_ID} textarea,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-profile-card input,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-profile-card textarea,
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-profile-card select {
-        background:var(--color-base00,#fff) !important;
-        border-color:var(--color-base02,#d2d5d9) !important;
-        color:var(--color-text,#202938) !important;
-        border-radius:.75rem;
-        font-family:var(--font-family,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif) !important;
-      }
-      body.smpp #${CHAT_MODAL_ID} button,
-      body.smpp #${COUNTING_MODAL_ID} button,
-      body.smpp #${GUESS_NUMBER_MODAL_ID} button,
-      body.smpp #${WORD_SNAKE_MODAL_ID} button,
-      body.smpp #${NAME_MODAL_ID} button,
-      body.smpp #gg-chat-profile .gg-chat-profile-card button {
-        background:var(--color-base00,#fff) !important;
-        border-color:var(--color-base02,#d2d5d9) !important;
-        color:var(--color-text,#202938) !important;
-        border-radius:.9rem;
-        font-family:var(--font-family,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif) !important;
-      }
-      body.smpp #${CHAT_MODAL_ID} .gg-chat-button,
-      body.smpp #${NAME_MODAL_ID} .gg-chat-button,
-      body.smpp #gg-chat-profile .gg-chat-profile-save,
-      body.smpp #gg-chat-profile .gg-chat-profile-edit .gg-chat-mod {
-        background:var(--color-base02,#e3e6e8) !important;
-        border-color:var(--color-accent,#315fbd) !important;
-        color:var(--color-text,#202938) !important;
-      }
-      body.smpp #${CHAT_MODAL_ID} button:hover:not(:disabled),
-      body.smpp #${COUNTING_MODAL_ID} button:hover:not(:disabled),
-      body.smpp #${GUESS_NUMBER_MODAL_ID} button:hover:not(:disabled),
-      body.smpp #${WORD_SNAKE_MODAL_ID} button:hover:not(:disabled),
-      body.smpp #${NAME_MODAL_ID} button:hover:not(:disabled),
-      body.smpp #gg-chat-profile .gg-chat-profile-card button:hover:not(:disabled) {
-        background:var(--color-base02,#f3f4f6) !important;
-        border-color:var(--color-accent,#315fbd) !important;
-      }
-      body.smpp #${CHAT_MODAL_ID} input[type="checkbox"],
-      body.smpp #${CHAT_MODAL_ID} input[type="range"],
-      body.smpp #${NAME_MODAL_ID} input[type="checkbox"] { accent-color:var(--color-accent,#315fbd); }
-      body.smpp #${CHAT_MODAL_ID} :focus-visible,
-      body.smpp #${COUNTING_MODAL_ID} :focus-visible,
-      body.smpp #${GUESS_NUMBER_MODAL_ID} :focus-visible,
-      body.smpp #${WORD_SNAKE_MODAL_ID} :focus-visible,
-      body.smpp #${NAME_MODAL_ID} :focus-visible,
-      body.smpp #gg-chat-profile .gg-chat-profile-card :focus-visible {
-        outline-color:var(--color-accent,#315fbd) !important;
-      }
     `;
     document.head.appendChild(style);
 
@@ -1481,10 +1335,6 @@
             </span>
           </button>
           <strong class="gg-chat-title">Yalsify-chat</strong>
-          <nav class="gg-chat-downloads" aria-label="Yalsify-versies downloaden">
-            <a class="gg-chat-download-link" href="/lite.html">Lite</a>
-            <a class="gg-chat-download-link secondary" href="/full.html">Volledig</a>
-          </nav>
           <details class="gg-chat-topbar-menu" id="gg-chat-games-menu" hidden>
             <summary class="gg-chat-mod gg-chat-topbar-menu-toggle">
               <svg class="gg-chat-topbar-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9h11a4 4 0 0 1 3.8 5.3l-1.1 3.2a2 2 0 0 1-3.1 1l-3.1-2.2h-4l-3.1 2.2a2 2 0 0 1-3.1-1l-1.1-3.2A4 4 0 0 1 6.5 9Z"/><path d="M7 12v4m-2-2h4m7-.5h.01M18 15.5h.01"/></svg>
