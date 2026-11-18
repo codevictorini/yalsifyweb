@@ -1,6 +1,13 @@
 "use strict";
 
-(() => {
+ (async () => {
+  const extensionEnabled = await new Promise((resolve) => {
+    chrome.storage.local.get({ yalsify_extension_enabled: true }, (result) => {
+      resolve(result.yalsify_extension_enabled !== false);
+    });
+  });
+  if (!extensionEnabled) return;
+
   const CHAT_SETTINGS_KEY = "yalsify_chat_settings";
   const CHAT_THEME_KEY = "yalsify_chat_theme";
   const CHAT_ROOM = "algemeen";
@@ -28,7 +35,12 @@
   let presenceTimer = null;
   let presenceRoom = "";
   let presenceListRequest = 0;
-  const presenceConnectionId = crypto.randomUUID();
+  const presenceConnectionId =
+    globalThis.crypto?.randomUUID?.() ||
+    "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
+      const random = Math.floor(Math.random() * 16);
+      return (character === "x" ? random : (random & 0x3) | 0x8).toString(16);
+    });
   let joined = false;
   let busy = false;
   let connected = false;
@@ -485,6 +497,7 @@
       .gg-chat-profile-status {
         min-height:1em;color:var(--profile-muted,#5f6875);font-size:.82rem;line-height:1.4;
       }
+      .gg-chat-profile-bio { margin:6px 0 0;color:var(--profile-muted,#5f6875);font-size:.8rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere; }
 
       /* ── Rollen-sectie ── */
       .gg-chat-profile-section {
@@ -530,8 +543,10 @@
       .gg-chat-profile-edit-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
       .gg-chat-profile-edit-fields > label:first-child,
       .gg-chat-profile-edit-fields > .gg-chat-profile-status-notice { grid-column:1/-1; }
+      .gg-chat-profile-edit-fields > .gg-chat-profile-bio-field { grid-column:1/-1; }
       .gg-chat-profile-edit label { display:grid;gap:6px;color:#344054;font-size:.78rem;font-weight:600; }
       .gg-chat-profile-edit label small { color:#667085;font-size:.7rem;font-weight:400;line-height:1.4; }
+      .gg-chat-profile-edit textarea[name="bio"] { min-height:88px;padding:9px;border:1px solid #d0d5dd;border-radius:6px;background:#fff;color:#202938;font:inherit;font-weight:400;resize:vertical; }
       .gg-chat-profile-setting-heading { display:flex;align-items:center;gap:7px;margin:0;color:#344054;font-size:.82rem;font-weight:650; }
       .gg-chat-profile-setting-icon {
         display:grid;width:24px;height:24px;flex:none;place-items:center;
@@ -651,7 +666,7 @@
       }
       #${CHAT_MODAL_ID}.fullscreen .gg-chat-card { width:100%;height:100%;max-height:none;min-height:0;border:0;border-radius:0; }
       .gg-chat-head { display:flex;align-items:center;gap:9px;flex:none;padding:13px 17px;border-bottom:1px solid var(--chat-line); }
-      .gg-chat-presence { position:relative;display:inline-flex;flex:none;align-items:center;gap:6px;padding:4px 7px;border:1px solid var(--chat-line);border-radius:5px;background:var(--chat-subtle);color:var(--chat-muted);font:inherit;font-size:.69rem;font-weight:600;text-align:left;line-height:normal;white-space:nowrap;cursor:help; }
+      .gg-chat-presence { position:relative;display:inline-flex;flex:none;align-items:center;gap:6px;margin-right:auto;padding:4px 7px;border:1px solid var(--chat-line);border-radius:5px;background:var(--chat-subtle);color:var(--chat-muted);font:inherit;font-size:.69rem;font-weight:600;text-align:left;line-height:normal;white-space:nowrap;cursor:help; }
       .gg-chat-presence-icon { display:block;width:14px;height:14px;flex:none; }
       .gg-chat-presence-tooltip { position:absolute;top:calc(100% + 7px);left:0;z-index:10;display:none;width:max-content;min-width:190px;max-width:min(320px,calc(100vw - 40px));max-height:240px;overflow:auto;padding:10px 12px;border:1px solid var(--chat-line);border-radius:7px;background:var(--chat-surface);color:var(--chat-ink);box-shadow:0 8px 24px rgba(16,24,40,.18);white-space:normal; }
       .gg-chat-presence:hover .gg-chat-presence-tooltip,.gg-chat-presence:focus .gg-chat-presence-tooltip { display:block; }
@@ -659,9 +674,38 @@
       .gg-chat-presence-tooltip-status { display:block;color:var(--chat-muted);font-size:.75rem; }
       .gg-chat-presence-tooltip-list { display:grid;gap:4px;font-size:.78rem; }
       .gg-chat-title { flex:1;font-size:.96rem;font-weight:600;color:var(--chat-ink); }
+      #${CHAT_MODAL_ID}[data-view="chat"] .gg-chat-title { display:none; }
+      #${CHAT_MODAL_ID}[data-view="chat"] .gg-chat-head { justify-content:flex-end; }
       .gg-chat-theme { display:grid;width:31px;height:31px;place-items:center;border:1px solid var(--chat-line);border-radius:6px;background:var(--chat-surface);color:var(--chat-muted);cursor:pointer; }
       .gg-chat-theme:hover { border-color:#cbd3df;background:var(--chat-subtle);color:var(--chat-ink); }
       .gg-chat-theme svg { width:16px;height:16px; }
+      .gg-chat-theme-setting { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;border:1px solid var(--chat-line);border-radius:8px;background:var(--chat-subtle); }
+      .gg-chat-theme-setting-copy { display:grid;gap:3px; }
+      .gg-chat-theme-setting-copy strong { color:var(--chat-ink);font-size:.76rem;font-weight:600; }
+      .gg-chat-theme-setting-status { color:var(--chat-muted);font-size:.7rem; }
+      .gg-chat-room-setting { display:grid;gap:6px; }
+      .gg-chat-room-setting > strong { color:var(--chat-ink);font-size:.76rem;font-weight:600; }
+      .gg-chat-theme-setting .gg-chat-theme { position:relative;width:44px;height:26px;margin:0;padding:0;border-radius:999px;background:#d6dbe4;transition:background .15s,border-color .15s; }
+      .gg-chat-theme-setting .gg-chat-theme:hover { border-color:#b6c0cf;background:#c9d1de; }
+      .gg-chat-theme-setting .gg-chat-theme svg { display:none; }
+      .gg-chat-theme-setting .gg-chat-theme::after { position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);content:"";transition:transform .15s; }
+      #${CHAT_MODAL_ID}[data-theme="dark"] .gg-chat-theme-setting .gg-chat-theme { border-color:var(--chat-accent);background:var(--chat-accent); }
+      #${CHAT_MODAL_ID}[data-theme="dark"] .gg-chat-theme-setting .gg-chat-theme::after { transform:translateX(18px); }
+      .gg-chat-topbar-menu { position:relative;width:140px;flex:0 0 140px; }
+      .gg-chat-topbar-menu-toggle { display:inline-flex;width:100%;min-width:0;align-items:center;gap:7px;min-height:40px;padding:0 12px;border:1px solid var(--chat-line);border-radius:6px;background:var(--chat-surface);color:var(--chat-muted);font:inherit;font-size:.72rem;white-space:nowrap;list-style:none;user-select:none;cursor:pointer; }
+      .gg-chat-topbar-menu-toggle:hover,.gg-chat-topbar-menu[open] > .gg-chat-topbar-menu-toggle { border-color:#cbd3df;background:var(--chat-subtle);color:var(--chat-ink); }
+      .gg-chat-topbar-menu-toggle::-webkit-details-marker { display:none; }
+      .gg-chat-topbar-menu-toggle::after { display:block;width:5px;height:5px;flex:none;margin-left:auto;border-right:1px solid currentColor;border-bottom:1px solid currentColor;content:"";transform:rotate(45deg) translateY(-2px); }
+      .gg-chat-topbar-menu-icon { display:block;width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+      .gg-chat-topbar-menu-panel { position:absolute;top:calc(100% + 8px);right:0;z-index:20;display:grid;gap:5px;width:max-content;min-width:190px;max-width:calc(100vw - 32px);max-height:min(65vh,480px);overflow:auto;padding:8px;border:1px solid var(--chat-line);border-radius:9px;background:var(--chat-surface);box-shadow:0 10px 28px rgba(16,24,40,.18); }
+      .gg-chat-topbar-menu:not([open]) > .gg-chat-topbar-menu-panel { display:none; }
+      .gg-chat-topbar-menu-panel .gg-chat-mod { width:100%;min-height:36px;text-align:left; }
+      .gg-chat-room-topbar { display:flex;width:100%;min-width:0;height:40px;align-items:center;gap:7px;padding:0 10px;border:1px solid var(--chat-line);border-radius:6px;background:var(--chat-surface);color:var(--chat-muted); }
+      .gg-chat-room-topbar:focus-within { border-color:var(--chat-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--chat-accent) 15%,transparent); }
+      .gg-chat-room-topbar svg { display:block;width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+      .gg-chat-room-topbar select { width:1px;min-width:0;max-width:100%;flex:1 1 0;height:36px;padding:0 4px;border:0;background:transparent;color:var(--chat-ink);font:inherit;font-size:.72rem;outline:0; }
+      .gg-chat-room-topbar select:focus { outline:0; }
+      .gg-chat-settings-panel .gg-chat-mod { width:100%;min-height:36px;text-align:left; }
       .gg-chat-settings-toggle { display:grid;width:34px;height:34px;place-items:center;border:1px solid var(--chat-line);border-radius:7px;background:var(--chat-surface);color:var(--chat-muted);cursor:pointer;transition:background .15s,border-color .15s,color .15s; }
       .gg-chat-settings-toggle:hover,.gg-chat-settings-toggle[aria-expanded="true"] { border-color:#cbd3df;background:var(--chat-subtle);color:var(--chat-ink); }
       .gg-chat-settings-toggle svg { display:block;width:19px;height:19px; }
@@ -1009,6 +1053,14 @@
       .gg-chat-owner-name-editor input[type="text"] { flex:1;min-width:150px;height:32px;padding:0 8px;border:1px solid #d7dde6;border-radius:5px;background:var(--chat-surface);color:var(--chat-ink);font:inherit;font-size:.76rem; }
       .gg-chat-owner-name-editor label { display:flex;align-items:center;gap:5px;font-size:.72rem; }
       .gg-chat-owner-name-editor input[type="checkbox"] { accent-color:var(--chat-accent); }
+      .gg-chat-owner-profile-editor { display:grid;flex:1 1 100%;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;padding:12px;border:1px solid var(--chat-line);border-radius:8px;background:var(--chat-subtle); }
+      .gg-chat-owner-profile-editor[hidden] { display:none; }
+      .gg-chat-owner-profile-editor label { display:grid;gap:5px;color:var(--chat-muted);font-size:.72rem;font-weight:600; }
+      .gg-chat-owner-profile-editor input,.gg-chat-owner-profile-editor textarea { width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid var(--chat-line);border-radius:6px;background:var(--chat-surface);color:var(--chat-ink);font:inherit;font-size:.76rem; }
+      .gg-chat-owner-profile-editor input { height:36px; }
+      .gg-chat-owner-profile-editor textarea { resize:vertical; }
+      .gg-chat-owner-profile-editor button { justify-self:start; }
+      @media(max-width:600px) { .gg-chat-owner-profile-editor { grid-template-columns:1fr; } }
       .gg-chat-bot-profile-list { display:grid;gap:10px; }
       .gg-chat-bot-profile { display:grid;gap:8px;padding:10px;border:1px solid var(--chat-line);border-radius:7px;background:var(--chat-subtle); }
       .gg-chat-bot-profile-title { font-size:.8rem;font-weight:650; }
@@ -1081,6 +1133,7 @@
       #${CHAT_MODAL_ID} #gg-chat-main { gap:10px; }
       #${CHAT_MODAL_ID} .gg-chat-settings { align-items:flex-end;gap:7px;padding:8px 10px;border-radius:8px; }
       #${CHAT_MODAL_ID} .gg-chat-settings .gg-chat-mod { min-height:34px;padding:0 10px;border-radius:6px;font-size:.72rem; }
+      #${CHAT_MODAL_ID} .gg-chat-action-menu-panel { max-height:min(60vh,420px);overflow:auto; }
       #${CHAT_MODAL_ID} .gg-chat-room { min-width:150px; }
       #${CHAT_MODAL_ID} .gg-chat-messages { min-height:0;padding:6px 13px;border-radius:8px; }
       #${CHAT_MODAL_ID} .gg-chat-message-toolbar { gap:8px; }
@@ -1110,6 +1163,9 @@
       #${CHAT_MODAL_ID}[data-view="word-alerts"] .gg-chat-word-alerts {
         align-content:start;padding:16px;border:1px solid var(--chat-line);border-radius:12px;background:var(--chat-surface);
       }
+      #${CHAT_MODAL_ID}[data-view="bans"] #gg-chat-main > :not(#gg-chat-bans-area) { display:none; }
+      #${CHAT_MODAL_ID}[data-view="bans"] #gg-chat-owner-panel { display:none; }
+      #${CHAT_MODAL_ID}[data-view="bans"] #gg-chat-bans-area { display:grid;gap:12px; }
       #${CHAT_MODAL_ID}[data-view="logs"] .gg-chat-logs { max-height:65vh; }
       #${CHAT_MODAL_ID}[data-view="word-alerts"] .gg-chat-word-alert-list { max-height:65vh; }
       .gg-chat-content { margin:0;color:var(--chat-ink);font-size:.8rem;line-height:1.45;white-space:pre-wrap; }
@@ -1227,7 +1283,9 @@
       @media(max-width:500px) {
         #${CHAT_MODAL_ID} { padding:8px; }
         .gg-chat-card { width:100%;height:calc(100vh - 16px);max-height:none;min-height:0;border-radius:7px; }
-        .gg-chat-head { padding:12px 14px; }
+        .gg-chat-head { flex-wrap:wrap;gap:6px;padding:12px 14px; }
+        .gg-chat-title { min-width:0; }
+        .gg-chat-topbar-menu-toggle { gap:5px;min-height:36px;padding:0 7px;font-size:.66rem; }
         .gg-chat-body { gap:9px;padding:10px; }
         .gg-chat-auth { width:100%; }
         .gg-chat-settings { flex-wrap:wrap; }
@@ -1277,13 +1335,56 @@
             </span>
           </button>
           <strong class="gg-chat-title">Yalsify-chat</strong>
-          <button class="gg-chat-theme" type="button" aria-label="Donkere modus inschakelen" title="Donkere modus inschakelen"></button>
+          <details class="gg-chat-topbar-menu" id="gg-chat-games-menu" hidden>
+            <summary class="gg-chat-mod gg-chat-topbar-menu-toggle">
+              <svg class="gg-chat-topbar-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9h11a4 4 0 0 1 3.8 5.3l-1.1 3.2a2 2 0 0 1-3.1 1l-3.1-2.2h-4l-3.1 2.2a2 2 0 0 1-3.1-1l-1.1-3.2A4 4 0 0 1 6.5 9Z"/><path d="M7 12v4m-2-2h4m7-.5h.01M18 15.5h.01"/></svg>
+              <span>Spelletjes</span>
+            </summary>
+            <div class="gg-chat-topbar-menu-panel" aria-label="Spelletjes">
+              <button class="gg-chat-mod" id="gg-chat-counting-open" type="button">🔢 Counting</button>
+              <button class="gg-chat-mod" id="gg-chat-guess-number-open" type="button">🎯 Raad het getal</button>
+              <button class="gg-chat-mod" id="gg-chat-word-snake-open" type="button">🔤 Woordenslang</button>
+            </div>
+          </details>
+          <details class="gg-chat-topbar-menu" id="gg-chat-owner-menu" hidden>
+            <summary class="gg-chat-mod gg-chat-topbar-menu-toggle">
+              <svg class="gg-chat-topbar-menu-icon" id="gg-chat-owner-menu-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 5 4 4-7 4 7 5-4-2 11H5L3 8Z"/><path d="M6 22h12"/></svg>
+              <svg class="gg-chat-topbar-menu-icon" id="gg-chat-owner-menu-moderation-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span id="gg-chat-owner-menu-label">Owner beheer</span>
+            </summary>
+            <div class="gg-chat-topbar-menu-panel" aria-label="Owner beheer">
+              <button class="gg-chat-mod" id="gg-chat-open-logs" type="button" hidden>Moderatielogboek</button>
+              <button class="gg-chat-mod" id="gg-chat-open-bans" type="button" hidden>Gebande accounts</button>
+              <button class="gg-chat-mod" id="gg-chat-open-admin" type="button" hidden>Chatbeheer</button>
+              <button class="gg-chat-mod" id="gg-chat-open-mutes-view" type="button" hidden>Gebruikers dempen</button>
+              <button class="gg-chat-mod" id="gg-chat-open-blocked-words" type="button" hidden>Geblokkeerde woorden</button>
+              <button class="gg-chat-mod" id="gg-chat-open-word-alerts" type="button" hidden>Woordfiltermeldingen</button>
+            </div>
+          </details>
           <button class="gg-chat-settings-toggle" type="button" aria-label="Chatinstellingen openen" title="Chatinstellingen openen" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.7 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.7 8.92a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9.02 4a1.65 1.65 0 0 0 1-1.51V2.4a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           </button>
           <button class="gg-chat-fullscreen" type="button" aria-label="Volledig scherm inschakelen" title="Volledig scherm inschakelen" aria-pressed="false"></button>
+          <button class="gg-chat-close" type="button" aria-label="Sluiten">&times;</button>
           <section class="gg-chat-settings-panel" id="gg-chat-settings-panel" aria-label="Chatinstellingen" tabindex="-1" hidden>
             <strong>Chatinstellingen</strong>
+            <button class="gg-chat-mod" id="gg-chat-open-my-profile" type="button">Mijn profiel</button>
+            <div class="gg-chat-theme-setting">
+              <div class="gg-chat-theme-setting-copy">
+                <strong>Donkere modus</strong>
+                <span class="gg-chat-theme-setting-status" id="gg-chat-theme-setting-status">Uit</span>
+              </div>
+              <button class="gg-chat-theme" type="button" aria-label="Donkere modus inschakelen" title="Donkere modus inschakelen" aria-pressed="false"></button>
+            </div>
+            <div class="gg-chat-room-setting" id="gg-chat-room-setting" hidden>
+              <strong>Chatruimte</strong>
+              <label class="gg-chat-room-topbar" id="gg-chat-room-topbar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4.5a2.5 2.5 0 0 1-2-2.5Z"/></svg>
+                <select class="gg-chat-input" id="gg-chat-room" aria-label="Ruimte">
+                  <option value="algemeen">Algemeen</option>
+                </select>
+              </label>
+            </div>
             <label class="gg-chat-preference" for="gg-chat-accent">Accentkleur
               <input id="gg-chat-accent" type="color" value="#315fbd">
             </label>
@@ -1342,23 +1443,6 @@
           <div id="gg-chat-area" hidden>
             <div class="gg-chat-restriction" id="gg-chat-restriction" hidden></div>
             <div id="gg-chat-main">
-              <div class="gg-chat-settings">
-                <div class="gg-chat-room">
-                  <label class="gg-chat-nickname-label" for="gg-chat-room">Ruimte</label>
-                  <select class="gg-chat-input" id="gg-chat-room">
-                    <option value="algemeen">Algemeen</option>
-                  </select>
-                </div>
-                <button class="gg-chat-mod" id="gg-chat-counting-open" type="button">🔢 Counting</button>
-                <button class="gg-chat-mod" id="gg-chat-guess-number-open" type="button">🎯 Raad het getal</button>
-                <button class="gg-chat-mod" id="gg-chat-word-snake-open" type="button">🔤 Woordenslang</button>
-                <button class="gg-chat-mod" id="gg-chat-open-my-profile" type="button">Mijn profiel</button>
-                <button class="gg-chat-mod" id="gg-chat-open-logs" type="button" hidden>Moderatielogboek</button>
-                <button class="gg-chat-mod" id="gg-chat-open-admin" type="button" hidden>Chatbeheer</button>
-                <button class="gg-chat-mod" id="gg-chat-open-mutes-view" type="button" hidden>Gebruikers dempen</button>
-                <button class="gg-chat-mod" id="gg-chat-open-blocked-words" type="button" hidden>Geblokkeerde woorden</button>
-                <button class="gg-chat-mod" id="gg-chat-open-word-alerts" type="button" hidden>Woordfiltermeldingen</button>
-              </div>
               <div class="gg-chat-message-status" id="gg-chat-status" role="status" aria-live="polite"></div>
               <section class="gg-chat-command-help" id="gg-chat-command-help" aria-label="Botcommando's" hidden></section>
               <div class="gg-chat-pinned" id="gg-chat-pinned" aria-label="Vastgemaakte berichten" hidden></div>
@@ -1388,7 +1472,11 @@
                 <div class="gg-chat-logs" id="gg-chat-logs"></div>
               </div>
               <div class="gg-chat-ban-tools" id="gg-chat-bans-area" hidden>
-                <strong>Gebande accounts</strong>
+                <div class="gg-chat-admin-header">
+                  <strong>Gebande accounts</strong>
+                  <button class="gg-chat-mod" id="gg-chat-bans-back" type="button">Terug naar chat</button>
+                </div>
+                <div class="gg-chat-message-status" id="gg-chat-bans-status" role="status" aria-live="polite"></div>
                 <div id="gg-chat-bans"></div>
               </div>
             </div>
@@ -1662,6 +1750,11 @@
     modal.querySelector("#gg-chat-hide-badge").addEventListener("change", updateBadgeVisibility);
     modal.querySelector("#gg-chat-verified-badge").addEventListener("change", updateVerifiedBadge);
     modal.addEventListener("click", (event) => {
+      if (!event.target.closest(".gg-chat-topbar-menu")) {
+        modal.querySelectorAll(".gg-chat-topbar-menu[open]").forEach((menu) => (menu.open = false));
+      } else if (event.target.closest(".gg-chat-topbar-menu-panel button")) {
+        modal.querySelectorAll(".gg-chat-topbar-menu[open]").forEach((menu) => (menu.open = false));
+      }
       if (
         !event.target.closest(".gg-chat-settings-panel") &&
         !event.target.closest(".gg-chat-settings-toggle")
@@ -1683,6 +1776,7 @@
     modal.querySelector("#gg-chat-word-snake-open").addEventListener("click", openWordSnake);
     wordSnakeModal.querySelector("#gg-word-snake-form").addEventListener("submit", submitWordSnake);
     modal.querySelector("#gg-chat-open-my-profile").addEventListener("click", () => {
+      setChatSettingsOpen(false);
       if (currentUserId) openChatProfile(currentUserId);
     });
     modal
@@ -2001,6 +2095,12 @@
       status.className = "gg-chat-profile-status";
       status.textContent = profile.status || "";
       identityCopy.appendChild(status);
+      if (profile.bio) {
+        const bio = document.createElement("p");
+        bio.className = "gg-chat-profile-bio";
+        bio.textContent = profile.bio;
+        identityCopy.appendChild(bio);
+      }
       identity.appendChild(identityCopy);
       fragment.appendChild(identity);
 
@@ -2203,6 +2303,7 @@
         <p class="gg-chat-profile-status-notice" id="gg-chat-profile-name-lock" hidden>Naam wijzigen is door een beheerder geblokkeerd.</p>
         <label>Status<input name="status" type="text" maxlength="48" placeholder="Bijvoorbeeld: aan het studeren"><small>Een korte boodschap bij je naam. Maximaal 48 tekens.</small></label>
         <p class="gg-chat-profile-status-notice" id="gg-chat-profile-status-lock" hidden>Een beheerder heeft wijzigen van je status geblokkeerd.</p>
+        <label class="gg-chat-profile-bio-field">Bio<textarea name="bio" maxlength="500" rows="4" placeholder="Vertel iets over jezelf"></textarea><small>Maximaal 500 tekens.</small></label>
       </div>
       <div class="gg-chat-profile-edit-appearance">
         <h4 class="gg-chat-profile-setting-heading">
@@ -2265,6 +2366,7 @@
     form.elements.status.value = profile.status || "";
     form.elements.status.disabled = !canSetStatus;
     form.querySelector("#gg-chat-profile-status-lock").hidden = canSetStatus;
+    form.elements.bio.value = profile.bio || "";
     form.elements.color.value = profile.profile_color || "#315fbd";
     form.elements.backgroundColor.value = profile.profile_background_color || "#ffffff";
     form.elements.fontFamily.value = Object.hasOwn(PROFILE_FONT_FAMILIES, profile.font_family)
@@ -2376,6 +2478,7 @@
         }
         await chatCall("profile-save", {
           status: form.elements.status.value,
+          bio: form.elements.bio.value,
           profileColor: form.elements.color.value,
           profileBackgroundColor: form.elements.backgroundColor.value,
           fontFamily: form.elements.fontFamily.value,
@@ -2739,12 +2842,13 @@
     return (
       {
         logs: "Yalsify · Moderatielogboek",
+        bans: "Yalsify · Gebande accounts",
         "owner-settings": "Yalsify · Chatbeheer",
+        "owner-icons": "Yalsify · Community-iconen",
           "owner-themes": "Yalsify · Thema-bibliotheek",
         "owner-mutes": "Yalsify · Gebruikers dempen",
         "blocked-words": "Yalsify · Geblokkeerde woorden",
         "word-alerts": "Yalsify · Woordfiltermeldingen",
-        mod: "Yalsify · Moderatiecentrum",
         chat: "Yalsify-chat",
       }[view] || "Yalsify-chat"
     );
@@ -3203,6 +3307,8 @@
     button.setAttribute("aria-label", label);
     button.title = label;
     button.setAttribute("aria-pressed", String(dark));
+    const status = modal.querySelector("#gg-chat-theme-setting-status");
+    if (status) status.textContent = dark ? "Aan" : "Uit";
     button.innerHTML = dark
       ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -3405,7 +3511,7 @@
       : "";
     document.getElementById("gg-chat-admin-tools").hidden = !isModerator || !logsRequested;
     document.getElementById("gg-chat-open-logs").hidden = !isModerator;
-    document.getElementById("gg-chat-bans-area").hidden = !canManageBans;
+    updateLogsMenuAccess();
     const gate = document.getElementById("gg-chat-gate");
     gate.hidden = signedIn && !isBanned;
     gate.textContent = isBanned
@@ -3449,10 +3555,13 @@
       restriction.hidden = true;
     }
     updateConnectionControls();
-    if (canManageBans) loadBans();
   }
 
   function updateConnectionControls() {
+    const roomSetting = document.getElementById("gg-chat-room-setting");
+    if (roomSetting) roomSetting.hidden = !currentUserId || isBanned;
+    const gamesMenu = document.getElementById("gg-chat-games-menu");
+    if (gamesMenu) gamesMenu.hidden = !currentUserId || isBanned;
     const countingButton = document.getElementById("gg-chat-counting-open");
     if (countingButton) countingButton.hidden = !currentUserId || isBanned;
     const guessNumberButton = document.getElementById("gg-chat-guess-number-open");
@@ -3577,6 +3686,20 @@
         }).format(date);
       }
       head.append(author, time);
+      if (canModerate && typeof message.id === "string") {
+        const actions = document.createElement("span");
+        actions.className = "gg-chat-message-actions";
+        const remove = document.createElement("button");
+        remove.className = "gg-chat-mod gg-chat-mod-icon gg-chat-mod-icon-delete";
+        remove.type = "button";
+        remove.title = "Bericht verwijderen";
+        remove.setAttribute("aria-label", "Bericht verwijderen");
+        remove.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h5v2H3V5h5zm-4 6h14l-1 12H6zm4 2v8h1v-8zm5 0v8h1v-8z"/></svg>';
+        remove.addEventListener("click", () => deleteGameMessage(message, listId, remove));
+        actions.appendChild(remove);
+        head.appendChild(actions);
+      }
       const content = document.createElement("p");
       content.className = "gg-chat-content";
       appendMessageContent(content, message.content || "");
@@ -3617,6 +3740,34 @@
       list.appendChild(row);
     });
     if (wasAtBottom) list.scrollTop = list.scrollHeight;
+  }
+
+  async function deleteGameMessage(message, listId, button) {
+    if (!canModerate || !message?.id || !confirm("Dit bericht verwijderen?")) return;
+    button.disabled = true;
+    const statusId = listId === "gg-counting-messages"
+      ? "gg-counting-status"
+      : listId === "gg-guess-number-messages"
+        ? "gg-guess-number-status"
+        : "gg-word-snake-status";
+    try {
+      await chatCall("delete", { messageId: message.id });
+    } catch (error) {
+      setStatus(statusId, `Bericht verwijderen mislukt: ${error.message}`, true);
+      button.disabled = false;
+      return;
+    }
+    try {
+      const messages = listId === "gg-counting-messages"
+        ? await chatCall("list", { room: COUNTING_ROOM })
+        : listId === "gg-guess-number-messages"
+          ? await chatCall("guess-number-messages")
+          : await chatCall("word-snake-messages");
+      renderCountingMessages(messages, listId);
+      setStatus(statusId, "Bericht verwijderd.");
+    } catch (error) {
+      setStatus(statusId, `Bericht verwijderd, maar vernieuwen is mislukt: ${error.message}`, true);
+    }
   }
 
   async function refreshCountingWindow() {
@@ -4032,24 +4183,19 @@
       await loadBadgeVisibility();
       if (!auth.signedIn || auth.isBanned) {
         showChatModal();
-        if (view === "logs" || view === "mod") {
+        if (["logs", "bans", "owner-themes", "owner-icons"].includes(view)) {
           setStatus(
             "gg-chat-auth-status",
             auth.isBanned
               ? "Dit account heeft geen toegang tot de chat."
-              : "Log in met een moderatoraccount om het moderatiecentrum te openen.",
+              : view === "logs"
+                ? "Log in met een moderator- of adminaccount om het logboek te openen."
+                : view === "bans"
+                  ? "Log in met een moderator- of adminaccount om gebande accounts te beheren."
+                  : "Log in met een owneraccount om deze beheertools te openen.",
             true
           );
         }
-        return;
-      }
-      if (view === "mod" && !canModerate) {
-        showChatModal();
-        setStatus(
-          "gg-chat-auth-status",
-          "Alleen moderators en admins kunnen het moderatiecentrum openen.",
-          true
-        );
         return;
       }
       if (view === "chat" && !accountNickname) {
@@ -4103,6 +4249,7 @@
         document.getElementById("gg-chat-main").hidden = true;
         document.getElementById("gg-chat-owner-panel").hidden = true;
         document.getElementById("gg-chat-owner-mutes-panel").hidden = true;
+        document.getElementById("gg-chat-owner-themes-panel").hidden = true;
         document.getElementById("gg-chat-roles-panel").hidden = true;
         document.getElementById("gg-chat-blocked-words-panel").hidden = false;
         await loadBlockedWords();
@@ -4121,16 +4268,48 @@
         await loadLogs();
         return;
       }
+      if (view === "bans") {
+        if (!canManageBans) {
+          setStatus("gg-chat-auth-status", "Je hebt geen rechten om gebande accounts te beheren.", true);
+          return;
+        }
+        document.getElementById("gg-chat-bans-area").hidden = false;
+        await loadBans();
+        return;
+      }
+      if (view === "owner-themes") {
+        if (!isOwner) {
+          setStatus(
+            "gg-chat-auth-status",
+            "Alleen owners kunnen de thema-bibliotheek beheren.",
+            true
+          );
+          return;
+        }
+        await openOwnerThemes(true);
+        return;
+      }
+      if (view === "owner-icons") {
+        if (!canManageEmojis) {
+          setStatus("gg-chat-auth-status", "Je hebt geen rechten om community-iconen te beheren.", true);
+          return;
+        }
+        await loadSettings();
+        await openOwnerSettings();
+        const ownerPanel = document.getElementById("gg-chat-owner-panel");
+        ownerPanel.querySelector(".gg-chat-admin-actions").hidden = true;
+        ownerPanel.querySelector("#gg-chat-custom-emoji-tools strong").textContent =
+          "Community-iconen toevoegen";
+        document.getElementById("gg-chat-custom-emoji-submit").textContent = "Icoon toevoegen";
+        ownerPanel.querySelectorAll(".gg-chat-admin-section").forEach((section) => {
+          section.hidden = section.id !== "gg-chat-custom-emoji-tools";
+        });
+        document.getElementById("gg-chat-user-directory").hidden = true;
+        document.getElementById("gg-chat-owner-description").textContent =
+          "Beheer afbeeldingen in de community-iconenbibliotheek.";
+        return;
+      }
       if (view === "owner-settings") {
-              if (view === "owner-themes") {
-                if (!isOwner) {
-                  setStatus("gg-chat-auth-status", "Alleen owners kunnen de thema-bibliotheek beheren.", true);
-                  return;
-                }
-                await openOwnerThemes(true);
-                return;
-              }
-              if (view === "owner-settings") {
         if (
           !isOwner &&
           !canManageUsers &&
@@ -4159,10 +4338,6 @@
         return;
       }
       await loadSettings();
-      if (view === "mod" && canAccessModChat && chatRooms.some((room) => room.room_id === MOD_ROOM)) {
-        currentRoom = MOD_ROOM;
-        document.getElementById("gg-chat-room").value = MOD_ROOM;
-      }
       const input = document.getElementById("gg-chat-nickname");
       input.value = accountNickname;
       await connect();
@@ -5044,6 +5219,7 @@
     try {
       const bans = await chatCall("bans", { room: CHAT_ROOM });
       list.replaceChildren();
+      setStatus("gg-chat-bans-status", "");
       if (!Array.isArray(bans) || !bans.length) {
         list.textContent = "Geen gebande accounts.";
         return;
@@ -5062,7 +5238,7 @@
         list.appendChild(row);
       });
     } catch (error) {
-      setStatus("gg-chat-status", error.message, true);
+      setStatus("gg-chat-bans-status", error.message, true);
     }
   }
 
@@ -5490,7 +5666,7 @@
         : [await chatCall("owner-users"), []];
       ownerUsers = users;
       status.textContent = isOwner
-        ? "Wijzig chatnamen, naamrechten en rollen van gebruikers."
+        ? "Wijzig chatnamen, statussen, bio's, naamrechten en rollen van gebruikers."
         : "Wijzig chatnamen en bepaal of gebruikers die zelf mogen aanpassen.";
       users.forEach((user) => {
         const row = document.createElement("div");
@@ -5663,6 +5839,57 @@
           saveProfilePermissions
         );
         actions.appendChild(profilePermissionEditor);
+        const ownerProfileEditor = document.createElement("div");
+        ownerProfileEditor.className = "gg-chat-owner-profile-editor";
+        ownerProfileEditor.hidden = !isOwner || user.user_id === currentUserId || user.role === "owner";
+        const statusLabel = document.createElement("label");
+        statusLabel.textContent = "Status";
+        const statusInput = document.createElement("input");
+        statusInput.type = "text";
+        statusInput.maxLength = 48;
+        statusInput.value = user.status || "";
+        statusInput.setAttribute("aria-label", `Status voor ${user.email || "account"}`);
+        statusLabel.appendChild(statusInput);
+        const bioLabel = document.createElement("label");
+        bioLabel.textContent = "Bio";
+        const bioInput = document.createElement("textarea");
+        bioInput.maxLength = 500;
+        bioInput.rows = 3;
+        bioInput.value = user.bio || "";
+        bioInput.setAttribute("aria-label", `Bio voor ${user.email || "account"}`);
+        bioLabel.appendChild(bioInput);
+        const saveOwnerProfile = document.createElement("button");
+        saveOwnerProfile.className = "gg-chat-mod";
+        saveOwnerProfile.type = "button";
+        saveOwnerProfile.textContent = "Status en bio opslaan";
+        saveOwnerProfile.disabled = !user.nickname || user.nickname === "—";
+        saveOwnerProfile.title = saveOwnerProfile.disabled
+          ? "Deze gebruiker heeft nog geen chatprofiel."
+          : "";
+        saveOwnerProfile.addEventListener("click", async () => {
+          saveOwnerProfile.disabled = true;
+          statusInput.disabled = true;
+          bioInput.disabled = true;
+          status.textContent = `Profiel bijwerken voor ${user.email || "account"}…`;
+          try {
+            await chatCall("owner-set-user-profile", {
+              userId: user.user_id,
+              status: statusInput.value,
+              bio: bioInput.value,
+            });
+            user.status = statusInput.value.trim();
+            user.bio = bioInput.value.trim();
+            status.textContent = `Status en bio opgeslagen voor ${user.email || "account"}.`;
+          } catch (error) {
+            status.textContent = `Profiel wijzigen mislukt: ${error.message}`;
+          } finally {
+            saveOwnerProfile.disabled = !user.nickname || user.nickname === "—";
+            statusInput.disabled = false;
+            bioInput.disabled = false;
+          }
+        });
+        ownerProfileEditor.append(statusLabel, bioLabel, saveOwnerProfile);
+        actions.appendChild(ownerProfileEditor);
         if (roles.length) {
           const customRoles = document.createElement("div");
           customRoles.className = "gg-chat-user-custom-roles";
@@ -6100,6 +6327,7 @@
         unmute: "Demping opgeheven",
         delete: "Bericht verwijderd",
         edit: "Bericht bewerkt",
+        theme_create: "Nieuw thema aangemaakt",
       };
       logs.forEach((log) => {
         const entry = document.createElement("div");
@@ -6267,7 +6495,8 @@
         "gg-chat-status",
         action === "delete" ? "Bericht verwijderd." : "Moderatieactie uitgevoerd."
       );
-      if (action === "ban" || action === "unban") await loadBans();
+      if ((action === "ban" || action === "unban") && requestedChatView === "bans")
+        await loadBans();
       const logs = document.getElementById("gg-chat-logs");
       if (logsRequested && logs) await loadLogs();
       if (joined) await refreshMessages();
@@ -6424,6 +6653,8 @@
   function updateLogsMenuAccess() {
     const logsButton = document.getElementById("gg-chat-open-logs");
     if (logsButton) logsButton.hidden = !canModerate;
+    const bansButton = document.getElementById("gg-chat-open-bans");
+    if (bansButton) bansButton.hidden = !canManageBans;
     const adminButton = document.getElementById("gg-chat-open-admin");
     if (adminButton)
       adminButton.hidden = !(
@@ -6440,6 +6671,23 @@
     if (wordsButton) wordsButton.hidden = !canManageBlockedWords;
     const alertsButton = document.getElementById("gg-chat-open-word-alerts");
     if (alertsButton) alertsButton.hidden = !canModerate;
+    const ownerMenu = document.getElementById("gg-chat-owner-menu");
+    if (ownerMenu) {
+      const ownerMenuLabel = ownerMenu.querySelector("#gg-chat-owner-menu-label");
+      const ownerMenuTitle = isOwner ? "Owner beheer" : canModerate ? "Moderatie" : "Beheer";
+      if (ownerMenuLabel && ownerMenuLabel.textContent !== ownerMenuTitle)
+        ownerMenuLabel.textContent = ownerMenuTitle;
+      const crownIcon = ownerMenu.querySelector("#gg-chat-owner-menu-crown");
+      if (crownIcon) crownIcon.hidden = !isOwner;
+      const moderationIcon = ownerMenu.querySelector("#gg-chat-owner-menu-moderation-icon");
+      if (moderationIcon) moderationIcon.hidden = isOwner;
+      const ownerMenuPanel = ownerMenu.querySelector(".gg-chat-topbar-menu-panel");
+      if (ownerMenuPanel) ownerMenuPanel.setAttribute("aria-label", ownerMenuTitle);
+      ownerMenu.hidden = !Array.from(ownerMenu.querySelectorAll(".gg-chat-topbar-menu-panel button")).some(
+        (button) => !button.hidden
+      );
+      if (ownerMenu.hidden) ownerMenu.open = false;
+    }
   }
 
   async function refreshLogsMenuAccess() {
@@ -6493,15 +6741,16 @@
     buildChat();
     rulesAcceptedForOpening = false;
     const modal = document.getElementById(CHAT_MODAL_ID);
-    logsRequested = options.view === "logs" || options.view === "mod";
+    logsRequested = options.view === "logs";
     modal.dataset.view = [
       "logs",
+      "bans",
       "owner-settings",
       "owner-themes",
+      "owner-icons",
       "owner-mutes",
       "blocked-words",
       "word-alerts",
-      "mod",
     ].includes(options.view)
       ? options.view
       : "chat";
@@ -6509,6 +6758,7 @@
     modal.querySelector(".gg-chat-title").textContent = chatTitleForView(requestedChatView);
     modal.querySelector("#gg-chat-admin-tools").hidden = true;
     modal.querySelector("#gg-chat-logs").replaceChildren();
+    modal.querySelector("#gg-chat-bans-area").hidden = true;
     modal.querySelector("#gg-chat-owner-panel").hidden = true;
     modal.querySelector("#gg-chat-owner-mutes-panel").hidden = true;
     modal.querySelector("#gg-chat-owner-themes-panel").hidden = true;
@@ -6522,11 +6772,13 @@
   document.addEventListener("click", (event) => {
     const routes = {
       "gg-chat-open-logs": "logs",
+      "gg-chat-open-bans": "bans",
       "gg-chat-open-admin": "owner-settings",
       "gg-chat-open-mutes-view": "owner-mutes",
       "gg-chat-open-blocked-words": "blocked-words",
       "gg-chat-open-word-alerts": "word-alerts",
       "gg-chat-logs-back": "chat",
+      "gg-chat-bans-back": "chat",
       "gg-chat-blocked-words-back": "chat",
     };
     const button = event.target.closest(
@@ -6541,6 +6793,11 @@
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     if (document.getElementById(NAME_MODAL_ID)?.classList.contains("open")) closeNamePicker();
-    else if (document.getElementById(CHAT_MODAL_ID)?.classList.contains("open")) closeChat();
+    else if (document.getElementById(CHAT_MODAL_ID)?.classList.contains("open")) {
+      const chatModal = document.getElementById(CHAT_MODAL_ID);
+      const openMenu = chatModal.querySelector(".gg-chat-topbar-menu[open]");
+      if (openMenu) openMenu.open = false;
+      else closeChat();
+    }
   });
 })();
