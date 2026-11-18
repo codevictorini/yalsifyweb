@@ -3969,4 +3969,5 @@ globalThis.YALSIFY_UNICODE_EMOJI = [
   ["🏴󠁧󠁢󠁥󠁮󠁧󠁿", "flag_england", "Flags"],
   ["🏴󠁧󠁢󠁳󠁣󠁴󠁿", "flag_scotland", "Flags"],
   ["🏴󠁧󠁢󠁷󠁬󠁳󠁿", "flag_wales", "Flags"],
+  ["⌂", "building", "Objects"],
 ];
