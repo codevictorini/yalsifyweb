@@ -4,6 +4,7 @@
   const API_URL = "https://ckyesuxrwsavqmqverdb.supabase.co";
   const SESSION_KEY = "yalsify_chat_google_session";
   const memoryStorage = new Map();
+  const storageListeners = new Set();
   const nativeChrome = window.chrome || {};
 
   function readStored(key) {
@@ -25,6 +26,11 @@
         memoryStorage.set(key, value);
       }
     });
+  }
+
+  function notifyStorageChanged(changes) {
+    if (!Object.keys(changes).length) return;
+    storageListeners.forEach((listener) => listener(changes, "local"));
   }
 
   function removeStored(keys) {
@@ -58,8 +64,18 @@
 
   function setStored(values, callback) {
     try {
+      const changes = {};
+      Object.entries(values).forEach(([key, value]) => {
+        const oldValue = readStored(key);
+        if (JSON.stringify(oldValue) !== JSON.stringify(value)) {
+          changes[key] = { oldValue, newValue: value };
+        }
+      });
       writeStored(values);
-      queueMicrotask(() => callback?.());
+      queueMicrotask(() => {
+        notifyStorageChanged(changes);
+        callback?.();
+      });
     } catch (error) {
       nativeChrome.runtime.lastError = { message: error.message };
       queueMicrotask(() => {
@@ -69,11 +85,133 @@
     }
   }
 
+  function removeStoredWithNotification(keys) {
+    const names = Array.isArray(keys) ? keys : [keys];
+    const changes = {};
+    names.forEach((key) => {
+      const oldValue = readStored(key);
+      if (oldValue !== undefined) changes[key] = { oldValue };
+    });
+    removeStored(names);
+    queueMicrotask(() => notifyStorageChanged(changes));
+  }
+
+  async function handleAiRequest(message) {
+    const provider = typeof message.provider === "string" ? message.provider : "";
+    const storedKeys = readStored("yalsify_ai_api_keys") || {};
+    const storedProvider = readStored("yalsify_ai_provider");
+    const providerFromSettings = storedProvider === "groq" || storedProvider === "gemini"
+      ? storedProvider
+      : typeof storedKeys.groq === "string" && storedKeys.groq
+        ? "groq"
+        : "gemini";
+    if (message.action === "ai-provider-get") return { provider: providerFromSettings };
+    if (!["gemini", "groq"].includes(provider)) throw new Error("Kies een ondersteunde AI-provider.");
+    if (message.action === "ai-provider-save") {
+      writeStored({ yalsify_ai_provider: provider });
+      notifyStorageChanged({ yalsify_ai_provider: { oldValue: storedProvider, newValue: provider } });
+      return { provider };
+    }
+    if (message.action === "ai-key-status") {
+      return { configured: typeof storedKeys[provider] === "string" && storedKeys[provider].length > 0 };
+    }
+    if (message.action === "ai-key-save") {
+      const apiKey = typeof message.apiKey === "string" ? message.apiKey.trim() : "";
+      const valid = {
+        gemini: /^AIza[A-Za-z0-9_-]{20,100}$/,
+        groq: /^gsk_[A-Za-z0-9_-]{20,250}$/,
+      }[provider].test(apiKey);
+      if (!valid) throw new Error(`Voer een geldige ${provider === "gemini" ? "Gemini" : "Groq"}-API-sleutel in.`);
+      const keys = { ...storedKeys, [provider]: apiKey };
+      writeStored({ yalsify_ai_api_keys: keys, yalsify_ai_provider: provider });
+      notifyStorageChanged({
+        yalsify_ai_api_keys: { oldValue: storedKeys, newValue: keys },
+        yalsify_ai_provider: { oldValue: storedProvider, newValue: provider },
+      });
+      return { configured: true };
+    }
+    if (message.action === "ai-key-remove") {
+      const keys = { ...storedKeys };
+      delete keys[provider];
+      writeStored({ yalsify_ai_api_keys: keys });
+      notifyStorageChanged({ yalsify_ai_api_keys: { oldValue: storedKeys, newValue: keys } });
+      return { configured: false };
+    }
+    if (message.action !== "ai-chat") throw new Error("Onbekende AI-bewerking.");
+
+    if (!Array.isArray(message.messages) || message.messages.length < 1 || message.messages.length > 10) {
+      throw new Error("Een gesprek mag maximaal 10 berichten meesturen.");
+    }
+    let totalLength = 0;
+    let previousRole = "";
+    const messages = message.messages.map((item) => {
+      const role = item?.role;
+      const content = typeof item?.content === "string" ? item.content.trim() : "";
+      if (!["user", "assistant"].includes(role) || !content || content.length > 1600) {
+        throw new Error("Ongeldig AI-chatbericht.");
+      }
+      totalLength += content.length;
+      previousRole = role;
+      return { role, content };
+    });
+    if (previousRole !== "user" || totalLength > 7000) throw new Error("Dit AI-chatbericht is te lang.");
+
+    const apiKey = storedKeys[provider];
+    if (typeof apiKey !== "string" || !apiKey) {
+      throw new Error(`Sla eerst je ${provider === "gemini" ? "Gemini" : "Groq"}-API-sleutel op.`);
+    }
+    const override = typeof message.model === "string" ? message.model.trim() : "";
+    const validModel = provider === "groq" ? /^[A-Za-z0-9._/-]{1,150}$/ : /^[A-Za-z0-9._-]{1,120}$/;
+    if (override && !validModel.test(override)) throw new Error("Het model-ID bevat ongeldige tekens.");
+
+    const isGemini = provider === "gemini";
+    const model = override || (isGemini ? "gemini-2.5-flash" : "openai/gpt-oss-20b");
+    const systemPrompt = "Je bent de studiehulp in Yalsify. Antwoord in het Nederlands, duidelijk en vriendelijk. Help leerlingen vooral door uitleg, voorbeelden en stappen te geven. Je hebt geen toegang tot Smartschool, cijfers of privégegevens. Verzin geen feiten; zeg het als je iets niet zeker weet.";
+    const response = await fetch(
+      isGemini
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+        : "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: isGemini
+          ? { "x-goog-api-key": apiKey, "Content-Type": "application/json" }
+          : { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify(isGemini
+          ? {
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: messages.map((item) => ({
+                role: item.role === "assistant" ? "model" : "user",
+                parts: [{ text: item.content }],
+              })),
+              generationConfig: { maxOutputTokens: 1200 },
+            }
+          : {
+              model,
+              max_completion_tokens: 500,
+              messages: [{ role: "system", content: systemPrompt }, ...messages],
+            }),
+        signal: AbortSignal.timeout(30000),
+      }
+    );
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const name = isGemini ? "Gemini" : "Groq";
+      if (response.status === 401 || response.status === 403) throw new Error(`${name} heeft deze API-sleutel geweigerd.`);
+      if (response.status === 429) throw new Error(`${name} heeft de limiet of het tegoed van deze sleutel bereikt.`);
+      throw new Error(data?.error?.message || `Fout bij ${name} (${response.status}).`);
+    }
+    const reply = isGemini
+      ? data?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("")
+      : data?.choices?.[0]?.message?.content;
+    if (typeof reply !== "string" || !reply.trim()) throw new Error("De AI gaf geen antwoord terug.");
+    return { reply: reply.trim() };
+  }
+
   function buildOAuthUrl(provider) {
     if (!["google", "github", "discord"].includes(provider)) throw new Error("Deze aanmeldmethode wordt niet ondersteund.");
     const url = new URL(`${API_URL}/auth/v1/authorize`);
     url.searchParams.set("provider", provider);
-    url.searchParams.set("redirect_to", "https://yals.netlify.app/index.html");
+    url.searchParams.set("redirect_to", "https://yalsify.vercel.app/index.html");
     url.searchParams.set("flow_type", "implicit");
     return url.toString();
   }
@@ -86,6 +224,26 @@
     getURL: (path) => new URL(path, location.href).toString(),
     getManifest: () => ({ version: "web" }),
     sendMessage(message, callback) {
+      if (message?.type === "yalsify-pomodoro-complete") {
+        const focusDone = message.phase === "focus";
+        nativeChrome.notifications.create(
+          `yalsify-pomodoro-${Date.now()}`,
+          {
+            title: focusDone ? "Focusblok afgerond" : "Pauze afgerond",
+            message: focusDone
+              ? "Goed gewerkt. Tijd voor een pauze."
+              : "Pauze voorbij. Klaar voor een nieuw focusblok?",
+          }
+        );
+        callback?.({ notified: true });
+        return;
+      }
+      if (typeof message?.action === "string" && message.action.startsWith("ai-")) {
+        handleAiRequest(message)
+          .then((data) => callback?.({ data }))
+          .catch((error) => callback?.({ error: error.message || "AI-verzoek mislukt." }));
+        return;
+      }
       if (message?.target !== "yalsify-chat") {
         callback?.({ error: "Onbekend Yalsify-verzoek." });
         return;
@@ -114,15 +272,28 @@
       get: getStored,
       set: setStored,
       remove(keys, callback) {
-        removeStored(keys);
+        removeStoredWithNotification(keys);
         queueMicrotask(() => callback?.());
       },
+    },
+  };
+  nativeChrome.storage.onChanged = {
+    addListener(listener) {
+      storageListeners.add(listener);
+    },
+    removeListener(listener) {
+      storageListeners.delete(listener);
     },
   };
   nativeChrome.notifications = {
     ...(nativeChrome.notifications || {}),
     create(id, options, callback) {
       if (typeof options === "function") callback = options;
+      else if (typeof options?.title === "string" && typeof options?.message === "string") {
+        window.dispatchEvent(new CustomEvent("yalsify-web-notification", {
+          detail: { title: options.title, message: options.message },
+        }));
+      }
       callback?.(id || "yalsify-web-notification");
     },
   };
