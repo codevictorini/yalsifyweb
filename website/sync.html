@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f3ec">
+    <title>Verbonden met Yalsify</title>
+    <style>
+      :root { color-scheme: light; --paper: #f4f3ec; --surface: #fffefa; --ink: #20231f; --muted: #6a6d64; --coral: #e85d45; font-family: "DM Sans", "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+      * { box-sizing: border-box; }
+      body { display: grid; min-height: 100vh; margin: 0; padding: 24px; place-items: center; }
+      main { width: min(100%, 440px); padding: 34px; border: 1px solid #deded3; border-radius: 6px; background: var(--surface); }
+      .mark { display: grid; width: 46px; height: 46px; margin-bottom: 28px; place-items: center; border-radius: 5px; background: #fce8df; color: var(--coral); font-size: 24px; font-weight: 700; }
+      p { color: var(--muted); font-size: 14px; line-height: 1.65; }
+      h1 { margin: 0 0 8px; font-family: "Segoe UI", sans-serif; font-size: 25px; }
+      a { display: inline-block; margin-top: 9px; padding: 12px 15px; border-radius: 4px; background: var(--ink); color: white; font-size: 13px; font-weight: 700; text-decoration: none; }
+      .state { min-height: 25px; color: var(--coral); font-size: 12px; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">Y</div>
+      <p class="state" id="sync-state" role="status">Wachten op Yalsify…</p>
+      <h1>Verbinden met Yalsify</h1>
+      <p id="sync-copy">Dit venster opent vanuit de browserextensie. Je keert na de overdracht terug naar de Yalsify-chat.</p>
+      <a href="index.html#chat" id="open-dashboard" hidden>Open Yalsify-chat</a>
+    </main>
+    <script>
+      "use strict";
+
+      const STORAGE_KEY = "yalsifyGrades";
+      const state = document.getElementById("sync-state");
+      const copy = document.getElementById("sync-copy");
+      const dashboardLink = document.getElementById("open-dashboard");
+      const nonce = Array.from(crypto.getRandomValues(new Uint8Array(24)), (value) => value.toString(16).padStart(2, "0")).join("");
+      let received = false;
+
+      function isSmartschoolOrigin(value) {
+        try {
+          const origin = new URL(value);
+          return origin.protocol === "https:" && (origin.hostname === "smartschool.be" || origin.hostname.endsWith(".smartschool.be"));
+        } catch {
+          return false;
+        }
+      }
+
+      function getSmartschoolOpenerOrigin() {
+        const requestedOrigin = new URL(location.href).searchParams.get("origin");
+        if (requestedOrigin && isSmartschoolOrigin(requestedOrigin)) {
+          return new URL(requestedOrigin).origin;
+        }
+        try {
+          const origin = new URL(document.referrer).origin;
+          return isSmartschoolOrigin(origin) ? origin : "";
+        } catch {
+          return "";
+        }
+      }
+
+      const openerOrigin = getSmartschoolOpenerOrigin();
+
+      function validatePayload(payload) {
+        if (!payload || payload.format !== "yalsify-grades" || payload.version !== 1 || !Array.isArray(payload.grades) || payload.grades.length > 10000) return null;
+        const grades = payload.grades.filter((grade) => grade && typeof grade === "object" && typeof grade.course === "string" && grade.course.length <= 160 && typeof grade.name === "string" && grade.name.length <= 300 && typeof grade.period === "string" && grade.period.length <= 120 && typeof grade.date === "string" && grade.date.length <= 80 && typeof grade.score === "string" && grade.score.length <= 80 && (grade.percent === null || (typeof grade.percent === "number" && Number.isFinite(grade.percent) && grade.percent >= 0 && grade.percent <= 100))).map((grade) => ({ period: grade.period, course: grade.course, name: grade.name, date: grade.date, score: grade.score, percent: grade.percent }));
+        if (grades.length !== payload.grades.length) return null;
+        return { format: payload.format, version: 1, exportedAt: typeof payload.exportedAt === "string" ? payload.exportedAt : new Date().toISOString(), grades };
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== window.opener || event.origin !== openerOrigin || received) return;
+        if (event.data?.type !== "yalsify-grades-sync-data" || event.data.nonce !== nonce) return;
+        const payload = validatePayload(event.data.payload);
+        if (!payload) {
+          state.textContent = "De ontvangen punten konden niet worden gecontroleerd.";
+          copy.textContent = "Sluit dit venster en start de synchronisatie opnieuw vanuit Smartschool.";
+          return;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+          state.textContent = "Lokale opslag niet beschikbaar.";
+          copy.textContent = "Controleer de browserinstellingen en probeer de synchronisatie opnieuw.";
+          return;
+        }
+        received = true;
+        event.source.postMessage({ type: "yalsify-grades-sync-received", nonce }, event.origin);
+        state.textContent = "Verbinding met Yalsify gelukt";
+        copy.textContent = "Je kunt dit venster sluiten of teruggaan naar de Yalsify-chat.";
+        dashboardLink.hidden = false;
+        window.setTimeout(() => { window.location.href = "index.html#chat"; }, 1200);
+      });
+
+      if (window.opener && !window.opener.closed) {
+        if (openerOrigin) {
+          window.opener.postMessage({ type: "yalsify-grades-sync-ready", nonce }, openerOrigin);
+        } else {
+          state.textContent = "Smartschool-tab kon niet worden gecontroleerd.";
+          copy.textContent = "Start de synchronisatie opnieuw vanuit de resultatenpagina in Smartschool.";
+          dashboardLink.hidden = false;
+        }
+      } else {
+        state.textContent = "Geen extensieverbinding";
+        copy.textContent = "Open deze pagina opnieuw met de Sync with YALS-knop vanuit de Yalsify-extensie.";
+        dashboardLink.hidden = false;
+      }
+    </script>
+  </body>
+</html>
