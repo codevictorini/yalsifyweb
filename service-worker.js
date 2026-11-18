@@ -3,7 +3,6 @@ const CHAT_PUBLISHABLE_KEY = "sb_publishable_SoLVNu7qu-GFqpb1GdePTg_P5xUR0-Z";
 const CHAT_SESSION_KEY = "yalsify_chat_google_session";
 const LEGACY_CHAT_SESSION_KEY = "yalsify_chat_email_session";
 const CHAT_ROOM = "algemeen";
-const YALSIFY_MINIGAMES = ["snake", "flappy-bird", "tetris", "2048", "memory"];
 const YALSIFY_WHATS_NEW_KEY = "yalsify_whats_new_pending";
 let yalsifyWhatsNewOpening = false;
 
@@ -522,109 +521,6 @@ async function chatHandleRequest(message) {
       body: {},
     });
   }
-  if (message.action === "community-icons") {
-    const icons = await chatFetch("/rest/v1/rpc/yalsify_community_icons_get", {
-      method: "POST",
-      body: {},
-    });
-    return Array.isArray(icons)
-      ? icons.map((icon) => ({
-          name: icon.name,
-          image_url: `${CHAT_API_URL}/storage/v1/object/public/yalsify-chat-emoji/${encodeURIComponent(icon.object_path)}`,
-        }))
-      : [];
-  }
-  if (message.action === "minigame-leaderboard-get") {
-    const game = message.game;
-    if (!YALSIFY_MINIGAMES.includes(game)) throw new Error("Kies een geldige minigame.");
-    return chatFetch("/rest/v1/rpc/yalsify_minigame_leaderboard_get", {
-      method: "POST",
-      body: { p_game: game },
-    });
-  }
-  if (message.action === "minigame-leaderboard-submit") {
-    const game = message.game;
-    const name = typeof message.name === "string" ? message.name : "";
-    const score = Number(message.score);
-    if (!YALSIFY_MINIGAMES.includes(game)) throw new Error("Kies een geldige minigame.");
-    if (
-      !name.trim() ||
-      name.length > 20 ||
-      /[\x00-\x1f\x7f]/.test(name) ||
-      !Number.isSafeInteger(score) ||
-      score < 0 ||
-      score > 1000000000 ||
-      (game === "memory" && score === 0)
-    ) {
-      throw new Error("De score of spelersnaam is ongeldig.");
-    }
-    return chatFetch("/rest/v1/rpc/yalsify_minigame_leaderboard_submit", {
-      method: "POST",
-      body: { p_game: game, p_player_name: name, p_score: score },
-    });
-  }
-  if (message.action === "minigame-owner-status") {
-    const session = await chatGetSession();
-    if (!session) return false;
-    return (await chatFetch("/rest/v1/rpc/chat_is_owner", {
-        method: "POST",
-        session,
-        body: {},
-    })) === true;
-  }
-  if (message.action === "minigame-owner-tools-get") {
-    const game = message.game;
-    const name = typeof message.name === "string" ? message.name : "";
-    if (!YALSIFY_MINIGAMES.includes(game)) throw new Error("Kies een geldige minigame.");
-    if (name.length > 20 || /[\x00-\x1f\x7f]/.test(name)) {
-      throw new Error("De spelersnaam is ongeldig.");
-    }
-    return chatFetch("/rest/v1/rpc/yalsify_minigame_owner_tools_get", {
-      method: "POST",
-      session: await chatRequireSession(),
-      body: { p_game: game, p_player_name: name },
-    });
-  }
-  if (message.action === "minigame-owner-score-set") {
-    const game = message.game;
-    const name = typeof message.name === "string" ? message.name : "";
-    const score = Number(message.score);
-    if (!YALSIFY_MINIGAMES.includes(game)) throw new Error("Kies een geldige minigame.");
-    if (
-      !name.trim() ||
-      name.length > 20 ||
-      /[\x00-\x1f\x7f]/.test(name) ||
-      !Number.isSafeInteger(score) ||
-      score < 0 ||
-      score > 1000000000 ||
-      (game === "memory" && score === 0)
-    ) {
-      throw new Error("De score of spelersnaam is ongeldig.");
-    }
-    return chatFetch("/rest/v1/rpc/yalsify_minigame_owner_score_set", {
-      method: "POST",
-      session: await chatRequireSession(),
-      body: { p_game: game, p_player_name: name, p_score: score },
-    });
-  }
-  if (
-    message.action === "minigame-owner-ban-player" ||
-    message.action === "minigame-owner-unban-player"
-  ) {
-    const name = typeof message.name === "string" ? message.name : "";
-    if (!name.trim() || name.length > 20 || /[\x00-\x1f\x7f]/.test(name)) {
-      throw new Error("De spelersnaam moet 1 tot 20 geldige tekens bevatten.");
-    }
-    const rpc =
-      message.action === "minigame-owner-ban-player"
-        ? "yalsify_minigame_owner_ban_player"
-        : "yalsify_minigame_owner_unban_player";
-    return chatFetch(`/rest/v1/rpc/${rpc}`, {
-      method: "POST",
-      session: await chatRequireSession(),
-      body: { p_player_name: name },
-    });
-  }
   const session = await chatRequireSession();
   if (message.action === "profile-get") {
     const userId = typeof message.userId === "string" ? message.userId : "";
@@ -1036,6 +932,7 @@ async function chatHandleRequest(message) {
         }))
       : [];
   }
+
   if (message.action === "owner-bot-profiles") {
     const profiles = await chatFetch("/rest/v1/rpc/chat_list_bot_profiles", {
       method: "POST",
