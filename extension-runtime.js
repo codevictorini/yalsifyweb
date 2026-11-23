@@ -251,7 +251,9 @@
       if (message.action === "oauth-login" || message.action === "google-login") {
         try {
           const provider = message.action === "google-login" ? "google" : message.provider;
-          location.assign(buildOAuthUrl(provider));
+          const authorizeUrl = buildOAuthUrl(provider);
+          if (window.top !== window) window.top.location.assign(authorizeUrl);
+          else location.assign(authorizeUrl);
         } catch (error) {
           callback?.({ error: error.message });
         }

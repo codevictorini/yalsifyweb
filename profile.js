@@ -186,7 +186,7 @@ let gpHomePomoSnapshot = {
   done: false,
 };
 let gpGradeSummaryLoading = false;
-let gpHomeSummaryVisible = true;
+let gpHomeSummaryVisible = false;
 let gpActiveNavigation = { compact: false, hidden: [] };
 let gpDraftNavIcons = { start: "start", berichten: "berichten" };
 let gpDraftCustomNavIcons = {};
@@ -2633,13 +2633,20 @@ function gpInjectStyle() {
       .gp-game-admin-score-field { grid-template-columns:1fr; }
       .gp-game-admin-field button { justify-self:start; }
     }
-    .gp-theme-library { margin:12px 0 4px;padding:12px;border:1px solid #e0e3e7;border-radius:8px;background:#fafbfc; }
-    .gp-theme-library-title { margin:0 0 9px;color:#343a40;font-size:.82rem;font-weight:600; }
-    .gp-theme-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }
-    .gp-theme-option { display:flex;align-items:center;gap:7px;min-height:36px;padding:5px 7px;border:1px solid #d8dce2;border-radius:6px;background:#fff;color:#343a40;font:inherit;font-size:.72rem;text-align:left;cursor:pointer; }
-    .gp-theme-option:hover,.gp-theme-option[aria-pressed="true"] { border-color:#778391;box-shadow:0 0 0 1px #778391; }
-    .gp-theme-swatches { display:flex;flex:none; }
-    .gp-theme-swatch { width:14px;height:14px;border:1px solid rgba(0,0,0,.12);border-radius:50%; }
+    .gp-theme-library { margin:14px 0 5px;padding:14px;border:1px solid #ded8cb;border-radius:8px;background:#fffdf8; }
+    .gp-theme-library-title { margin:0 0 10px;color:#263246;font-size:.84rem;font-weight:700; }
+    .gp-theme-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px; }
+    .gp-theme-option { display:grid;min-width:0;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:9px;min-height:66px;padding:8px;border:1px solid #ded8cb;border-radius:7px;background:#fff;color:#263246;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease,transform .15s ease; }
+    .gp-theme-option:hover { transform:translateY(-1px);border-color:#9cafd1;box-shadow:0 3px 10px rgba(38,50,70,.08); }
+    .gp-theme-option[aria-pressed="true"] { border-color:#315fbd;background:#f3f6fc;box-shadow:0 0 0 2px rgba(49,95,189,.16); }
+    .gp-theme-option:focus-visible { outline:3px solid #91a9df;outline-offset:2px; }
+    .gp-theme-preview { display:grid;width:52px;height:42px;overflow:hidden;grid-template-rows:12px 1fr;border:1px solid rgba(38,50,70,.12);border-radius:5px; }
+    .gp-theme-preview-nav { display:block; }
+    .gp-theme-preview-page { display:grid;place-items:center; }
+    .gp-theme-preview-page span { font-size:17px;font-weight:700;line-height:1; }
+    .gp-theme-copy { display:grid;min-width:0;gap:3px; }
+    .gp-theme-name { overflow:hidden;font-size:.73rem;font-weight:700;text-overflow:ellipsis;white-space:nowrap; }
+    .gp-theme-font { color:#6e6c63;font-size:.63rem; }
     .gp-records { margin:0 0 12px;padding:10px 12px;border:1px solid #e0e3e7;border-radius:8px;background:#fafbfc; }
     .gp-records-title { margin:0 0 7px;color:#343a40;font-size:.82rem;font-weight:600; }
     .gp-records-grid { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px; }
@@ -2647,6 +2654,7 @@ function gpInjectStyle() {
     .gp-record-name { display:block;color:#68717c;font-size:.68rem; }
     .gp-record-score { display:block;overflow:hidden;margin-top:2px;color:#343a40;font-size:.83rem;font-weight:700;text-overflow:ellipsis;white-space:nowrap; }
     @media(max-width:520px) { .gp-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.gp-records-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:380px) { .gp-theme-grid { grid-template-columns:1fr; } }
     .gp-game-help { margin:0 0 10px;color:#777;font-size:.76rem;line-height:1.5;text-align:center; }
     .gp-game-canvas { display:block;width:min(100%,360px);height:auto;margin:0 auto;border:1px solid #e3e3e3;border-radius:6px;touch-action:none; }
     .gp-snake-settings { display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap;margin:0 auto 10px;padding:8px 10px;border:1px solid #e3e3e3;border-radius:6px; }
@@ -2798,7 +2806,7 @@ function gpBuild() {
               </li>`
             ).join("")}
           </ol>
-          <label class="gp-nav-option"><input id="gp-home-summary-visible" type="checkbox" checked> Toon de Yalsify-samenvatting op de startpagina</label>
+          <label class="gp-nav-option"><input id="gp-home-summary-visible" type="checkbox"> Toon de Yalsify-samenvatting op de startpagina</label>
           <h3 class="gp-nav-settings-title" style="margin-top:12px">Onderdelen van de samenvatting</h3>
           <p class="gp-nav-settings-hint">Sleep onderdelen om ze te verplaatsen. Vink uit wat je wilt verbergen.</p>
           <ol class="gp-tool-order" id="gp-home-widget-order">
@@ -3547,7 +3555,7 @@ function gpLoad() {
       ? saved.fontFamily
       : "system";
     const summaryToggle = document.getElementById("gp-home-summary-visible");
-    if (summaryToggle) summaryToggle.checked = saved?.homeSummaryVisible !== false;
+    if (summaryToggle) summaryToggle.checked = saved?.homeSummaryVisible === true;
     gpUpdateFontPreview();
     const compactIcons = Array.isArray(navigation.compactIcons)
       ? navigation.compactIcons
@@ -3772,7 +3780,7 @@ function gpSanitizeBackupProfile(value) {
     fontFamily: Object.hasOwn(GP_FONT_FAMILIES, value.fontFamily) ? value.fontFamily : "system",
     useYalsifyFavicon: value.useYalsifyFavicon === true,
     faviconImage: gpValidFaviconImage(value.faviconImage),
-    homeSummaryVisible: value.homeSummaryVisible !== false,
+    homeSummaryVisible: value.homeSummaryVisible === true,
     homeWidgetPrefs: gpNormalizeHomeWidgetPrefs(value.homeWidgetPrefs),
     menuPrefs: gpNormalizeMenuPrefs(value.menuPrefs),
     shortcuts: gpNormalizeShortcuts(value.shortcuts),
@@ -3977,7 +3985,7 @@ function gpReset() {
     },
     colors: { navigation: GP_DEFAULT_NAV_COLOR, background: null },
     fontFamily: "system",
-    homeSummaryVisible: true,
+    homeSummaryVisible: false,
     homeWidgetPrefs: gpDefaultHomeWidgetPrefs(),
     menuPrefs: gpDefaultMenuPrefs(),
     shortcuts: JSON.parse(JSON.stringify(GP_SHORTCUT_DEFAULTS)),
@@ -4014,7 +4022,7 @@ function gpReset() {
     document.getElementById("gp-page-color").value = "#f6f7f8";
     document.getElementById("gp-font-family").value = "system";
     const summaryToggle = document.getElementById("gp-home-summary-visible");
-    if (summaryToggle) summaryToggle.checked = true;
+    if (summaryToggle) summaryToggle.checked = false;
     gpUpdateFontPreview();
     document.querySelectorAll("[data-gp-compact-nav]").forEach((input) => {
       input.checked = false;
@@ -6486,18 +6494,33 @@ function gpWireThemeLibrary(modal) {
         button.type = "button";
         button.dataset.gpTheme = theme.id;
         button.setAttribute("aria-pressed", "false");
-        const swatches = document.createElement("span");
-        swatches.className = "gp-theme-swatches";
-        swatches.setAttribute("aria-hidden", "true");
-        [theme.navigation, theme.background].forEach((color) => {
-          const swatch = document.createElement("span");
-          swatch.className = "gp-theme-swatch";
-          swatch.style.backgroundColor = color;
-          swatches.appendChild(swatch);
-        });
+        const preview = document.createElement("span");
+        preview.className = "gp-theme-preview";
+        preview.setAttribute("aria-hidden", "true");
+        const previewNavigation = document.createElement("span");
+        previewNavigation.className = "gp-theme-preview-nav";
+        previewNavigation.style.backgroundColor = theme.navigation;
+        const previewPage = document.createElement("span");
+        previewPage.className = "gp-theme-preview-page";
+        previewPage.style.backgroundColor = theme.background;
+        const sample = document.createElement("span");
+        sample.textContent = "Aa";
+        sample.style.color = theme.navigation;
+        sample.style.fontFamily = GP_FONT_FAMILIES[theme.font] || "inherit";
+        previewPage.appendChild(sample);
+        preview.append(previewNavigation, previewPage);
+
+        const copy = document.createElement("span");
+        copy.className = "gp-theme-copy";
         const label = document.createElement("span");
+        label.className = "gp-theme-name";
         label.textContent = theme.name;
-        button.append(swatches, label);
+        const fontLabel = document.createElement("span");
+        fontLabel.className = "gp-theme-font";
+        fontLabel.textContent = theme.font === "system" ? "Systeemlettertype" : theme.font;
+        copy.append(label, fontLabel);
+        button.setAttribute("aria-label", `${theme.name}, lettertype ${fontLabel.textContent}`);
+        button.append(preview, copy);
         button.addEventListener("click", () => {
           modal.querySelector("#gp-nav-color").value = theme.navigation;
           modal.querySelector("#gp-page-color").value = theme.background;
