@@ -21,7 +21,7 @@ const gpOriginalFaviconHrefs = new WeakMap();
 let gpTabTitleObserver = null;
 let gpOriginalTabTitle = null;
 let gpAppliedTabTitle = "";
-const GP_DEFAULT_NAV_COLOR = "#FF520E";
+const GP_DEFAULT_NAV_COLOR = "#B94E34";
 const GP_FONT_FAMILIES = {
   arial: "Arial, Helvetica, sans-serif",
   georgia: 'Georgia, "Times New Roman", serif',
@@ -107,54 +107,54 @@ let GP_THEME_LIBRARY = [
   {
     id: "smartschool",
     name: "Smartschool",
-    navigation: "#ff520e",
-    background: "#f6f7f8",
+    navigation: "#b94e34",
+    background: "#f6f3eb",
     font: "system",
   },
   {
     id: "ocean",
     name: "Oceaan",
-    navigation: "#1677a8",
-    background: "#eef6f9",
+    navigation: "#176b87",
+    background: "#eef5f7",
     font: "system",
   },
   {
     id: "forest",
     name: "Bos",
-    navigation: "#39724b",
-    background: "#f0f5f0",
+    navigation: "#356b49",
+    background: "#eff5ee",
     font: "verdana",
   },
   {
     id: "lavender",
     name: "Lavendel",
-    navigation: "#7562a8",
-    background: "#f5f2fa",
+    navigation: "#6d5a96",
+    background: "#f4f1f8",
     font: "arial",
   },
   {
     id: "rose",
     name: "Roos",
-    navigation: "#b9516b",
-    background: "#fbf1f3",
+    navigation: "#9c4a60",
+    background: "#faf1f3",
     font: "georgia",
   },
   {
     id: "slate",
     name: "Leisteen",
     navigation: "#465466",
-    background: "#f1f3f5",
+    background: "#f0f2f4",
     font: "system",
   },
-  { id: "mint", name: "Mint", navigation: "#267768", background: "#edf8f4", font: "system" },
-  { id: "sky", name: "Hemelsblauw", navigation: "#37689a", background: "#eef5fc", font: "arial" },
-  { id: "sunset", name: "Zonsondergang", navigation: "#a94b36", background: "#fff2eb", font: "georgia" },
-  { id: "butter", name: "Vanille", navigation: "#80651a", background: "#fff9e7", font: "system" },
-  { id: "plum", name: "Pruim", navigation: "#704d70", background: "#f7f0f7", font: "georgia" },
-  { id: "coral", name: "Koraal", navigation: "#b94c58", background: "#fff0f1", font: "arial" },
-  { id: "graphite", name: "Grafiet", navigation: "#3f4b57", background: "#f0f2f4", font: "system" },
-  { id: "lagoon", name: "Lagune", navigation: "#176d78", background: "#edf7f8", font: "verdana" },
-  { id: "peach", name: "Perzik", navigation: "#ad6335", background: "#fff4ea", font: "trebuchet" },
+  { id: "mint", name: "Mint", navigation: "#246b5e", background: "#edf6f1", font: "system" },
+  { id: "sky", name: "Hemelsblauw", navigation: "#315f94", background: "#eef4fa", font: "arial" },
+  { id: "sunset", name: "Zonsondergang", navigation: "#a84632", background: "#fff1e9", font: "georgia" },
+  { id: "butter", name: "Vanille", navigation: "#735918", background: "#fbf6e8", font: "system" },
+  { id: "plum", name: "Pruim", navigation: "#654969", background: "#f5f0f5", font: "georgia" },
+  { id: "coral", name: "Koraal", navigation: "#a84450", background: "#fff0ef", font: "arial" },
+  { id: "graphite", name: "Grafiet", navigation: "#3e4b56", background: "#eff1f2", font: "system" },
+  { id: "lagoon", name: "Lagune", navigation: "#155e68", background: "#edf5f5", font: "verdana" },
+  { id: "peach", name: "Perzik", navigation: "#96552f", background: "#fff3e8", font: "trebuchet" },
 ];
 const GP_QUICK_BTN_ID = "gg-quick-btn";
 const GP_QUICK_MENU_ID = "gg-quick-menu";
@@ -4693,6 +4693,20 @@ function gpApplyNavigation(navigation = gpActiveNavigation) {
   }
 }
 
+function gpGetNavigationTextColor(color) {
+  const luminance = (value) => {
+    const channels = [1, 3, 5].map((index) => parseInt(value.slice(index, index + 2), 16) / 255);
+    const [red, green, blue] = channels.map((channel) =>
+      channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    );
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const backgroundLuminance = luminance(color);
+  const whiteContrast = 1.05 / (backgroundLuminance + 0.05);
+  const inkContrast = (backgroundLuminance + 0.05) / (luminance("#263246") + 0.05);
+  return whiteContrast >= inkContrast ? "#fff" : "#263246";
+}
+
 function gpApplyColors(colors) {
   const styleId = "gg-profile-colors";
   let style = document.getElementById(styleId);
@@ -4702,13 +4716,14 @@ function gpApplyColors(colors) {
     style?.remove();
     return;
   }
+  const navigationText = navigation ? gpGetNavigationTextColor(navigation) : "";
   if (!style) {
     style = document.createElement("style");
     style.id = styleId;
     document.head.appendChild(style);
   }
   style.textContent = `
-    ${navigation ? `:is(.smsc-top-bar,.smsc-top,#smsc-top,.smsc-header,.topnav,[role="banner"],nav){background-color:${navigation} !important;color:#fff !important;}` : ""}
+    ${navigation ? `:is(.smsc-top-bar,.smsc-top,#smsc-top,.smsc-header,.topnav,[role="banner"],nav){background-color:${navigation} !important;color:${navigationText} !important;}:is(.smsc-top-bar,.smsc-top,#smsc-top,.smsc-header,.topnav,[role="banner"],nav) :is(a,button){color:${navigationText} !important;}` : ""}
     ${background ? `:is(body,#smscMain,main,.smsc-main,.smsc-content){background-color:${background} !important;}` : ""}
   `;
 }
