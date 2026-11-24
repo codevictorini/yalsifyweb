@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f5">
+    <title>Credits — Yalsify</title>
+    <link rel="icon" href="icon_128.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg:      #f9f8f5;
+        --surface: #ffffff;
+        --border:  #e4e1d9;
+        --text:    #1a1a1a;
+        --muted:   #6b6b6b;
+        --accent:  #2563eb;
+        --accent-h:#1d4ed8;
+        --red:     #dc2626;
+        font-family: "Inter", system-ui, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { min-height: 100vh; background: var(--bg); }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      button { font: inherit; cursor: pointer; }
+      [hidden] { display: none !important; }
+
+      .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+      /* ── HEADER ── */
+      header { border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 10; }
+      .header-inner { display: flex; align-items: center; height: 56px; gap: 24px; }
+      .logo { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; color: var(--text); text-decoration: none; flex-shrink: 0; }
+      .logo img { width: 28px; height: 28px; }
+      nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+      nav a { display: inline-flex; align-items: center; height: 34px; padding: 0 10px; border-radius: 6px; color: var(--muted); font-size: 13px; font-weight: 500; transition: background .12s, color .12s; }
+      nav a:hover { background: #f0ede8; color: var(--text); text-decoration: none; }
+
+      /* ── PAGINA ── */
+      .page { max-width: 680px; padding: 48px 0 64px; }
+      .page-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+      .page-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+      .page h1 { font-size: 28px; font-weight: 600; letter-spacing: -.4px; }
+
+      /* owner knop */
+      .btn-edit-mode {
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 32px; padding: 0 12px; border-radius: 6px;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--muted); font-size: 12px; font-weight: 500;
+        transition: border-color .12s, color .12s, background .12s;
+        white-space: nowrap;
+      }
+      .btn-edit-mode:hover { border-color: #bbb8b0; color: var(--text); background: #f5f3ef; }
+      .btn-edit-mode.active { border-color: var(--accent); color: var(--accent); background: #eff4ff; }
+      .btn-edit-mode svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+      /* lege staat */
+      .empty-state {
+        padding: 48px 0;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .empty-state p { margin-top: 8px; font-size: 13px; }
+
+      /* ── SECTIES ── */
+      .section { margin-bottom: 32px; }
+      .section-header {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .section-title-text {
+        font-size: 11px; font-weight: 600; color: var(--muted);
+        text-transform: uppercase; letter-spacing: .05em;
+      }
+      .section-actions { display: flex; gap: 6px; }
+
+      /* ── CREDIT RIJEN ── */
+      .credit-list { display: flex; flex-direction: column; gap: 2px; }
+      .credit {
+        display: flex; align-items: center; gap: 14px;
+        padding: 13px 14px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+        transition: border-color .12s;
+      }
+      .credit:hover { border-color: #bbb8b0; }
+      .credit-emoji {
+        width: 36px; height: 36px; border-radius: 8px;
+        background: #f0ede8;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; line-height: 1; flex-shrink: 0;
+        user-select: none;
+      }
+      .credit-body { flex: 1; min-width: 0; }
+      .credit-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .credit-desc { font-size: 13px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .credit-link { font-size: 12px; color: var(--accent); white-space: nowrap; flex-shrink: 0; }
+      .credit-link:hover { text-decoration: underline; }
+
+      /* edit mode: rij controls */
+      .credit-edit-controls {
+        display: none; align-items: center; gap: 4px; flex-shrink: 0;
+      }
+      body.edit-mode .credit-edit-controls { display: flex; }
+      body.edit-mode .credit-link { display: none; }
+      body.edit-mode .credit:hover { border-color: var(--accent); }
+
+      .btn-icon {
+        width: 28px; height: 28px; border-radius: 5px;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--muted); display: grid; place-items: center;
+        transition: border-color .12s, color .12s, background .12s;
+        flex-shrink: 0;
+      }
+      .btn-icon:hover { border-color: #bbb8b0; color: var(--text); background: #f5f3ef; }
+      .btn-icon.danger:hover { border-color: #fca5a5; color: var(--red); background: #fff5f5; }
+      .btn-icon svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+      /* drag handle */
+      .credit-drag {
+        display: none; cursor: grab; color: var(--muted); padding: 0 2px; flex-shrink: 0;
+      }
+      body.edit-mode .credit-drag { display: flex; align-items: center; }
+      .credit-drag svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+      .credit.dragging { opacity: .4; }
+
+      /* secties verbergen/tonen in edit mode */
+      body:not(.edit-mode) .section-add-btn { display: none; }
+      body:not(.edit-mode) .section-delete-btn { display: none; }
+      body:not(.edit-mode) .section-rename-btn { display: none; }
+
+      /* ── KNOPPEN algemeen ── */
+      .btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 32px; padding: 0 12px; border-radius: 6px;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--text); font-size: 13px; font-weight: 500;
+        transition: border-color .12s, background .12s;
+        white-space: nowrap;
+      }
+      .btn:hover { border-color: #bbb8b0; background: #f5f3ef; }
+      .btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .btn-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+      .btn-primary:hover { border-color: var(--accent-h); background: var(--accent-h); }
+
+      /* add-sectie knop */
+      .add-section-wrap { margin-bottom: 32px; }
+
+      /* ── MODAAL ── */
+      .modal-backdrop {
+        position: fixed; inset: 0; background: rgba(0,0,0,.35);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 100; padding: 16px;
+      }
+      .modal-backdrop[hidden] { display: none; }
+      .modal {
+        width: min(480px, 100%); background: var(--surface);
+        border-radius: 10px; border: 1px solid var(--border);
+        box-shadow: 0 8px 32px rgba(0,0,0,.12);
+        padding: 24px;
+      }
+      .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+      .modal-field { margin-bottom: 14px; }
+      .modal-field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 5px; }
+      .modal-field input[type="text"] {
+        width: 100%; height: 38px; padding: 0 10px;
+        border: 1px solid var(--border); border-radius: 6px;
+        background: var(--bg); color: var(--text); font: inherit; font-size: 14px;
+        outline: none; transition: border-color .12s;
+      }
+      .modal-field input[type="text"]:focus { border-color: var(--accent); }
+      .modal-field small { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+      .modal-cancel { height: 36px; padding: 0 14px; border-radius: 6px; border: none; background: transparent; color: var(--muted); font: inherit; font-size: 13px; }
+      .modal-cancel:hover { color: var(--text); text-decoration: underline; }
+      .modal-status { font-size: 12px; color: var(--red); min-height: 1.2em; margin-top: 8px; }
+
+      /* ── FOOTER ── */
+      footer { border-top: 1px solid var(--border); padding: 20px 0; margin-top: 8px; }
+      footer .wrap { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+      footer a { color: var(--muted); }
+      footer a:hover { color: var(--text); text-decoration: none; }
+
+      @media (max-width: 600px) {
+        .page-top { flex-direction: column; gap: 12px; }
+        .credit-desc { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header>
+      <div class="header-inner wrap">
+        <a class="logo" href="./">
+          <img src="icon_128.png" alt="">
+          Yalsify
+        </a>
+        <nav>
+          <a href="./">Dashboard</a>
+          <a href="download.html">Download</a>
+          <a href="privacy.html">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="page">
+
+        <div class="page-top">
+          <div>
+            <div class="page-label">Yalsify</div>
+            <h1>Credits</h1>
+          </div>
+          <button class="btn-edit-mode" id="edit-toggle" title="Bewerkingsmodus">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg>
+            Bewerken
+          </button>
+        </div>
+
+        <!-- Lege staat -->
+        <div class="empty-state" id="empty-state">
+          <span style="font-size:32px;">📋</span>
+          <p>Nog geen credits toegevoegd.</p>
+        </div>
+
+        <!-- Secties worden hier dynamisch ingevoegd -->
+        <div id="sections-container"></div>
+
+        <!-- Sectie toevoegen (alleen edit mode) -->
+        <div class="add-section-wrap" id="add-section-wrap" hidden>
+          <button class="btn" id="add-section-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Sectie toevoegen
+          </button>
+        </div>
+
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>Yalsify is niet verbonden aan Smartschool.</span>
+        <span>
+          <a href="privacy.html">Privacy</a> ·
+          <a href="credits.html">Credits</a>
+        </span>
+      </div>
+    </footer>
+
+    <!-- MODAAL: credit toevoegen/bewerken -->
+    <div class="modal-backdrop" id="credit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="credit-modal-title">
+      <div class="modal">
+        <h3 id="credit-modal-title">Credit toevoegen</h3>
+        <div class="modal-field">
+          <label for="credit-emoji">Emoji</label>
+          <input type="text" id="credit-emoji" maxlength="4" placeholder="bijv. 👤" autocomplete="off">
+          <small>Één emoji als icoon (optioneel)</small>
+        </div>
+        <div class="modal-field">
+          <label for="credit-name">Naam *</label>
+          <input type="text" id="credit-name" maxlength="60" placeholder="bijv. victorerauw" autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label for="credit-desc">Omschrijving</label>
+          <input type="text" id="credit-desc" maxlength="120" placeholder="bijv. Ontwerp en ontwikkeling" autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label for="credit-url">Link (URL)</label>
+          <input type="text" id="credit-url" maxlength="200" placeholder="bijv. https://github.com/..." autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label for="credit-url-label">Link tekst</label>
+          <input type="text" id="credit-url-label" maxlength="40" placeholder="bijv. GitHub ↗" autocomplete="off">
+        </div>
+        <div class="modal-status" id="credit-modal-status" role="status" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button class="modal-cancel" id="credit-modal-cancel" type="button">Annuleren</button>
+          <button class="btn btn-primary" id="credit-modal-save" type="button">Opslaan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAAL: sectie toevoegen/hernoemen -->
+    <div class="modal-backdrop" id="section-modal" hidden role="dialog" aria-modal="true" aria-labelledby="section-modal-title">
+      <div class="modal">
+        <h3 id="section-modal-title">Sectie toevoegen</h3>
+        <div class="modal-field">
+          <label for="section-name">Naam *</label>
+          <input type="text" id="section-name" maxlength="60" placeholder="bijv. Gemaakt door" autocomplete="off">
+        </div>
+        <div class="modal-status" id="section-modal-status" role="status" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button class="modal-cancel" id="section-modal-cancel" type="button">Annuleren</button>
+          <button class="btn btn-primary" id="section-modal-save" type="button">Opslaan</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    (() => {
+      const STORAGE_KEY = 'yalsify_credits';
+      const OWNER_KEY   = 'yalsify_credits_owner';
+
+      /* ── DATA ── */
+      /* Structuur: [ { id, title, entries: [ { id, emoji, name, desc, url, urlLabel } ] } ] */
+      function load() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+        catch { return []; }
+      }
+      function save(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      }
+
+      /* ── OWNER AUTH ── */
+      /* Simpele lokale PIN — owner stelt die zelf in bij eerste gebruik */
+      const OWNER_PIN_KEY = 'yalsify_credits_pin';
+
+      function getPin() { return localStorage.getItem(OWNER_PIN_KEY) || null; }
+      function setPin(pin) { localStorage.setItem(OWNER_PIN_KEY, pin); }
+      function isAuthenticated() { return sessionStorage.getItem('yalsify_credits_authed') === '1'; }
+      function setAuthenticated() { sessionStorage.setItem('yalsify_credits_authed', '1'); }
+
+      function askPin(action) {
+        const pin = getPin();
+        if (!pin) {
+          /* Eerste keer: laat owner een PIN instellen */
+          const newPin = prompt('Stel een PIN in voor het bewerken van de credits (minimaal 4 tekens):');
+          if (!newPin || newPin.length < 4) { alert('PIN te kort. Probeer opnieuw.'); return; }
+          const confirm = prompt('Bevestig de PIN:');
+          if (confirm !== newPin) { alert('PINs komen niet overeen.'); return; }
+          setPin(newPin);
+          setAuthenticated();
+          action();
+        } else {
+          if (isAuthenticated()) { action(); return; }
+          const entered = prompt('Voer de PIN in om te bewerken:');
+          if (entered === pin) { setAuthenticated(); action(); }
+          else { alert('Onjuiste PIN.'); }
+        }
+      }
+
+      /* ── STATE ── */
+      let editMode = false;
+      /* Voor modal callbacks */
+      let modalCallback = null;
+
+      /* ── RENDER ── */
+      const container  = document.getElementById('sections-container');
+      const emptyState = document.getElementById('empty-state');
+      const addWrap    = document.getElementById('add-section-wrap');
+
+      function render() {
+        const data = load();
+        container.replaceChildren();
+
+        const hasContent = data.length > 0;
+        emptyState.hidden = hasContent;
+        addWrap.hidden = !editMode;
+
+        data.forEach((section, si) => {
+          const sec = document.createElement('div');
+          sec.className = 'section';
+          sec.dataset.sid = section.id;
+
+          /* sectie header */
+          const hdr = document.createElement('div');
+          hdr.className = 'section-header';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'section-title-text';
+          titleEl.textContent = section.title;
+
+          const actions = document.createElement('div');
+          actions.className = 'section-actions';
+
+          if (editMode) {
+            /* Sectie hernoemen */
+            const renameBtn = mkIconBtn('section-rename-btn', `<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 1 1 3 3L12 15l-4 1 1-4Z"/>`, 'Sectie hernoemen');
+            renameBtn.addEventListener('click', () => openSectionModal('rename', section.id, section.title));
+
+            /* Entry toevoegen */
+            const addBtn = document.createElement('button');
+            addBtn.className = 'btn section-add-btn';
+            addBtn.style.height = '28px';
+            addBtn.style.fontSize = '12px';
+            addBtn.style.padding = '0 10px';
+            addBtn.innerHTML = `<svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg> Toevoegen`;
+            addBtn.addEventListener('click', () => openCreditModal('add', section.id));
+
+            /* Sectie verwijderen */
+            const delBtn = mkIconBtn('section-delete-btn danger', `<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>`, 'Sectie verwijderen');
+            delBtn.addEventListener('click', () => {
+              if (!confirm(`Sectie "${section.title}" en alle entries verwijderen?`)) return;
+              const d = load();
+              const idx = d.findIndex(s => s.id === section.id);
+              if (idx !== -1) { d.splice(idx, 1); save(d); render(); }
+            });
+
+            actions.append(renameBtn, addBtn, delBtn);
+          }
+
+          hdr.append(titleEl, actions);
+          sec.appendChild(hdr);
+
+          /* entries */
+          const list = document.createElement('div');
+          list.className = 'credit-list';
+
+          section.entries.forEach((entry, ei) => {
+            const row = document.createElement('div');
+            row.className = 'credit';
+            row.dataset.eid = entry.id;
+            row.draggable = editMode;
+
+            /* drag events */
+            if (editMode) {
+              row.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('text/plain', JSON.stringify({ sid: section.id, eid: entry.id }));
+                row.classList.add('dragging');
+              });
+              row.addEventListener('dragend', () => row.classList.remove('dragging'));
+              row.addEventListener('dragover', e => { e.preventDefault(); });
+              row.addEventListener('drop', e => {
+                e.preventDefault();
+                const { sid: fromSid, eid: fromEid } = JSON.parse(e.dataTransfer.getData('text/plain') || '{}');
+                if (!fromEid || fromEid === entry.id) return;
+                const d = load();
+                const fromSec = d.find(s => s.id === fromSid);
+                const toSec   = d.find(s => s.id === section.id);
+                if (!fromSec || !toSec) return;
+                const fromIdx = fromSec.entries.findIndex(x => x.id === fromEid);
+                const toIdx   = toSec.entries.findIndex(x => x.id === entry.id);
+                if (fromIdx === -1 || toIdx === -1) return;
+                const [moved] = fromSec.entries.splice(fromIdx, 1);
+                toSec.entries.splice(toIdx, 0, moved);
+                save(d); render();
+              });
+            }
+
+            /* drag handle */
+            const drag = document.createElement('div');
+            drag.className = 'credit-drag';
+            drag.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/></svg>`;
+
+            /* emoji */
+            const emoji = document.createElement('div');
+            emoji.className = 'credit-emoji';
+            emoji.textContent = entry.emoji || '•';
+
+            /* body */
+            const body = document.createElement('div');
+            body.className = 'credit-body';
+            const nameEl = document.createElement('div');
+            nameEl.className = 'credit-name';
+            nameEl.textContent = entry.name;
+            const descEl = document.createElement('div');
+            descEl.className = 'credit-desc';
+            descEl.textContent = entry.desc || '';
+            body.append(nameEl, descEl);
+
+            /* link */
+            let linkEl = null;
+            if (entry.url && entry.urlLabel) {
+              linkEl = document.createElement('a');
+              linkEl.className = 'credit-link';
+              linkEl.href = entry.url;
+              linkEl.target = '_blank';
+              linkEl.rel = 'noopener noreferrer';
+              linkEl.textContent = entry.urlLabel;
+            }
+
+            /* edit controls */
+            const editControls = document.createElement('div');
+            editControls.className = 'credit-edit-controls';
+
+            const editBtn = mkIconBtn('', `<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 1 1 3 3L12 15l-4 1 1-4Z"/>`, 'Bewerken');
+            editBtn.addEventListener('click', () => openCreditModal('edit', section.id, entry.id));
+
+            const delBtn = mkIconBtn('danger', `<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>`, 'Verwijderen');
+            delBtn.addEventListener('click', () => {
+              if (!confirm(`"${entry.name}" verwijderen?`)) return;
+              const d = load();
+              const s = d.find(x => x.id === section.id);
+              if (!s) return;
+              s.entries = s.entries.filter(x => x.id !== entry.id);
+              save(d); render();
+            });
+
+            editControls.append(editBtn, delBtn);
+
+            row.append(drag, emoji, body);
+            if (linkEl) row.appendChild(linkEl);
+            row.appendChild(editControls);
+            list.appendChild(row);
+          });
+
+          sec.appendChild(list);
+          container.appendChild(sec);
+        });
+      }
+
+      function mkIconBtn(extraClass, pathSvg, title) {
+        const btn = document.createElement('button');
+        btn.className = 'btn-icon ' + extraClass;
+        btn.title = title;
+        btn.setAttribute('aria-label', title);
+        btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${pathSvg}</svg>`;
+        return btn;
+      }
+
+      /* ── EDIT MODE TOGGLE ── */
+      const editToggle = document.getElementById('edit-toggle');
+      editToggle.addEventListener('click', () => {
+        if (!editMode) {
+          askPin(() => {
+            editMode = true;
+            document.body.classList.add('edit-mode');
+            editToggle.classList.add('active');
+            editToggle.querySelector('svg').outerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+            editToggle.childNodes[editToggle.childNodes.length - 1].textContent = ' Stoppen';
+            render();
+          });
+        } else {
+          editMode = false;
+          document.body.classList.remove('edit-mode');
+          editToggle.classList.remove('active');
+          editToggle.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg> Bewerken`;
+          render();
+        }
+      });
+
+      /* ── SECTIE MODAL ── */
+      const sectionModal       = document.getElementById('section-modal');
+      const sectionModalTitle  = document.getElementById('section-modal-title');
+      const sectionName        = document.getElementById('section-name');
+      const sectionModalSave   = document.getElementById('section-modal-save');
+      const sectionModalCancel = document.getElementById('section-modal-cancel');
+      const sectionModalStatus = document.getElementById('section-modal-status');
+
+      let sectionEditId = null;
+
+      document.getElementById('add-section-btn').addEventListener('click', () => openSectionModal('add'));
+
+      function openSectionModal(mode, id = null, currentName = '') {
+        sectionEditId = id;
+        sectionModalTitle.textContent = mode === 'add' ? 'Sectie toevoegen' : 'Sectie hernoemen';
+        sectionName.value = currentName;
+        sectionModalStatus.textContent = '';
+        sectionModal.hidden = false;
+        sectionName.focus();
+      }
+      function closeSectionModal() { sectionModal.hidden = true; sectionEditId = null; }
+      sectionModalCancel.addEventListener('click', closeSectionModal);
+      sectionModal.addEventListener('click', e => { if (e.target === sectionModal) closeSectionModal(); });
+
+      sectionModalSave.addEventListener('click', () => {
+        const name = sectionName.value.trim();
+        if (!name) { sectionModalStatus.textContent = 'Vul een naam in.'; return; }
+        const d = load();
+        if (sectionEditId) {
+          const s = d.find(x => x.id === sectionEditId);
+          if (s) s.title = name;
+        } else {
+          d.push({ id: uid(), title: name, entries: [] });
+        }
+        save(d);
+        closeSectionModal();
+        render();
+      });
+      sectionName.addEventListener('keydown', e => { if (e.key === 'Enter') sectionModalSave.click(); });
+
+      /* ── CREDIT MODAL ── */
+      const creditModal       = document.getElementById('credit-modal');
+      const creditModalTitle  = document.getElementById('credit-modal-title');
+      const creditEmoji       = document.getElementById('credit-emoji');
+      const creditName        = document.getElementById('credit-name');
+      const creditDesc        = document.getElementById('credit-desc');
+      const creditUrl         = document.getElementById('credit-url');
+      const creditUrlLabel    = document.getElementById('credit-url-label');
+      const creditModalSave   = document.getElementById('credit-modal-save');
+      const creditModalCancel = document.getElementById('credit-modal-cancel');
+      const creditModalStatus = document.getElementById('credit-modal-status');
+
+      let creditTargetSid = null;
+      let creditEditEid   = null;
+
+      function openCreditModal(mode, sid, eid = null) {
+        creditTargetSid = sid;
+        creditEditEid   = eid;
+        creditModalTitle.textContent = mode === 'add' ? 'Credit toevoegen' : 'Credit bewerken';
+        creditModalStatus.textContent = '';
+
+        if (mode === 'edit' && eid) {
+          const d = load();
+          const entry = d.find(s => s.id === sid)?.entries.find(e => e.id === eid);
+          if (entry) {
+            creditEmoji.value    = entry.emoji    || '';
+            creditName.value     = entry.name     || '';
+            creditDesc.value     = entry.desc     || '';
+            creditUrl.value      = entry.url      || '';
+            creditUrlLabel.value = entry.urlLabel || '';
+          }
+        } else {
+          creditEmoji.value = '';
+          creditName.value  = '';
+          creditDesc.value  = '';
+          creditUrl.value   = '';
+          creditUrlLabel.value = '';
+        }
+
+        creditModal.hidden = false;
+        creditName.focus();
+      }
+      function closeCreditModal() { creditModal.hidden = true; creditTargetSid = null; creditEditEid = null; }
+      creditModalCancel.addEventListener('click', closeCreditModal);
+      creditModal.addEventListener('click', e => { if (e.target === creditModal) closeCreditModal(); });
+
+      creditModalSave.addEventListener('click', () => {
+        const name = creditName.value.trim();
+        if (!name) { creditModalStatus.textContent = 'Naam is verplicht.'; return; }
+        const url = creditUrl.value.trim();
+        if (url && !/^https?:\/\//.test(url)) { creditModalStatus.textContent = 'URL moet beginnen met http:// of https://'; return; }
+
+        const entry = {
+          id:       creditEditEid || uid(),
+          emoji:    creditEmoji.value.trim(),
+          name,
+          desc:     creditDesc.value.trim(),
+          url,
+          urlLabel: creditUrlLabel.value.trim() || (url ? '↗' : ''),
+        };
+
+        const d = load();
+        const sec = d.find(s => s.id === creditTargetSid);
+        if (!sec) return;
+
+        if (creditEditEid) {
+          const idx = sec.entries.findIndex(e => e.id === creditEditEid);
+          if (idx !== -1) sec.entries[idx] = entry;
+        } else {
+          sec.entries.push(entry);
+        }
+
+        save(d);
+        closeCreditModal();
+        render();
+      });
+      creditName.addEventListener('keydown', e => { if (e.key === 'Enter') creditModalSave.click(); });
+
+      /* Escape sluit modals */
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (!creditModal.hidden) closeCreditModal();
+          else if (!sectionModal.hidden) closeSectionModal();
+        }
+      });
+
+      /* ── START ── */
+      render();
+    })();
+    </script>
+
+  </body>
+</html>

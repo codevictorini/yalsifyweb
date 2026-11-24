@@ -77,21 +77,24 @@
         padding: 0 10px;
         border-radius: 6px;
         border: none;
-        background: transparent;
+        background: #ffffff;
         color: var(--muted);
         font-size: 13px;
         font-weight: 500;
         white-space: nowrap;
         transition: background .12s, color .12s;
+        text-decoration: none;
+        box-shadow: none;
+        outline: none;
       }
       nav a:hover, nav button:hover { background: #f0ede8; color: var(--text); }
       .btn-chat {
-        background: var(--accent) !important;
-        color: #fff !important;
-        font-weight: 600 !important;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
         margin-left: 6px;
       }
-      .btn-chat:hover { background: var(--accent-h) !important; }
+      .btn-chat:hover { background: var(--accent-h); color: #fff; }
 
       /* ── PUNTEN BALK ── */
       .grade-bar {
@@ -327,7 +330,10 @@
     <footer>
       <div class="wrap">
         <span>Yalsify is niet verbonden aan Smartschool.</span>
-        <span>Punten en notities blijven op dit apparaat.</span>
+        <span>
+          <a href="privacy.html">Privacy</a> ·
+          <a href="credits.html">Credits</a>
+        </span>
       </div>
     </footer>
 
