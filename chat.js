@@ -1085,8 +1085,8 @@
       .gg-chat-role-emoji-choice[aria-pressed="true"] { outline:2px solid var(--chat-accent); }
       .gg-chat-role-emoji-choice img { width:24px;height:24px;object-fit:contain; }
       .gg-chat-role-badge-emoji { width:13px;height:13px;margin-right:3px;vertical-align:-2px;object-fit:contain; }
-      .gg-chat-role-effect-gradient { background-image:linear-gradient(90deg,var(--role-c1,#315fbd),var(--role-c2,#ec4899),var(--role-c1,#315fbd));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 2.8s linear infinite; }
-      .gg-chat-role-effect-rainbow { background-image:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#38bdf8,#6366f1,#ec4899,#ef4444);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 3.2s linear infinite; }
+      .gg-chat-name-effect-gradient { background:linear-gradient(90deg,var(--role-c1,#315fbd),var(--role-c2,#ec4899),var(--role-c1,#315fbd));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 2.8s linear infinite; }
+      .gg-chat-name-effect-rainbow { background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#38bdf8,#6366f1,#ec4899,#ef4444);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 3.2s linear infinite; }
       @keyframes gg-chat-role-gradient { to { background-position:220% 0; } }
       .gg-chat-role-editor input[type="text"] { min-width:0;height:35px;padding:0 9px;border:1px solid #d7dde6;border-radius:6px;background:var(--chat-surface);color:var(--chat-ink);font:inherit;font-size:.78rem; }
       .gg-chat-role-permissions { display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px;color:var(--chat-ink);font-size:.75rem; }
@@ -1566,10 +1566,10 @@
                   <input id="gg-chat-owner-role-emoji" type="hidden">
                   <input id="gg-chat-owner-role-color" type="color" value="#9a651c" aria-label="Owner-badgekleur">
                   <input id="gg-chat-owner-role-color-2" type="color" value="#ec4899" aria-label="Tweede owner-badgekleur">
-                  <select id="gg-chat-owner-role-effect" aria-label="Owner-badge kleureffect">
+                  <select id="gg-chat-owner-role-effect" aria-label="Owner-naamkleureffect">
                     <option value="solid">Effen</option>
-                    <option value="gradient">Kleurverloop</option>
-                    <option value="rainbow">Regenboog</option>
+                    <option value="gradient">Naamverloop</option>
+                    <option value="rainbow">Regenboognaam</option>
                   </select>
                 </div>
                 <div id="gg-chat-owner-role-emoji-picker" class="gg-chat-role-emoji-picker" aria-label="Kies een geüploade emoji"></div>
@@ -1586,10 +1586,10 @@
                   <input id="gg-chat-role-emoji" type="hidden">
                   <input id="gg-chat-role-color" type="color" value="#315fbd" aria-label="Badgekleur">
                   <input id="gg-chat-role-color-2" type="color" value="#ec4899" aria-label="Tweede badgekleur">
-                  <select id="gg-chat-role-effect" aria-label="Kleureffect">
+                  <select id="gg-chat-role-effect" aria-label="Naamkleureffect">
                     <option value="solid">Effen</option>
-                    <option value="gradient">Kleurverloop</option>
-                    <option value="rainbow">Regenboog</option>
+                    <option value="gradient">Naamverloop</option>
+                    <option value="rainbow">Regenboognaam</option>
                   </select>
                 </div>
                 <div id="gg-chat-role-emoji-picker" class="gg-chat-role-emoji-picker" aria-label="Kies een geüploade emoji"></div>
@@ -3716,6 +3716,7 @@
       author.type = "button";
       author.className = "gg-chat-msg-name gg-chat-profile-trigger";
       author.textContent = message.nickname || "Gebruiker";
+      applyRoleNameStyle(author, message);
       author.addEventListener("click", () => openMessageProfile(message));
       const time = document.createElement("time");
       time.className = "gg-chat-time";
@@ -4616,6 +4617,7 @@
       author.type = "button";
       author.className = "gg-chat-msg-name gg-chat-profile-trigger";
       author.textContent = message.nickname || "Gebruiker";
+      applyRoleNameStyle(author, message);
       author.addEventListener("click", () => openMessageProfile(message));
       head.appendChild(author);
       if (message.is_verified_badge) {
@@ -4886,26 +4888,28 @@
     } else if (emojiId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(emojiId)) {
       element.appendChild(document.createTextNode(`${emojiId} `));
     }
+
+    function applyRoleNameStyle(element, message) {
+      if (!message?.badge_label || message.is_badge_hidden || message.is_verified_badge) return;
+      const color1 = /^#[0-9a-f]{6}$/i.test(message.badge_color || "") ? message.badge_color : "#315fbd";
+      const color2 = /^#[0-9a-f]{6}$/i.test(message.badge_color_2 || "") ? message.badge_color_2 : "#ec4899";
+      const effect = message.badge_effect || "solid";
+      if (effect === "gradient" || effect === "rainbow") {
+        element.style.setProperty("--role-c1", color1);
+        element.style.setProperty("--role-c2", color2);
+        element.classList.add(effect === "gradient" ? "gg-chat-name-effect-gradient" : "gg-chat-name-effect-rainbow");
+      } else {
+        element.style.color = color1;
+      }
+    }
     element.appendChild(document.createTextNode(label));
     const color1 = /^#[0-9a-f]{6}$/i.test(roleData?.badge_color || "") ? roleData.badge_color : "#315fbd";
-    const color2 = /^#[0-9a-f]{6}$/i.test(roleData?.badge_color_2 || permissions.badge_color_2 || "")
-      ? (roleData.badge_color_2 || permissions.badge_color_2) : "#ec4899";
-    const effect = roleData?.badge_effect || permissions.badge_effect || "solid";
-    element.classList.remove("gg-chat-role-effect-gradient", "gg-chat-role-effect-rainbow");
-    element.style.removeProperty("--role-c1");
-    element.style.removeProperty("--role-c2");
     element.style.removeProperty("background");
     element.style.removeProperty("background-color");
     element.style.removeProperty("background-image");
     element.style.removeProperty("color");
-    element.style.setProperty("--role-c1", color1);
-    element.style.setProperty("--role-c2", color2);
-    if (effect === "gradient") element.classList.add("gg-chat-role-effect-gradient");
-    else if (effect === "rainbow") element.classList.add("gg-chat-role-effect-rainbow");
-    else {
-      element.style.backgroundColor = color1;
-      element.style.color = getContrastTextColor(color1);
-    }
+    element.style.backgroundColor = color1;
+    element.style.color = getContrastTextColor(color1);
   }
 
   function renderRoleEmojiPicker(containerId, inputId) {
