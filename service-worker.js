@@ -1514,12 +1514,28 @@ async function chatHandleRequest(message) {
       "manage_rooms",
       "manage_emojis",
       "manage_banner",
+      "badge_emoji",
+      "badge_effect",
+      "badge_color_2",
     ];
+    if (
+      typeof message.permissions.badge_emoji !== "string" ||
+      message.permissions.badge_emoji.length > 8 ||
+      !["solid", "gradient", "rainbow"].includes(message.permissions.badge_effect) ||
+      typeof message.permissions.badge_color_2 !== "string" ||
+      !/^#[0-9a-f]{6}$/i.test(message.permissions.badge_color_2)
+    ) {
+      throw new Error("Ongeldige badge-instellingen.");
+    }
     const permissions = {};
     for (const key of allowedPermissions) {
-      if (typeof message.permissions[key] !== "boolean")
-        throw new Error("Ongeldige rolmachtiging.");
-      permissions[key] = message.permissions[key];
+      if (["badge_emoji", "badge_effect", "badge_color_2"].includes(key)) {
+        permissions[key] = message.permissions[key];
+      } else {
+        if (typeof message.permissions[key] !== "boolean")
+          throw new Error("Ongeldige rolmachtiging.");
+        permissions[key] = message.permissions[key];
+      }
     }
     return chatFetch("/rest/v1/rpc/chat_save_custom_role", {
       method: "POST",

@@ -202,7 +202,7 @@
     document.getElementById("gg-chat-owner-mutes-panel").hidden = true;
     document.getElementById("gg-chat-roles-panel").hidden = true;
     document.getElementById("gg-chat-owner-themes-panel").hidden = false;
-    document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent = "Yalsify · Thema-bibliotheek";
+    document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent = "Thema-bibliotheek";
     resetOwnerThemeForm();
     await loadOwnerThemes();
   }
@@ -211,11 +211,11 @@
     document.getElementById("gg-chat-owner-themes-panel").hidden = true;
     if (ownerThemesReturnToChat) {
       document.getElementById("gg-chat-main").hidden = false;
-      document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent = "Yalsify-chat";
+      document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent = "Chat";
       ownerThemesReturnToChat = false;
     } else {
       document.getElementById("gg-chat-owner-panel").hidden = false;
-      document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent = "Yalsify · Chatbeheer";
+      document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent = "Chatbeheer";
     }
   }
 
@@ -1077,7 +1077,12 @@
       .gg-chat-owner-status { min-height:1em;color:var(--chat-muted);font-size:.76rem; }
       .gg-chat-role-editor { display:grid;gap:10px;padding:12px;border:1px solid var(--chat-line);border-radius:7px;background:var(--chat-subtle); }
       .gg-chat-role-editor[hidden] { display:none !important; }
-      .gg-chat-role-editor-fields { display:grid;grid-template-columns:minmax(0,1fr) 110px 54px;gap:8px; }
+      .gg-chat-role-editor-fields { display:grid;grid-template-columns:minmax(0,1fr) 92px 54px 54px 54px 92px;gap:8px; }
+      .gg-chat-role-editor-fields select { height:35px;border:1px solid #d7dde6;border-radius:6px;background:var(--chat-surface);color:var(--chat-ink);font:inherit;font-size:.72rem; }
+      .gg-chat-role-editor-fields input[type="color"] { width:54px;height:35px;padding:3px;border:1px solid #d7dde6;border-radius:6px;background:var(--chat-surface); }
+      .gg-chat-role-effect-gradient { background-image:linear-gradient(90deg,var(--role-c1,#315fbd),var(--role-c2,#ec4899),var(--role-c1,#315fbd));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 2.8s linear infinite; }
+      .gg-chat-role-effect-rainbow { background-image:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#38bdf8,#6366f1,#ec4899,#ef4444);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 3.2s linear infinite; }
+      @keyframes gg-chat-role-gradient { to { background-position:220% 0; } }
       .gg-chat-role-editor input[type="text"] { min-width:0;height:35px;padding:0 9px;border:1px solid #d7dde6;border-radius:6px;background:var(--chat-surface);color:var(--chat-ink);font:inherit;font-size:.78rem; }
       .gg-chat-role-permissions { display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px;color:var(--chat-ink);font-size:.75rem; }
       .gg-chat-role-permissions label { display:flex;align-items:center;gap:7px; }
@@ -1321,7 +1326,7 @@
     modal.id = CHAT_MODAL_ID;
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
-    modal.setAttribute("aria-label", "Yalsify-chat");
+    modal.setAttribute("aria-label", "Chat");
     modal.innerHTML = `
       <section class="gg-chat-card">
         <header class="gg-chat-head">
@@ -1334,7 +1339,7 @@
               <span class="gg-chat-presence-tooltip-list" id="gg-chat-presence-tooltip-list"></span>
             </span>
           </button>
-          <strong class="gg-chat-title">Yalsify-chat</strong>
+          <strong class="gg-chat-title">Chat</strong>
           <details class="gg-chat-topbar-menu" id="gg-chat-games-menu" hidden>
             <summary class="gg-chat-mod gg-chat-topbar-menu-toggle">
               <svg class="gg-chat-topbar-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9h11a4 4 0 0 1 3.8 5.3l-1.1 3.2a2 2 0 0 1-3.1 1l-3.1-2.2h-4l-3.1 2.2a2 2 0 0 1-3.1-1l-1.1-3.2A4 4 0 0 1 6.5 9Z"/><path d="M7 12v4m-2-2h4m7-.5h.01M18 15.5h.01"/></svg>
@@ -1414,7 +1419,7 @@
           <section class="gg-chat-auth" id="gg-chat-auth" aria-labelledby="gg-chat-auth-title">
             <div class="gg-chat-auth-card">
               <div class="gg-chat-auth-intro">
-                <h2 id="gg-chat-auth-title">Welkom bij Yalsify-chat</h2>
+                <h2 id="gg-chat-auth-title">Welkom bij de chat</h2>
                 <p>Meld je aan om berichten te lezen en mee te praten.</p>
               </div>
               <div class="gg-chat-auth-provider-list">
@@ -1552,7 +1557,14 @@
                 <div class="gg-chat-role-editor-fields">
                   <input id="gg-chat-role-name" type="text" maxlength="32" placeholder="Rolnaam" aria-label="Rolnaam" required>
                   <input id="gg-chat-role-badge" type="text" maxlength="16" placeholder="Badge" aria-label="Badgetekst" required>
+                  <input id="gg-chat-role-emoji" type="text" maxlength="8" placeholder="Emoji" aria-label="Badge-emoji">
                   <input id="gg-chat-role-color" type="color" value="#315fbd" aria-label="Badgekleur">
+                  <input id="gg-chat-role-color-2" type="color" value="#ec4899" aria-label="Tweede badgekleur">
+                  <select id="gg-chat-role-effect" aria-label="Kleureffect">
+                    <option value="solid">Effen</option>
+                    <option value="gradient">Kleurverloop</option>
+                    <option value="rainbow">Regenboog</option>
+                  </select>
                 </div>
                 <div class="gg-chat-role-permissions">
                   <label><input type="checkbox" name="permission" value="moderate_chat"> Berichten modereren, leden dempen en woordmeldingen bekijken</label>
@@ -1619,7 +1631,7 @@
     nameModal.innerHTML = `
       <div class="gg-chat-name-card">
         <section id="gg-chat-name-step" hidden>
-          <h2 id="gg-chat-name-title">Welkom in de Yalsify-chat</h2>
+          <h2 id="gg-chat-name-title">Welkom in de chat</h2>
           <p>Kies eerst een chatnaam. Andere chatgebruikers zien deze naam bij je berichten.</p>
           <label for="gg-chat-first-name">Chatnaam</label>
           <input class="gg-chat-input" id="gg-chat-first-name" type="text" maxlength="24" autocomplete="nickname" required placeholder="Kies een naam">
@@ -1643,7 +1655,7 @@
     countingModal.innerHTML = `
       <section class="gg-chat-card">
         <header class="gg-chat-head">
-          <strong class="gg-chat-title">Counting · Yalsify-chat</strong>
+          <strong class="gg-chat-title">Counting · Chat</strong>
           <div class="gg-counting-score" aria-label="Huidige teller">
             <span class="gg-counting-score-label">TELLER</span>
             <span class="gg-counting-score-value" id="gg-counting-score">0</span>
@@ -1670,7 +1682,7 @@
     guessNumberModal.innerHTML = `
       <section class="gg-chat-card">
         <header class="gg-chat-head">
-          <strong class="gg-chat-title">Raad het getal · Yalsify-chat</strong>
+          <strong class="gg-chat-title">Raad het getal · Chat</strong>
           <div class="gg-counting-score" aria-label="Huidige ronde">
             <span class="gg-counting-score-label">RONDE</span>
             <span class="gg-counting-score-value" id="gg-guess-number-round">1</span>
@@ -1697,7 +1709,7 @@
     wordSnakeModal.innerHTML = `
       <section class="gg-chat-card">
         <header class="gg-chat-head">
-          <strong class="gg-chat-title">Woordenslang · Yalsify-chat</strong>
+          <strong class="gg-chat-title">Woordenslang · Chat</strong>
           <div class="gg-counting-score" aria-label="Aantal woorden">
             <span class="gg-counting-score-label">WOORDEN</span>
             <span class="gg-counting-score-value" id="gg-word-snake-count">0</span>
@@ -2123,11 +2135,7 @@
       (Array.isArray(profile.roles) ? profile.roles : []).forEach((roleData) => {
         const role = document.createElement("span");
         role.className = "gg-chat-profile-role";
-        role.textContent = roleData.name || roleData.badge_label || "Rol";
-        if (/^#[0-9a-f]{6}$/i.test(roleData.badge_color || "")) {
-          role.style.backgroundColor = roleData.badge_color;
-          role.style.color = getContrastTextColor(roleData.badge_color);
-        }
+        applyCustomRoleBadgeStyle(role, roleData);
         roleList.appendChild(role);
       });
       rolesSection.append(rolesTitle, roleList);
@@ -2265,7 +2273,7 @@
       name.textContent = profile.nickname || "Bot";
       const description = document.createElement("div");
       description.className = "gg-chat-profile-status";
-      description.textContent = "Yalsify-bot";
+      description.textContent = "Chatbot";
       identityCopy.append(name, description);
       identity.append(avatar, identityCopy);
       content.replaceChildren(identity);
@@ -2841,16 +2849,16 @@
   function chatTitleForView(view) {
     return (
       {
-        logs: "Yalsify · Moderatielogboek",
-        bans: "Yalsify · Gebande accounts",
-        "owner-settings": "Yalsify · Chatbeheer",
-        "owner-icons": "Yalsify · Community-iconen",
-          "owner-themes": "Yalsify · Thema-bibliotheek",
-        "owner-mutes": "Yalsify · Gebruikers dempen",
-        "blocked-words": "Yalsify · Geblokkeerde woorden",
-        "word-alerts": "Yalsify · Woordfiltermeldingen",
-        chat: "Yalsify-chat",
-      }[view] || "Yalsify-chat"
+        logs: "Moderatielogboek",
+        bans: "Gebande accounts",
+        "owner-settings": "Chatbeheer",
+        "owner-icons": "Community-iconen",
+        "owner-themes": "Thema-bibliotheek",
+        "owner-mutes": "Gebruikers dempen",
+        "blocked-words": "Geblokkeerde woorden",
+        "word-alerts": "Woordfiltermeldingen",
+        chat: "Chat",
+      }[view] || "Chat"
     );
   }
 
@@ -4587,11 +4595,7 @@
       } else if (!message.is_verified_badge && !message.is_badge_hidden && message.badge_label) {
         const badge = document.createElement("span");
         badge.className = "gg-chat-role";
-        badge.textContent = message.badge_label;
-        if (/^#[0-9a-f]{6}$/i.test(message.badge_color || "")) {
-          badge.style.backgroundColor = message.badge_color;
-          badge.style.color = getContrastTextColor(message.badge_color);
-        }
+        applyCustomRoleBadgeStyle(badge, message);
         head.appendChild(badge);
       } else if (!message.is_verified_badge && !message.is_badge_hidden && message.is_owner) {
         const badge = document.createElement("span");
@@ -4828,6 +4832,32 @@
       .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
       .reduce((total, value, index) => total + value * [0.2126, 0.7152, 0.0722][index], 0);
     return luminance > 0.179 ? "#202938" : "#fff";
+  }
+
+  function applyCustomRoleBadgeStyle(element, roleData) {
+    const permissions = roleData?.permissions && typeof roleData.permissions === "object" ? roleData.permissions : {};
+    const emoji = String(roleData?.badge_emoji || permissions.badge_emoji || "").trim();
+    const label = String(roleData?.badge_label || roleData?.name || "Rol").trim();
+    element.textContent = emoji ? `${emoji} ${label}` : label;
+    const color1 = /^#[0-9a-f]{6}$/i.test(roleData?.badge_color || "") ? roleData.badge_color : "#315fbd";
+    const color2 = /^#[0-9a-f]{6}$/i.test(roleData?.badge_color_2 || permissions.badge_color_2 || "")
+      ? (roleData.badge_color_2 || permissions.badge_color_2) : "#ec4899";
+    const effect = roleData?.badge_effect || permissions.badge_effect || "solid";
+    element.classList.remove("gg-chat-role-effect-gradient", "gg-chat-role-effect-rainbow");
+    element.style.removeProperty("--role-c1");
+    element.style.removeProperty("--role-c2");
+    element.style.removeProperty("background");
+    element.style.removeProperty("background-color");
+    element.style.removeProperty("background-image");
+    element.style.removeProperty("color");
+    element.style.setProperty("--role-c1", color1);
+    element.style.setProperty("--role-c2", color2);
+    if (effect === "gradient") element.classList.add("gg-chat-role-effect-gradient");
+    else if (effect === "rainbow") element.classList.add("gg-chat-role-effect-rainbow");
+    else {
+      element.style.backgroundColor = color1;
+      element.style.color = getContrastTextColor(color1);
+    }
   }
 
   function showMessageEditor(message, body) {
@@ -5457,7 +5487,7 @@
   async function openOwnerMutes() {
     if (!canModerate) return;
     document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent =
-      "Yalsify · Gebruikers dempen";
+      "Gebruikers dempen";
     document.getElementById("gg-chat-main").hidden = true;
     document.getElementById("gg-chat-owner-panel").hidden = true;
     document.getElementById("gg-chat-roles-panel").hidden = true;
@@ -5469,11 +5499,11 @@
     document.getElementById("gg-chat-owner-mutes-panel").hidden = true;
     if (document.getElementById(CHAT_MODAL_ID)?.dataset.view === "owner-mutes") {
       document.getElementById("gg-chat-main").hidden = false;
-      document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent = "Yalsify-chat";
+      document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent = "Chat";
     } else {
       document.getElementById("gg-chat-owner-panel").hidden = false;
       document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`).textContent =
-        "Yalsify · Chatbeheer";
+        "Chatbeheer";
     }
   }
 
@@ -5500,6 +5530,9 @@
     form.reset();
     document.getElementById("gg-chat-role-id").value = "";
     document.getElementById("gg-chat-role-color").value = "#315fbd";
+    document.getElementById("gg-chat-role-color-2").value = "#ec4899";
+    document.getElementById("gg-chat-role-effect").value = "solid";
+    document.getElementById("gg-chat-role-emoji").value = "";
   }
 
   async function saveCustomRole(event) {
@@ -5519,6 +5552,9 @@
         input.checked,
       ])
     );
+    permissions.badge_emoji = document.getElementById("gg-chat-role-emoji").value.trim();
+    permissions.badge_effect = document.getElementById("gg-chat-role-effect").value;
+    permissions.badge_color_2 = document.getElementById("gg-chat-role-color-2").value;
     const roleId = document.getElementById("gg-chat-role-id").value || null;
     saveButton.disabled = true;
     status.textContent = "Rol opslaan…";
@@ -5568,11 +5604,7 @@
         head.className = "gg-chat-custom-role-head";
         const badge = document.createElement("span");
         badge.className = "gg-chat-role-preview";
-        badge.textContent = role.badge_label;
-        badge.style.backgroundColor = role.badge_color;
-        if (/^#[0-9a-f]{6}$/i.test(role.badge_color || "")) {
-          badge.style.color = getContrastTextColor(role.badge_color);
-        }
+        applyCustomRoleBadgeStyle(badge, role);
         const name = document.createElement("strong");
         name.textContent = role.name;
         head.append(badge, name);
@@ -5619,6 +5651,9 @@
           document.getElementById("gg-chat-role-name").value = role.name;
           document.getElementById("gg-chat-role-badge").value = role.badge_label;
           document.getElementById("gg-chat-role-color").value = role.badge_color;
+          document.getElementById("gg-chat-role-emoji").value = role.permissions?.badge_emoji || "";
+          document.getElementById("gg-chat-role-effect").value = ["solid", "gradient", "rainbow"].includes(role.permissions?.badge_effect) ? role.permissions.badge_effect : "solid";
+          document.getElementById("gg-chat-role-color-2").value = /^#[0-9a-f]{6}$/i.test(role.permissions?.badge_color_2 || "") ? role.permissions.badge_color_2 : "#ec4899";
           document
             .querySelectorAll('#gg-chat-role-form input[name="permission"]')
             .forEach((input) => {
