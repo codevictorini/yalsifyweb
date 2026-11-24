@@ -1416,6 +1416,42 @@ async function chatHandleRequest(message) {
     });
   }
 
+  if (message.action === "owner-role-badge") {
+    return chatFetch("/rest/v1/rpc/chat_owner_role_badge_get", {
+      method: "POST",
+      session,
+      body: {},
+    });
+  }
+
+  if (message.action === "owner-save-role-badge") {
+    const badgeLabel = typeof message.badgeLabel === "string" ? message.badgeLabel.trim() : "";
+    const badgeEmoji = typeof message.badgeEmoji === "string" ? message.badgeEmoji : "";
+    if (
+      !badgeLabel ||
+      badgeLabel.length > 16 ||
+      (badgeEmoji && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(badgeEmoji)) ||
+      typeof message.badgeColor !== "string" ||
+      !/^#[0-9a-f]{6}$/i.test(message.badgeColor) ||
+      typeof message.badgeColor2 !== "string" ||
+      !/^#[0-9a-f]{6}$/i.test(message.badgeColor2) ||
+      !["solid", "gradient", "rainbow"].includes(message.badgeEffect)
+    ) {
+      throw new Error("Ongeldige Owner-badge-instellingen.");
+    }
+    return chatFetch("/rest/v1/rpc/chat_owner_role_badge_save", {
+      method: "POST",
+      session,
+      body: {
+        p_badge_label: badgeLabel,
+        p_badge_color: message.badgeColor,
+        p_badge_color_2: message.badgeColor2,
+        p_badge_effect: message.badgeEffect,
+        p_badge_emoji: badgeEmoji || null,
+      },
+    });
+  }
+
   if (message.action === "owner-role-users") {
     return chatFetch("/rest/v1/rpc/chat_list_role_users", {
       method: "POST",
@@ -1520,7 +1556,8 @@ async function chatHandleRequest(message) {
     ];
     if (
       typeof message.permissions.badge_emoji !== "string" ||
-      message.permissions.badge_emoji.length > 8 ||
+      (message.permissions.badge_emoji.length > 8 &&
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(message.permissions.badge_emoji)) ||
       !["solid", "gradient", "rainbow"].includes(message.permissions.badge_effect) ||
       typeof message.permissions.badge_color_2 !== "string" ||
       !/^#[0-9a-f]{6}$/i.test(message.permissions.badge_color_2)
