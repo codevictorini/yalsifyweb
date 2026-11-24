@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#313338">
+    <title>Yalsify Chat</title>
+    <link rel="icon" href="icon_128.png">
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      :root { color-scheme: dark; }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        background: #313338;
+        color: #dcddde;
+        height: 100dvh;
+        overflow: hidden;
+        display: flex;
+      }
+
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #1e1f22; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #111214; }
+
+      /* ── SERVER RAIL ── */
+      .dc-servers {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 72px;
+        min-width: 72px;
+        padding: 12px 0;
+        background: #1e1f22;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .dc-server-icon {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #313338;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        color: #dcddde;
+        cursor: pointer;
+        transition: border-radius .15s, background .15s;
+        flex-shrink: 0;
+        text-decoration: none;
+      }
+      .dc-server-icon:hover, .dc-server-icon.active {
+        border-radius: 16px;
+        background: #5865f2;
+        color: #fff;
+      }
+      .dc-server-icon.active::before {
+        content: "";
+        position: absolute;
+        left: -16px;
+        width: 4px;
+        height: 36px;
+        background: #fff;
+        border-radius: 0 4px 4px 0;
+      }
+      .dc-server-icon img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+      .dc-server-sep { width: 32px; height: 2px; border-radius: 1px; background: #35373c; flex-shrink: 0; }
+
+      /* ── KANALEN SIDEBAR ── */
+      .dc-channels {
+        display: flex;
+        flex-direction: column;
+        width: 240px;
+        min-width: 240px;
+        background: #2b2d31;
+        overflow: hidden;
+      }
+      .dc-server-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 48px;
+        padding: 0 16px;
+        border-bottom: 1px solid #1e1f22;
+        font-weight: 600;
+        font-size: 15px;
+        color: #f2f3f5;
+        flex-shrink: 0;
+      }
+      .dc-channel-scroll { flex: 1; overflow-y: auto; padding: 8px 8px 16px; }
+
+      .dc-category { margin-top: 16px; }
+      .dc-category-header {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 4px 4px 2px;
+        color: #949ba4;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 4px;
+        user-select: none;
+      }
+      .dc-category-header:hover { color: #dcddde; }
+      .dc-category-header:hover .dc-cat-add { opacity: 1; }
+      .dc-category-header svg.dc-cat-arrow {
+        width: 12px; height: 12px;
+        fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round;
+        flex-shrink: 0;
+        transition: transform .15s;
+      }
+      .dc-category.collapsed .dc-cat-arrow { transform: rotate(-90deg); }
+      .dc-category.collapsed .dc-channel-list { display: none; }
+      .dc-cat-label { flex: 1; }
+
+      /* + knop naast categorie (alleen owner) */
+      .dc-cat-add {
+        display: none;
+        width: 16px; height: 16px;
+        align-items: center; justify-content: center;
+        border-radius: 3px;
+        background: transparent;
+        border: none;
+        color: #949ba4;
+        cursor: pointer;
+        padding: 0;
+        flex-shrink: 0;
+        opacity: 0;
+        transition: opacity .1s, color .1s, background .1s;
+      }
+      .dc-cat-add:hover { color: #dcddde; background: #35373c; }
+      .dc-cat-add svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+      body.is-owner .dc-cat-add { display: flex; }
+
+      .dc-channel-list { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+
+      .dc-channel {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 4px;
+        color: #949ba4;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        user-select: none;
+        transition: background .1s, color .1s;
+      }
+      .dc-channel:hover { background: #35373c; color: #dcddde; }
+      .dc-channel.active { background: #404249; color: #f2f3f5; }
+      .dc-channel:hover .dc-channel-delete { opacity: 1; }
+
+      .dc-channel-icon {
+        width: 20px; height: 20px; flex-shrink: 0;
+        fill: none; stroke: currentColor;
+        stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+      }
+      .dc-channel-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      /* verwijder-knop (alleen owner, alleen op custom kanalen) */
+      .dc-channel-delete {
+        display: none;
+        width: 16px; height: 16px;
+        align-items: center; justify-content: center;
+        border: none; background: transparent;
+        color: #949ba4; cursor: pointer; padding: 0;
+        flex-shrink: 0; border-radius: 3px;
+        opacity: 0; transition: opacity .1s, color .1s;
+      }
+      .dc-channel-delete:hover { color: #ed4245; }
+      .dc-channel-delete svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+      body.is-owner .dc-channel[data-custom="true"] .dc-channel-delete { display: flex; }
+
+      /* ── USER BAR ── */
+      .dc-user-bar {
+        display: flex; align-items: center; gap: 8px;
+        height: 52px; padding: 0 8px;
+        background: #232428; flex-shrink: 0;
+      }
+      .dc-user-avatar {
+        width: 32px; height: 32px; border-radius: 50%;
+        background: #5865f2;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 13px; color: #fff;
+        flex-shrink: 0; overflow: hidden;
+      }
+      .dc-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .dc-user-info { flex: 1; min-width: 0; }
+      .dc-user-name { font-size: 13px; font-weight: 600; color: #f2f3f5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dc-user-tag { font-size: 11px; color: #949ba4; }
+      .dc-user-actions { display: flex; gap: 2px; }
+      .dc-user-btn {
+        width: 32px; height: 32px; border-radius: 4px; border: none;
+        background: transparent; color: #b5bac1; cursor: pointer;
+        display: grid; place-items: center;
+        transition: background .1s, color .1s;
+      }
+      .dc-user-btn:hover { background: #35373c; color: #dcddde; }
+      .dc-user-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+      /* ── HOOFDCHAT ── */
+      .dc-main {
+        display: flex; flex-direction: column;
+        flex: 1; min-width: 0;
+        background: #313338;
+        position: relative;
+      }
+      .dc-topbar {
+        display: flex; align-items: center; gap: 12px;
+        height: 48px; padding: 0 16px;
+        border-bottom: 1px solid #1e1f22;
+        flex-shrink: 0;
+      }
+      .dc-topbar-channel-icon {
+        width: 20px; height: 20px; flex-shrink: 0;
+        fill: none; stroke: #949ba4; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+      }
+      .dc-topbar-name { font-weight: 600; font-size: 15px; color: #f2f3f5; }
+      .dc-topbar-sep { width: 1px; height: 24px; background: #3f4147; flex-shrink: 0; }
+      .dc-topbar-topic { font-size: 13px; color: #949ba4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dc-topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+      .dc-topbar-btn {
+        width: 32px; height: 32px; border-radius: 4px; border: none;
+        background: transparent; color: #b5bac1; cursor: pointer;
+        display: grid; place-items: center;
+        transition: background .1s, color .1s;
+      }
+      .dc-topbar-btn:hover { background: #35373c; color: #dcddde; }
+      .dc-topbar-btn.active { color: #f2f3f5; }
+      .dc-topbar-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+      /* Berichten */
+      .dc-messages-wrap { flex: 1; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
+      .dc-channel-welcome { padding: 16px 16px 8px; }
+      .dc-channel-welcome-icon {
+        width: 68px; height: 68px; border-radius: 50%;
+        background: #404249;
+        display: flex; align-items: center; justify-content: center;
+        margin-bottom: 16px;
+      }
+      .dc-channel-welcome-icon svg { width: 36px; height: 36px; fill: none; stroke: #dcddde; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .dc-channel-welcome h2 { margin: 0 0 8px; font-size: 32px; color: #f2f3f5; }
+      .dc-channel-welcome p { margin: 0 0 16px; color: #949ba4; font-size: 15px; line-height: 1.5; }
+      .dc-channel-welcome-sep { height: 1px; background: #3f4147; margin: 16px 0; }
+      .dc-messages { padding: 0 0 8px; display: flex; flex-direction: column; }
+      .dc-day-sep {
+        display: flex; align-items: center; gap: 8px;
+        padding: 16px 16px 4px; color: #949ba4; font-size: 12px; font-weight: 600;
+      }
+      .dc-day-sep::before, .dc-day-sep::after { content: ""; flex: 1; height: 1px; background: #3f4147; }
+
+      .dc-msg { display: flex; gap: 16px; padding: 2px 16px; transition: background .05s; }
+      .dc-msg:hover { background: #2e3035; }
+      .dc-msg.first { padding-top: 16px; }
+      .dc-msg-avatar {
+        width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+        background: #5865f2; display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 15px; color: #fff;
+        overflow: hidden; cursor: pointer; margin-top: 2px; align-self: flex-start;
+      }
+      .dc-msg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .dc-msg.grouped .dc-msg-avatar { visibility: hidden; }
+      .dc-msg-body { flex: 1; min-width: 0; }
+      .dc-msg-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+      .dc-msg-author { font-weight: 500; font-size: 15px; color: #f2f3f5; cursor: pointer; }
+      .dc-msg-author:hover { text-decoration: underline; }
+      .dc-msg-badge { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 3px; background: #5865f2; color: #fff; letter-spacing: .2px; text-transform: uppercase; }
+      .dc-msg-badge.owner { background: #f0b232; color: #000; }
+      .dc-msg-badge.admin { background: #ed4245; }
+      .dc-msg-badge.mod   { background: #3ba55c; }
+      .dc-msg-time { font-size: 11px; color: #949ba4; white-space: nowrap; }
+      .dc-msg-content { font-size: 15px; color: #dcddde; line-height: 1.375; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; margin: 0; }
+      .dc-msg.grouped .dc-msg-header { display: none; }
+      .dc-msg.grouped .dc-msg-time-hover {
+        display: flex; align-items: center; width: 40px; flex-shrink: 0;
+        color: #949ba4; font-size: 10px; justify-content: center;
+        margin-top: 2px; align-self: flex-start; opacity: 0; transition: opacity .1s;
+      }
+      .dc-msg:hover .dc-msg-time-hover { opacity: 1; }
+
+      /* Compose */
+      .dc-compose-wrap { padding: 0 16px 24px; flex-shrink: 0; }
+      .dc-compose { display: flex; align-items: center; background: #383a40; border-radius: 8px; padding: 0 4px 0 16px; min-height: 44px; }
+      .dc-compose-input { flex: 1; background: transparent; border: none; outline: none; color: #dcddde; font: inherit; font-size: 15px; padding: 11px 0; min-width: 0; }
+      .dc-compose-input::placeholder { color: #6d6f78; }
+      .dc-compose-input:disabled { cursor: not-allowed; }
+      .dc-compose-btn { width: 32px; height: 32px; border-radius: 4px; border: none; background: transparent; color: #b5bac1; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; transition: background .1s, color .1s; }
+      .dc-compose-btn:hover { background: #404249; color: #dcddde; }
+      .dc-compose-btn:disabled { opacity: .4; cursor: not-allowed; }
+      .dc-compose-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .dc-compose-btn.send { color: #5865f2; }
+      .dc-compose-btn.send:hover { color: #4752c4; background: #404249; }
+      .dc-compose-btn.send svg { fill: currentColor; stroke: none; }
+      .dc-compose-status { font-size: 11px; color: #949ba4; padding: 4px 4px 0; min-height: 18px; }
+      .dc-compose-status.error { color: #ed4245; }
+
+      .dc-readonly-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #2b2d31; border-top: 1px solid #1e1f22; font-size: 13px; color: #949ba4; flex-shrink: 0; }
+      .dc-readonly-bar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; flex-shrink: 0; }
+      .dc-muted-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #2b2d31; border-top: 1px solid #1e1f22; font-size: 13px; color: #949ba4; flex-shrink: 0; }
+
+      /* ── LEDEN SIDEBAR ── */
+      .dc-members { display: flex; flex-direction: column; width: 240px; min-width: 240px; background: #2b2d31; overflow-y: auto; padding: 16px 8px; }
+      .dc-members.hidden { display: none; }
+      .dc-members-label { padding: 4px 8px; font-size: 11px; font-weight: 700; color: #949ba4; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 4px; }
+      .dc-member { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 4px; cursor: pointer; transition: background .1s; }
+      .dc-member:hover { background: #35373c; }
+      .dc-member-avatar { position: relative; width: 32px; height: 32px; border-radius: 50%; background: #5865f2; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: #fff; flex-shrink: 0; overflow: hidden; }
+      .dc-member-avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .dc-member-status { position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #2b2d31; background: #3ba55c; }
+      .dc-member-name { font-size: 14px; font-weight: 500; color: #dcddde; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      /* loading */
+      .dc-loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px; color: #949ba4; font-size: 14px; }
+      .dc-spinner { width: 20px; height: 20px; border: 2px solid #35373c; border-top-color: #5865f2; border-radius: 50%; animation: dc-spin .6s linear infinite; }
+      @keyframes dc-spin { to { transform: rotate(360deg); } }
+
+      /* ── OVERLAYS ── */
+      .dc-overlay {
+        position: absolute; inset: 0;
+        background: rgba(0,0,0,.85);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 50; padding: 16px;
+      }
+      .dc-overlay[hidden] { display: none; }
+
+      .dc-card {
+        width: min(440px, 100%);
+        background: #313338; border-radius: 8px; padding: 32px;
+        box-shadow: 0 8px 32px rgba(0,0,0,.54);
+      }
+      .dc-card h2 { margin: 0 0 8px; font-size: 24px; color: #f2f3f5; letter-spacing: -.3px; }
+      .dc-card p  { margin: 0 0 16px; color: #949ba4; font-size: 14px; line-height: 1.5; }
+
+      /* Auth */
+      .dc-auth-providers { display: grid; gap: 10px; }
+      .dc-auth-btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 44px; border-radius: 4px; border: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: filter .1s; }
+      .dc-auth-btn:hover { filter: brightness(1.1); }
+      .dc-auth-btn:disabled { opacity: .5; cursor: not-allowed; }
+      .dc-auth-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+      .dc-auth-btn.google    { background: #fff; color: #3c4043; }
+      .dc-auth-btn.github    { background: #24292e; color: #fff; }
+      .dc-auth-btn.discord-o { background: #5865f2; color: #fff; }
+      .dc-status-msg { margin-top: 16px; font-size: 13px; color: #949ba4; min-height: 1.4em; }
+      .dc-status-msg.error { color: #ed4245; }
+      .dc-auth-note { margin-top: 16px; font-size: 11px; color: #6d6f78; line-height: 1.5; }
+
+      /* Naam / regels */
+      .dc-field {
+        width: 100%; height: 40px; padding: 0 12px;
+        background: #1e1f22; border: 1px solid #1e1f22; border-radius: 4px;
+        color: #dcddde; font: inherit; font-size: 15px; outline: none; margin-bottom: 12px;
+      }
+      .dc-field:focus { border-color: #5865f2; }
+      .dc-btn-primary {
+        width: 100%; height: 44px; background: #5865f2; border: none; border-radius: 4px;
+        color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .1s;
+      }
+      .dc-btn-primary:hover { background: #4752c4; }
+      .dc-btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+      .dc-rules-card {
+        width: min(520px, 100%); max-height: calc(100dvh - 32px);
+        display: flex; flex-direction: column;
+        background: #313338; border-radius: 8px; padding: 32px;
+        box-shadow: 0 8px 32px rgba(0,0,0,.54); overflow: hidden;
+      }
+      .dc-rules-card h2 { margin: 0 0 8px; font-size: 20px; color: #f2f3f5; flex-shrink: 0; }
+      .dc-rules-card > p  { margin: 0 0 16px; color: #949ba4; font-size: 14px; line-height: 1.5; flex-shrink: 0; }
+      .dc-rules-body { flex: 1; overflow-y: auto; min-height: 100px; padding: 16px; background: #2b2d31; border-radius: 4px; font-size: 14px; line-height: 1.6; color: #dcddde; white-space: pre-wrap; margin-bottom: 16px; }
+      .dc-rules-countdown { font-size: 13px; color: #949ba4; min-height: 1.2em; margin-bottom: 12px; flex-shrink: 0; }
+
+      /* ── KANAAL AANMAKEN MODAL ── */
+      .dc-modal-backdrop {
+        position: fixed; inset: 0; background: rgba(0,0,0,.7);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 100; padding: 16px;
+      }
+      .dc-modal-backdrop[hidden] { display: none; }
+      .dc-modal {
+        width: min(460px, 100%);
+        background: #2b2d31; border-radius: 8px;
+        padding: 24px; box-shadow: 0 8px 32px rgba(0,0,0,.6);
+      }
+      .dc-modal h3 { margin: 0 0 4px; font-size: 20px; color: #f2f3f5; }
+      .dc-modal > p { margin: 0 0 20px; font-size: 13px; color: #949ba4; }
+      .dc-modal label { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #b5bac1; }
+      .dc-modal input[type="text"], .dc-modal select, .dc-modal input[type="text"] {
+        width: 100%; height: 40px; padding: 0 12px;
+        background: #1e1f22; border: 1px solid #1e1f22; border-radius: 4px;
+        color: #dcddde; font: inherit; font-size: 14px; outline: none; margin-bottom: 16px;
+      }
+      .dc-modal input[type="text"]:focus, .dc-modal select:focus { border-color: #5865f2; }
+      .dc-modal select option { background: #1e1f22; }
+      .dc-modal-type-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+      .dc-modal-type-btn {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px; border-radius: 4px; border: 2px solid #35373c;
+        background: #35373c; color: #949ba4; cursor: pointer; font: inherit; font-size: 13px;
+        transition: border-color .1s, color .1s;
+      }
+      .dc-modal-type-btn.selected { border-color: #5865f2; color: #f2f3f5; background: #3c3f45; }
+      .dc-modal-type-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+      .dc-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+      .dc-modal-cancel { height: 38px; padding: 0 16px; background: transparent; border: none; color: #949ba4; font: inherit; font-size: 14px; cursor: pointer; border-radius: 4px; }
+      .dc-modal-cancel:hover { color: #dcddde; text-decoration: underline; }
+      .dc-modal-create { height: 38px; padding: 0 16px; background: #5865f2; border: none; border-radius: 4px; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .1s; }
+      .dc-modal-create:hover { background: #4752c4; }
+      .dc-modal-create:disabled { opacity: .5; cursor: not-allowed; }
+      .dc-modal-status { font-size: 12px; color: #ed4245; min-height: 1.2em; margin-top: 8px; }
+
+      /* ── RESPONSIEF ── */
+      @media (max-width: 1024px) { .dc-members { display: none; } }
+      @media (max-width: 700px) { .dc-channels { width: 200px; min-width: 200px; } .dc-servers { width: 56px; min-width: 56px; } }
+      @media (max-width: 540px) { .dc-servers { display: none; } .dc-channels { width: 180px; min-width: 180px; } }
+
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+
+    <!-- SERVER RAIL -->
+    <nav class="dc-servers" aria-label="Servers">
+      <a class="dc-server-icon active" href="discord.html" title="Yalsify Chat">
+        <img src="icon_128.png" alt="Y" onerror="this.style.display='none';this.parentElement.textContent='Y'">
+      </a>
+      <div class="dc-server-sep"></div>
+      <a class="dc-server-icon" href="index-old.html" title="Dashboard" style="font-size:12px;font-weight:700;">dash</a>
+    </nav>
+
+    <!-- KANALEN SIDEBAR -->
+    <aside class="dc-channels" aria-label="Kanalen">
+      <div class="dc-server-header">Yalsify</div>
+      <div class="dc-channel-scroll" id="dc-channel-scroll">
+        <!-- Wordt dynamisch gevuld door JS -->
+      </div>
+      <div class="dc-user-bar">
+        <div class="dc-user-avatar" id="dc-user-avatar">?</div>
+        <div class="dc-user-info">
+          <div class="dc-user-name" id="dc-user-name">Laden…</div>
+          <div class="dc-user-tag" id="dc-user-tag"></div>
+        </div>
+        <div class="dc-user-actions">
+          <button class="dc-user-btn" id="dc-logout-btn" title="Uitloggen" aria-label="Uitloggen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- HOOFDCHAT -->
+    <main class="dc-main" id="dc-main">
+
+      <!-- AUTH -->
+      <div class="dc-overlay" id="dc-auth-overlay">
+        <div class="dc-card" style="text-align:center;">
+          <h2>Welkom bij de chat</h2>
+          <p>Meld je aan om berichten te lezen en mee te praten.</p>
+          <div class="dc-auth-providers">
+            <button class="dc-auth-btn google" data-auth="google" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.2c0-.7-.06-1.37-.18-2.02H12v3.82h5.24a4.48 4.48 0 0 1-1.94 2.94v2.4h3.14c1.84-1.7 2.91-4.2 2.91-7.14Z"/><path fill="#34A853" d="M12 21.72c2.63 0 4.84-.87 6.45-2.37l-3.14-2.4c-.87.58-1.98.93-3.31.93-2.54 0-4.7-1.71-5.47-4.01H3.28v2.48A9.73 9.73 0 0 0 12 21.72Z"/><path fill="#FBBC05" d="M6.53 13.87a5.84 5.84 0 0 1 0-3.74V7.65H3.28a9.73 9.73 0 0 0 0 8.7l3.25-2.48Z"/><path fill="#EA4335" d="M12 6.12c1.43 0 2.71.49 3.72 1.46l2.79-2.79C16.83 3.2 14.63 2.28 12 2.28a9.73 9.73 0 0 0-8.72 5.37l3.25 2.48C7.3 7.83 9.46 6.12 12 6.12Z"/></svg>
+              Doorgaan met Google
+            </button>
+            <button class="dc-auth-btn github" data-auth="github" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.73 2.63 1.23 3.27.94.1-.73.39-1.23.7-1.51-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.22 1.16-3-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.1-1.45 3.05-1.15 3.05-1.15.61 1.55.23 2.69.11 2.98.72.78 1.16 1.78 1.16 3 0 4.27-2.6 5.21-5.08 5.49.4.35.75 1.02.75 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+              Doorgaan met GitHub
+            </button>
+            <button class="dc-auth-btn discord-o" data-auth="discord" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.73 5.1A18.3 18.3 0 0 0 15.2 3.7l-.56 1.14a16.9 16.9 0 0 0-5.28 0L8.8 3.7a18.3 18.3 0 0 0-4.53 1.4C1.4 9.32.63 13.43 1.02 17.48a18.4 18.4 0 0 0 5.55 2.8l1.2-1.95a12 12 0 0 1-1.9-.92l.47-.37c3.67 1.7 7.65 1.7 11.28 0l.48.37a12 12 0 0 1-1.9.92l1.2 1.95a18.4 18.4 0 0 0 5.55-2.8c.46-4.7-.78-8.77-3.22-12.38ZM8.8 14.93c-1.1 0-2-.99-2-2.2s.88-2.2 2-2.2 2 .99 2 2.2-.9 2.2-2 2.2Zm6.4 0c-1.1 0-2-.99-2-2.2s.88-2.2 2-2.2 2 .99 2 2.2-.9 2.2-2 2.2Z"/></svg>
+              Doorgaan met Discord
+            </button>
+          </div>
+          <div class="dc-status-msg" id="dc-auth-status" role="status" aria-live="polite"></div>
+          <p class="dc-auth-note">Je wordt veilig doorgestuurd naar de aanbieder van jouw keuze.</p>
+        </div>
+      </div>
+
+      <!-- NAAM -->
+      <div class="dc-overlay" id="dc-name-overlay" hidden>
+        <div class="dc-card">
+          <h2>Kies een chatnaam</h2>
+          <p>Andere gebruikers zien deze naam bij je berichten.</p>
+          <input class="dc-field" id="dc-name-input" type="text" maxlength="24" placeholder="Jouw naam" autocomplete="nickname">
+          <button class="dc-btn-primary" id="dc-name-submit" type="button">Opslaan en verder</button>
+          <div class="dc-status-msg" id="dc-name-status" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- REGELS -->
+      <div class="dc-overlay" id="dc-rules-overlay" hidden>
+        <div class="dc-rules-card">
+          <h2>Chatregels</h2>
+          <p>Lees de regels voordat je deelneemt.</p>
+          <div class="dc-rules-body" id="dc-rules-body"></div>
+          <div class="dc-rules-countdown" id="dc-rules-countdown" aria-live="polite"></div>
+          <button class="dc-btn-primary" id="dc-rules-accept" disabled type="button">Ik accepteer de regels</button>
+        </div>
+      </div>
+
+      <!-- TOPBAR -->
+      <header class="dc-topbar" id="dc-topbar">
+        <svg class="dc-topbar-channel-icon" id="dc-topbar-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4.5h16v12H9l-5 3Z"/>
+        </svg>
+        <span class="dc-topbar-name" id="dc-topbar-name">algemeen</span>
+        <div class="dc-topbar-sep"></div>
+        <span class="dc-topbar-topic" id="dc-topbar-topic"></span>
+        <div class="dc-topbar-actions">
+          <button class="dc-topbar-btn active" id="dc-members-toggle" title="Ledenlijst" aria-label="Ledenlijst tonen/verbergen" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- BERICHTEN -->
+      <div class="dc-messages-wrap" id="dc-messages-wrap">
+        <div class="dc-channel-welcome" id="dc-channel-welcome">
+          <div class="dc-channel-welcome-icon" id="dc-welcome-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v12H9l-5 3Z"/></svg>
+          </div>
+          <h2 id="dc-welcome-title"># algemeen</h2>
+          <p id="dc-welcome-desc">Dit is het begin van het <strong>#algemeen</strong> kanaal.</p>
+          <div class="dc-channel-welcome-sep"></div>
+        </div>
+        <div class="dc-messages" id="dc-messages" aria-live="polite" aria-label="Berichten"></div>
+        <div class="dc-loading" id="dc-loading" hidden>
+          <div class="dc-spinner"></div>
+          Berichten laden…
+        </div>
+      </div>
+
+      <!-- COMPOSE -->
+      <div id="dc-compose-area">
+        <div class="dc-readonly-bar" id="dc-readonly-bar" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6M10 8v11m0-11H7a4 4 0 0 0 0 8h3m0-8h3.6a3 3 0 0 0 2.4-4.8L17 2l-7 6Z"/></svg>
+          Dit is een aankondigingskanaal — alleen beheerders kunnen hier berichten plaatsen.
+        </div>
+        <div class="dc-muted-bar" id="dc-muted-bar" hidden>
+          Je account is tijdelijk gedempt en kan geen berichten sturen.
+        </div>
+        <div class="dc-compose-wrap" id="dc-compose-wrap">
+          <form class="dc-compose" id="dc-compose-form" autocomplete="off">
+            <input class="dc-compose-input" id="dc-compose-input" type="text" maxlength="1000" placeholder="Stuur een bericht…" aria-label="Bericht typen">
+            <button class="dc-compose-btn send" id="dc-compose-send" type="submit" disabled aria-label="Verstuur">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
+            </button>
+          </form>
+          <div class="dc-compose-status" id="dc-compose-status" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- LEDEN SIDEBAR -->
+    <aside class="dc-members" id="dc-members-sidebar" aria-label="Online leden">
+      <div class="dc-members-label">Online — <span id="dc-online-count">0</span></div>
+      <div id="dc-online-list"></div>
+    </aside>
+
+    <!-- KANAAL AANMAKEN MODAL -->
+    <div class="dc-modal-backdrop" id="dc-create-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dc-create-title">
+      <div class="dc-modal">
+        <h3 id="dc-create-title">Kanaal aanmaken</h3>
+        <p id="dc-create-cat-label">In categorie: <strong id="dc-create-cat-name"></strong></p>
+
+        <label>Kanaaltype</label>
+        <div class="dc-modal-type-row">
+          <button class="dc-modal-type-btn selected" data-type="text" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v12H9l-5 3Z"/></svg>
+            Tekstkanaal
+          </button>
+          <button class="dc-modal-type-btn" data-type="announcement" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 0 1 0 6M10 8v11m0-11H7a4 4 0 0 0 0 8h3m0-8h3.6a3 3 0 0 0 2.4-4.8L17 2l-7 6Z"/></svg>
+            Aankondiging
+          </button>
+        </div>
+
+        <label for="dc-create-name">Kanaalnaam</label>
+        <input type="text" id="dc-create-name" maxlength="40" placeholder="bijv. studie-tips" autocomplete="off">
+
+        <label for="dc-create-topic">Onderwerp <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#6d6f78;">(optioneel)</span></label>
+        <input type="text" id="dc-create-topic" maxlength="120" placeholder="Korte beschrijving van dit kanaal">
+
+        <div class="dc-modal-status" id="dc-create-status" role="status" aria-live="polite"></div>
+        <div class="dc-modal-actions">
+          <button class="dc-modal-cancel" id="dc-create-cancel" type="button">Annuleren</button>
+          <button class="dc-modal-create" id="dc-create-submit" type="button">Aanmaken</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="emoji-data.js" defer></script>
+    <script src="discord-chat.js" defer></script>
+  </body>
+</html>
