@@ -2,15 +2,343 @@
 <html lang="nl">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="refresh" content="0; url=discord.html">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f5">
+    <meta name="description" content="Yalsify — tools voor Smartschool.">
     <title>Yalsify</title>
     <link rel="icon" href="icon_128.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-      body { margin: 0; background: #313338; display: flex; align-items: center; justify-content: center; height: 100dvh; font-family: system-ui, sans-serif; color: #dcddde; }
+      :root {
+        --bg:      #f9f8f5;
+        --surface: #ffffff;
+        --border:  #e4e1d9;
+        --text:    #1a1a1a;
+        --muted:   #6b6b6b;
+        --accent:  #2563eb;
+        --accent-h:#1d4ed8;
+        --red:     #dc2626;
+        --green:   #16a34a;
+        font-family: "Inter", system-ui, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { min-height: 100vh; background: var(--bg); }
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; cursor: pointer; }
+      button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      [hidden] { display: none !important; }
+
+      /* ── LAYOUT ── */
+      .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+      /* ── HEADER ── */
+      header {
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .header-inner {
+        display: flex;
+        align-items: center;
+        height: 56px;
+        gap: 24px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 600;
+        font-size: 15px;
+        letter-spacing: -.2px;
+        color: var(--text);
+        flex-shrink: 0;
+      }
+      .logo img { width: 28px; height: 28px; }
+
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-left: auto;
+      }
+      nav a, nav button {
+        display: inline-flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background .12s, color .12s;
+      }
+      nav a:hover, nav button:hover { background: #f0ede8; color: var(--text); }
+      .btn-chat {
+        background: var(--accent) !important;
+        color: #fff !important;
+        font-weight: 600 !important;
+        margin-left: 6px;
+      }
+      .btn-chat:hover { background: var(--accent-h) !important; }
+
+      /* ── PUNTEN BALK ── */
+      .grade-bar {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 12px 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin: 24px 0 20px;
+      }
+      .grade-bar-info { flex: 1; min-width: 0; }
+      .grade-bar-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+      .grade-bar-status { font-size: 13px; color: var(--muted); }
+      .grade-bar-score { font-size: 28px; font-weight: 600; letter-spacing: -.5px; color: var(--text); min-width: 60px; text-align: right; }
+      .grade-bar-score small { font-size: 13px; font-weight: 400; color: var(--muted); display: block; text-align: right; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: border-color .12s, background .12s;
+        flex-shrink: 0;
+      }
+      .btn:hover { border-color: #c8c4bc; background: #f5f3ef; }
+      .btn-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+      .btn-primary:hover { border-color: var(--accent-h); background: var(--accent-h); }
+
+      /* ── TOOLS GRID ── */
+      .section-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        margin-bottom: 10px;
+      }
+      .tools {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 32px;
+      }
+      .tool {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        text-align: left;
+        transition: border-color .12s, box-shadow .12s;
+      }
+      .tool:hover { border-color: #bbb8b0; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+      .tool-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        background: #f0ede8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text);
+        flex-shrink: 0;
+      }
+      .tool-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .tool-name { font-size: 13px; font-weight: 600; }
+      .tool-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+      /* ── SMARTSCHOOL BALK ── */
+      .smartschool-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 32px;
+      }
+      .smartschool-bar p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+      .smartschool-bar h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+      .smartschool-bar-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+      /* ── FOOTER ── */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 20px 0;
+        margin-top: 8px;
+      }
+      footer .wrap {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      footer a:hover { color: var(--text); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 860px) {
+        .tools { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 600px) {
+        nav a:not(.btn-chat), nav button:not(.btn-chat) { display: none; }
+        .grade-bar { flex-wrap: wrap; }
+        .grade-bar-score { min-width: auto; }
+        .smartschool-bar { flex-direction: column; align-items: flex-start; }
+        footer .wrap { flex-direction: column; gap: 4px; }
+      }
+      @media (max-width: 420px) {
+        .tools { grid-template-columns: 1fr 1fr; }
+      }
     </style>
   </head>
-  <body>
-    <p>Doorsturen… <a href="discord.html" style="color:#5865f2;">klik hier als het niet werkt</a></p>
-    <script>location.replace("discord.html");</script>
+  <body data-yalsify-web="true">
+
+    <header>
+      <div class="header-inner wrap">
+        <a class="logo" href="./">
+          <img src="icon_128.png" alt="">
+          Yalsify
+        </a>
+        <nav>
+          <button type="button" data-yalsify-feature="calc" data-dashboard-feature="calc">Rekenmachine</button>
+          <button type="button" data-yalsify-feature="note" data-dashboard-feature="note">Notities</button>
+          <button type="button" data-yalsify-feature="games" data-dashboard-feature="games">Games</button>
+          <a href="settings.html">Instellingen</a>
+          <a href="download.html">Download</a>
+          <button type="button" class="btn-chat" data-yalsify-feature="chat" data-dashboard-feature="chat">Chat</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap" style="padding-bottom: 8px;">
+
+      <!-- Punten balk -->
+      <div class="grade-bar" aria-labelledby="grade-heading">
+        <div class="grade-bar-info">
+          <div class="grade-bar-label">Gemiddelde</div>
+          <div class="grade-bar-status" id="home-grade-status" role="status" aria-live="polite">
+            Open Smartschool met de extensie om je punten te zien.
+          </div>
+        </div>
+        <div class="grade-bar-score">
+          <span id="home-grade-average">—</span>
+          <small id="home-grade-count"></small>
+        </div>
+        <a class="btn" href="results.html">Alle punten</a>
+      </div>
+
+      <!-- Tools -->
+      <div class="section-title">Tools</div>
+      <div class="tools">
+
+        <button class="tool" type="button" data-yalsify-feature="calc" data-dashboard-feature="calc">
+          <span class="tool-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2.75" width="14" height="18.5" rx="1.5"/><path d="M8 6.5h8M8 11h.01m4 0h.01m4 0h.01M8 15h.01m4 0h.01m4 0h.01M8 18.5h.01m4 0h.01m4 0h.01"/></svg></span>
+          <span class="tool-name">Rekenmachine</span>
+          <span class="tool-desc">Snel uitrekenen zonder je focus te verliezen.</span>
+        </button>
+
+        <button class="tool" type="button" data-yalsify-feature="note" data-dashboard-feature="note">
+          <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5v4h4M8 12h8m-8 4h8"/></svg></span>
+          <span class="tool-name">Notities</span>
+          <span class="tool-desc">Aantekeningen lokaal opslaan op dit apparaat.</span>
+        </button>
+
+        <button class="tool" type="button" data-yalsify-feature="flashcards" data-dashboard-feature="flashcards">
+          <span class="tool-icon"><svg viewBox="0 0 24 24"><rect x="7" y="4" width="13" height="16" rx="1.5"/><path d="M16 4V2.5H5.5A1.5 1.5 0 0 0 4 4v13h3M10 9h7m-7 4h7"/></svg></span>
+          <span class="tool-name">Flashcards</span>
+          <span class="tool-desc">Kaartjes maken en oefenen op je eigen tempo.</span>
+        </button>
+
+        <button class="tool" type="button" data-yalsify-feature="timer" data-dashboard-feature="timer">
+          <span class="tool-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M9 2.5h6M12 5V3m0 10 3-2"/></svg></span>
+          <span class="tool-name">Focus-timer</span>
+          <span class="tool-desc">Werken in blokken met pauzes.</span>
+        </button>
+
+        <button class="tool" type="button" data-yalsify-feature="games" data-dashboard-feature="games">
+          <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.8 5.3l-1.1 3.5a2 2 0 0 1-3.1 1l-2.2-1.5h-4.8l-2.2 1.5a2 2 0 0 1-3.1-1l-1.1-3.5A4 4 0 0 1 7 8Z"/><path d="M8 11v4m-2-2h4m6-1h.01m2 2h.01"/></svg></span>
+          <span class="tool-name">Games</span>
+          <span class="tool-desc">Snake, Flappy Bird en meer.</span>
+        </button>
+
+        <a class="tool" href="planner.html" data-dashboard-feature="planner">
+          <span class="tool-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="16" rx="1.5"/><path d="M8 2.5v4m8-4v4M4 9h16m-11 5 2 2 4-4"/></svg></span>
+          <span class="tool-name">Planning</span>
+          <span class="tool-desc">Taken bijhouden en favorieten opslaan.</span>
+        </a>
+
+        <button class="tool" type="button" data-yalsify-feature="assistant" data-dashboard-feature="assistant">
+          <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22Z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8m-8 4h7"/></svg></span>
+          <span class="tool-name">Studiehulp</span>
+          <span class="tool-desc">Uitleg of een voorbeeld als je vastloopt.</span>
+        </button>
+
+        <button class="tool" type="button" data-yalsify-feature="chat" data-dashboard-feature="chat">
+          <span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M4 4.5h16v12H9l-5 3Z"/><path d="M8 9h8m-8 3.5h5"/></svg></span>
+          <span class="tool-name">Chat</span>
+          <span class="tool-desc">Praten met andere Yalsify-gebruikers.</span>
+        </button>
+
+      </div>
+
+      <!-- Smartschool -->
+      <div class="smartschool-bar">
+        <div>
+          <h3>Resultaten van Smartschool</h3>
+          <p>De extensie haalt je punten op zodra je Smartschool opent.</p>
+        </div>
+        <div class="smartschool-bar-actions">
+          <a class="btn btn-primary" href="results.html">Puntenoverzicht</a>
+          <a class="btn" href="https://www.smartschool.be/" target="_blank" rel="noopener noreferrer">Smartschool ↗</a>
+        </div>
+      </div>
+
+      <p id="dashboard-status" role="status" aria-live="polite" style="font-size:12px;color:var(--red);min-height:1em;"></p>
+
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>Yalsify is niet verbonden aan Smartschool.</span>
+        <span>Punten en notities blijven op dit apparaat.</span>
+      </div>
+    </footer>
+
+    <script src="extension-runtime.js" defer></script>
+    <script src="grades-bridge.js" defer></script>
+    <script src="home-grades.js" defer></script>
+    <script src="emoji-data.js" defer></script>
+    <script src="service-worker.js" defer></script>
+    <script src="chat.js" defer></script>
+    <script src="profile.js?v=1" defer></script>
+    <script src="dashboard.js" defer></script>
+    <script src="chat-launcher.js" defer></script>
   </body>
 </html>
