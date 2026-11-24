@@ -1085,6 +1085,7 @@
       .gg-chat-role-emoji-choice[aria-pressed="true"] { outline:2px solid var(--chat-accent); }
       .gg-chat-role-emoji-choice img { width:24px;height:24px;object-fit:contain; }
       .gg-chat-role-badge-emoji { display:inline-block;width:11px;height:11px;margin:0;vertical-align:middle;object-fit:contain; }
+      .gg-chat-emoji-only-badge { padding:0 !important;border:0 !important;background:transparent !important;color:inherit !important;box-shadow:none !important; }
       .gg-chat-name-effect-gradient { background:linear-gradient(90deg,var(--role-c1,#315fbd),var(--role-c2,#ec4899),var(--role-c1,#315fbd));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 2.8s linear infinite; }
       .gg-chat-name-effect-rainbow { background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#38bdf8,#6366f1,#ec4899,#ef4444);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 3.2s linear infinite; }
       @keyframes gg-chat-role-gradient { to { background-position:220% 0; } }
@@ -4878,14 +4879,17 @@
     if (!emojiId && token) emojiId = token[1].toLowerCase();
     if (token) label = label.slice(token[0].length);
     element.replaceChildren();
+    element.classList.remove("gg-chat-emoji-only-badge");
     const emoji = customEmojis.find((item) => item.emoji_id === emojiId);
     if (emoji) {
+      element.classList.add("gg-chat-emoji-only-badge");
       const image = document.createElement("img");
       image.src = emoji.image_url;
       image.alt = "";
       image.className = "gg-chat-role-badge-emoji";
       element.appendChild(image);
     } else if (emojiId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(emojiId)) {
+      element.classList.add("gg-chat-emoji-only-badge");
       element.appendChild(document.createTextNode(emojiId));
     } else {
       element.appendChild(document.createTextNode(label));
