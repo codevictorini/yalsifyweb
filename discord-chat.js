@@ -411,13 +411,10 @@
   }
 
   function beginOAuth(provider) {
-    if (location.protocol !== "https:") {
-      setStatus("dc-auth-status", "Aanmelden werkt zodra de site via HTTPS bereikbaar is.", true);
-      return;
-    }
     const url = new URL(`${API_URL}/auth/v1/authorize`);
     url.searchParams.set("provider", provider);
-    url.searchParams.set("redirect_to", `${location.origin}${location.pathname}`);
+    // Redirect altijd terug naar deze exacte pagina
+    url.searchParams.set("redirect_to", location.href.split("#")[0]);
     url.searchParams.set("flow_type", "implicit");
     location.assign(url.toString());
   }
@@ -622,12 +619,10 @@
     $("dc-auth-overlay").hidden  = false;
     $("dc-name-overlay").hidden  = true;
     $("dc-rules-overlay").hidden = true;
-    const httpsOk = location.protocol === "https:";
-    document.querySelectorAll("[data-auth]").forEach(b => { b.disabled = !httpsOk; });
+    // Knoppen altijd enabled — OAuth werkt ook via HTTP (redirect gaat naar Supabase)
+    document.querySelectorAll("[data-auth]").forEach(b => { b.disabled = false; });
     setStatus("dc-auth-status",
-      oauthError ? oauthError :
-      httpsOk    ? "Je bent nog niet aangemeld." :
-                   "Aanmelden is beschikbaar zodra de site via HTTPS bereikbaar is.",
+      oauthError ? oauthError : "Kies een aanmeldmethode om verder te gaan.",
       Boolean(oauthError)
     );
     oauthError = "";
