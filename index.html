@@ -40,8 +40,8 @@
 
       /* ── HEADER ── */
       header {
-        border-bottom: 1px solid var(--border);
-        background: var(--surface);
+        border-bottom: 1px solid #e4e1d9;
+        background: #ffffff;
         position: sticky;
         top: 0;
         z-index: 10;
@@ -59,8 +59,9 @@
         font-weight: 600;
         font-size: 15px;
         letter-spacing: -.2px;
-        color: var(--text);
+        color: #1a1a1a;
         flex-shrink: 0;
+        text-decoration: none;
       }
       .logo img { width: 28px; height: 28px; }
 
@@ -78,7 +79,7 @@
         border-radius: 6px;
         border: none;
         background: #ffffff;
-        color: var(--muted);
+        color: #6b6b6b;
         font-size: 13px;
         font-weight: 500;
         white-space: nowrap;
@@ -86,15 +87,17 @@
         text-decoration: none;
         box-shadow: none;
         outline: none;
+        font-family: "Inter", system-ui, sans-serif;
+        cursor: pointer;
       }
-      nav a:hover, nav button:hover { background: #f0ede8; color: var(--text); }
+      nav a:hover, nav button:hover { background: #f0ede8; color: #1a1a1a; }
       .btn-chat {
-        background: var(--accent);
-        color: #fff;
-        font-weight: 600;
+        background: #2563eb !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
         margin-left: 6px;
       }
-      .btn-chat:hover { background: var(--accent-h); color: #fff; }
+      .btn-chat:hover { background: #1d4ed8 !important; color: #ffffff !important; }
 
       /* ── PUNTEN BALK ── */
       .grade-bar {
@@ -235,6 +238,8 @@
           <button type="button" data-yalsify-feature="games" data-dashboard-feature="games">Games</button>
           <a href="settings.html">Instellingen</a>
           <a href="download.html">Download</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="credits.html">Credits</a>
           <button type="button" class="btn-chat" data-yalsify-feature="chat" data-dashboard-feature="chat">Chat</button>
         </nav>
       </div>
