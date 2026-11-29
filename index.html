@@ -200,24 +200,6 @@
       .smartschool-bar h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
       .smartschool-bar-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
-      /* ── EXTENSIEGEBRUIK ── */
-      .extension-stats {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        padding: 16px;
-        margin: 0 0 28px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: var(--surface);
-      }
-      .extension-stats h2 { font-size: 16px; font-weight: 600; }
-      .extension-stats-total { color: var(--accent); font-variant-numeric: tabular-nums; }
-      .extension-stats-note,
-      .extension-stats-detail { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
-      .extension-stats-detail { text-align: right; white-space: nowrap; }
-
       /* ── FOOTER ── */
       footer {
         border-top: 1px solid var(--border);
@@ -242,8 +224,6 @@
         .grade-bar { flex-wrap: wrap; }
         .grade-bar-score { min-width: auto; }
         .smartschool-bar { flex-direction: column; align-items: flex-start; }
-        .extension-stats { align-items: flex-start; flex-direction: column; gap: 6px; }
-        .extension-stats-detail { text-align: left; white-space: normal; }
         footer .wrap { flex-direction: column; gap: 4px; }
       }
       @media (max-width: 420px) {
@@ -356,14 +336,6 @@
         </div>
       </div>
 
-      <section class="extension-stats" aria-labelledby="extension-stats-title" aria-live="polite">
-        <div>
-          <h2 id="extension-stats-title">Al <span class="extension-stats-total" id="extension-stats-total">…</span> mensen gebruiken mijn extensies</h2>
-          <p class="extension-stats-note" id="extension-stats-note">De actuele cijfers worden opgehaald.</p>
-        </div>
-        <p class="extension-stats-detail" id="extension-stats-detail">Yalsify · Smartschool Mod · PuntKlik</p>
-      </section>
-
       <p id="dashboard-status" role="status" aria-live="polite" style="font-size:12px;color:var(--red);min-height:1em;"></p>
 
     </main>
@@ -386,7 +358,6 @@
     <script src="chat.js" defer></script>
     <script src="profile.js?v=1" defer></script>
     <script src="dashboard.js" defer></script>
-    <script src="extension-stats.js" defer></script>
     <script src="chat-launcher.js" defer></script>
   </body>
 </html>
