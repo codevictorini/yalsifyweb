@@ -1,0 +1,141 @@
+/* Shared navigation for the Yalsify dashboard and information pages. */
+#yalsify-header,
+.yalsify-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid rgba(228, 225, 217, .9);
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 5px 20px rgba(31, 41, 55, .045);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+#yalsify-header .header-inner,
+.yalsify-topbar .header-inner {
+  width: min(1160px, calc(100% - 40px));
+  min-height: 66px;
+  height: 66px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+#yalsify-header .logo,
+.yalsify-topbar .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  color: #20232a;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -.035em;
+  text-decoration: none;
+}
+
+#yalsify-header .logo img,
+.yalsify-topbar .logo img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  object-fit: contain;
+}
+
+#yalsify-header nav,
+.yalsify-topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin-left: auto;
+  padding: 4px;
+  border: 1px solid #eeece7;
+  border-radius: 11px;
+  background: #f5f4f1;
+}
+
+#yalsify-header nav a,
+#yalsify-header nav button,
+.yalsify-topbar nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #60646d;
+  font: 500 12px/1 "Inter", system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+#yalsify-header nav a:hover,
+#yalsify-header nav button:hover,
+.yalsify-topbar nav a:hover {
+  background: #fff;
+  color: #20232a;
+  box-shadow: 0 1px 3px rgba(31, 41, 55, .08);
+  text-decoration: none;
+}
+
+#yalsify-header nav a[aria-current="page"],
+.yalsify-topbar nav a[aria-current="page"] {
+  background: #fff;
+  color: #20232a;
+  box-shadow: 0 1px 3px rgba(31, 41, 55, .08);
+}
+
+#yalsify-header nav .btn-chat,
+.yalsify-topbar nav .btn-chat {
+  margin-left: 3px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+}
+
+#yalsify-header nav .btn-chat:hover,
+.yalsify-topbar nav .btn-chat:hover {
+  background: #1d4ed8;
+  color: #fff;
+}
+
+#yalsify-header nav a:focus-visible,
+#yalsify-header nav button:focus-visible,
+.yalsify-topbar nav a:focus-visible,
+#yalsify-header .logo:focus-visible,
+.yalsify-topbar .logo:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  #yalsify-header .header-inner,
+  .yalsify-topbar .header-inner {
+    width: calc(100% - 28px);
+    height: auto;
+    min-height: 58px;
+    flex-wrap: wrap;
+    gap: 9px 16px;
+    padding: 10px 0;
+  }
+
+  #yalsify-header nav,
+  .yalsify-topbar nav {
+    width: 100%;
+    margin-left: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  #yalsify-header nav::-webkit-scrollbar,
+  .yalsify-topbar nav::-webkit-scrollbar { display: none; }
+}

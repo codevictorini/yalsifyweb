@@ -44,15 +44,24 @@
       nav a:hover { background: #f0ede8; color: #1a1a1a; text-decoration: none; }
 
       /* content */
-      .page { max-width: 680px; padding: 48px 0 64px; }
+      .page { max-width: 780px; padding: 44px 0 72px; }
       .page-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
-      .page h1 { font-size: 28px; font-weight: 600; letter-spacing: -.4px; margin-bottom: 6px; }
-      .page-meta { font-size: 13px; color: var(--muted); margin-bottom: 40px; }
+      .page h1 { font-size: clamp(30px, 5vw, 40px); font-weight: 600; letter-spacing: -.055em; margin-bottom: 7px; }
+      .page-meta { font-size: 12px; color: var(--muted); margin-bottom: 26px; }
 
-      .page h2 { font-size: 16px; font-weight: 600; margin: 36px 0 10px; }
-      .page p  { font-size: 14px; color: #333; line-height: 1.7; margin-bottom: 14px; }
+      .page h2 { font-size: 17px; font-weight: 600; letter-spacing: -.02em; margin: 30px 0 9px; }
+      .page p  { font-size: 14px; color: #3e4148; line-height: 1.75; margin-bottom: 13px; }
       .page ul { padding-left: 20px; margin-bottom: 14px; }
-      .page li { font-size: 14px; color: #333; line-height: 1.7; margin-bottom: 4px; }
+      .page li { font-size: 14px; color: #3e4148; line-height: 1.75; margin-bottom: 5px; }
+      .page code { padding: 2px 5px; border-radius: 4px; background: #f0efeb; color: #394150; font-size: .9em; }
+      .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 20px 0 26px; }
+      .summary-card { min-height: 112px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+      .summary-card strong { display: block; margin-bottom: 6px; color: var(--text); font-size: 13px; }
+      .summary-card span { display: block; color: var(--muted); font-size: 12px; line-height: 1.55; }
+      .contact-note { padding: 13px 15px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); }
+      .rights-links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 0; }
+      .rights-links a { font-size: 13px; font-weight: 500; }
+      @media (max-width: 620px) { .summary-grid { grid-template-columns: 1fr; } .summary-card { min-height: 0; } }
 
       .notice {
         padding: 14px 16px;
@@ -72,18 +81,22 @@
       footer a { color: var(--muted); }
       footer a:hover { color: var(--text); text-decoration: none; }
     </style>
+    <link rel="stylesheet" href="topbar.css">
   </head>
   <body>
 
-    <header>
+    <header id="yalsify-header" class="yalsify-topbar">
       <div class="header-inner wrap">
         <a class="logo" href="./">
           <img src="icon_128.png" alt="">
           Yalsify
         </a>
-        <nav>
+        <nav aria-label="Hoofdnavigatie">
           <a href="./">Dashboard</a>
           <a href="download.html">Download</a>
+          <a href="planner.html">Planner</a>
+          <a href="chat.html" class="btn-chat">Chat</a>
+          <a href="privacy.html" aria-current="page">Privacy</a>
           <a href="credits.html">Credits</a>
         </nav>
       </div>
@@ -91,46 +104,52 @@
 
     <main class="wrap">
       <div class="page">
-        <div class="page-label">Yalsify</div>
+        <div class="page-label">Duidelijk uitgelegd</div>
         <h1>Privacybeleid</h1>
-        <p class="page-meta">Laatst bijgewerkt: november 2026</p>
+        <p class="page-meta">Laatst bijgewerkt: 29 november 2026 · Voor de Yalsify-website en browserextensie</p>
 
-        <div class="notice">
-          Yalsify is een browserextensie voor persoonlijk gebruik. We verzamelen zo min mogelijk gegevens. Dit document legt uit wat we opslaan, waar, en waarom.
+        <div class="notice"><strong>In het kort</strong><br>Je Smartschool-punten, notities en planner blijven lokaal in je browser. Chat, scoreborden en de AI-studiehulp zijn optioneel: als je ze gebruikt, gaat de informatie die je daarvoor verstuurt naar de dienst die die functie nodig heeft.</div>
+
+        <div class="summary-grid" aria-label="Samenvatting van je gegevens">
+          <div class="summary-card"><strong>Op jouw apparaat</strong><span>Punten, notities, planneritems en instellingen worden lokaal bewaard.</span></div>
+          <div class="summary-card"><strong>Alleen als je kiest</strong><span>Chat, profiel, scores en uploads worden via Supabase online verwerkt.</span></div>
+          <div class="summary-card"><strong>AI-studiehulp</strong><span>Je prompt gaat rechtstreeks naar Gemini of Groq met jouw eigen API-sleutel.</span></div>
         </div>
 
-        <h2>Wat wordt lokaal opgeslagen</h2>
-        <p>De meeste gegevens worden uitsluitend op jouw eigen apparaat bewaard, via de browser-API's <code>localStorage</code> en <code>chrome.storage.local</code>. Ze verlaten je apparaat nooit.</p>
-        <ul>
-          <li>Punten en resultaten van Smartschool</li>
-          <li>Notities en flashcards</li>
-          <li>Plannergegevens en favorieten</li>
-          <li>Persoonlijke instellingen (thema, lettertype, voorkeuren)</li>
-          <li>Focus-timersessies</li>
-        </ul>
+        <h2>Wie beheert Yalsify?</h2>
+        <p>Yalsify wordt beheerd door Victorini. Voor vragen over privacy of een verzoek over gegevens kun je contact zoeken via de <a href="https://github.com/codevictorini/yalsifyweb" target="_blank" rel="noopener noreferrer">Yalsify-repository</a> of de <a href="https://discord.gg/SM4xk86cER" target="_blank" rel="noopener noreferrer">Yalsify-Discord</a>. Een GitHub-issue kan openbaar zijn: plaats daar geen wachtwoorden, punten, leerlingnummers of andere privégegevens.</p>
 
-        <h2>Wat wordt online opgeslagen</h2>
-        <p>Voor de chat gebruikt Yalsify <a href="https://supabase.com" target="_blank" rel="noopener noreferrer">Supabase</a> als backend. Wanneer je deelneemt aan de chat worden de volgende gegevens opgeslagen op de Supabase-server:</p>
-        <ul>
-          <li>Je accountgegevens van de OAuth-aanbieder (Google, GitHub of Discord) — naam en e-mailadres</li>
-          <li>Je gekozen chatnaam</li>
-          <li>Berichten die je verstuurt in de chat</li>
-          <li>Je profielinstellingen (avatar, status, biografie)</li>
-        </ul>
-        <p>Deelname aan de chat is volledig optioneel. Als je de chat niet gebruikt, worden er geen gegevens naar de server gestuurd.</p>
+        <h2>Wat blijft lokaal?</h2>
+        <p>De extensie leest informatie op Smartschool-pagina's die jij zelf opent om de Yalsify-functies te laten werken. Punten en resultaten, notities, flashcards, plannergegevens, favorieten, timers, thema's en instellingen worden lokaal bewaard via browseropslag zoals <code>chrome.storage.local</code> of, op de webversie, <code>localStorage</code>. De website kan de lokaal bewaarde punten tonen, maar stuurt ze niet naar de Yalsify-server.</p>
+        <p>Deze gegevens blijven op het apparaat totdat je ze in Yalsify wist, de browsergegevens verwijdert of de extensie verwijdert. De maker kan lokale gegevens niet op afstand bekijken.</p>
 
-        <h2>Smartschool en puntgegevens</h2>
-        <p>Yalsify leest je punten rechtstreeks van de Smartschool-pagina's die je zelf opent. Deze gegevens worden nooit doorgestuurd naar een externe server — ze worden uitsluitend lokaal op je apparaat opgeslagen.</p>
-        <p>Yalsify is niet verbonden aan, goedgekeurd door of gelieerd aan Smartschool of Coens Media Group.</p>
+        <h2>Chat, aanmelden en profiel</h2>
+        <p>De chat is optioneel en gebruikt Supabase voor aanmelden en opslag. Als je inlogt met Google, GitHub of Discord, verwerkt Supabase de accountgegevens die de gekozen aanbieder deelt, zoals een account-ID, naam en mogelijk e-mailadres. Yalsify ontvangt je wachtwoord van Google, GitHub of Discord niet. Een aanmeldsessie wordt lokaal in je browser of extensie bewaard totdat je uitlogt of de opgeslagen gegevens verwijdert.</p>
+        <p>Als je de chat gebruikt, worden je gekozen chatnaam, profielinformatie, berichten en bijbehorende chatgegevens online verwerkt. Als je zelf een avatar, banner of emoji uploadt, wordt die afbeelding in Supabase Storage opgeslagen. Chatnamen, profielafbeeldingen en berichten kunnen zichtbaar zijn voor andere chatdeelnemers. Deel daarom geen wachtwoorden, volledige naam, klas, leerlingnummer, cijfers, adres of andere gevoelige informatie.</p>
 
-        <h2>Cookies en tracking</h2>
-        <p>Yalsify gebruikt geen tracking-cookies, advertenties of analyticstools van derden. De enige sessiegegevens die worden opgeslagen zijn de OAuth-tokens voor de chat, die in <code>sessionStorage</code> staan en verdwijnen wanneer je het tabblad sluit.</p>
+        <h2>Scores en openbare bijdragen</h2>
+        <p>Als je zelf een score naar een online scorebord stuurt, worden de gekozen naam en score naar Supabase gestuurd om op dat scorebord te tonen. Een scorebord is zichtbaar voor andere gebruikers. Je kunt een bijnaam kiezen en hoeft geen score in te sturen.</p>
 
-        <h2>Gegevens verwijderen</h2>
-        <p>Lokale gegevens kun je op elk moment verwijderen via de instellingenpagina of door de extensie te verwijderen. Voor chatgegevens op de server kun je contact opnemen via de informatie hieronder.</p>
+        <h2>AI-studiehulp</h2>
+        <p>De AI-functie is optioneel en vraagt om je eigen Gemini- of Groq-API-sleutel. Die sleutel wordt lokaal in de browseropslag bewaard. Wanneer je een vraag verstuurt, gaat de tekst van je vraag en de benodigde gesprekscontext rechtstreeks naar de gekozen AI-aanbieder; Yalsify stuurt die aanvraag niet via een eigen AI-server. Google of Groq verwerkt de aanvraag volgens de eigen voorwaarden en privacyregels. Zet geen wachtwoorden, identificeerbare schoolinformatie of andere privégegevens in een prompt.</p>
 
-        <h2>Contact</h2>
-        <p>Vragen over privacy? Stuur een bericht via de <a href="https://github.com/victorerauw/yalsify" target="_blank" rel="noopener noreferrer">GitHub-repository</a> van Yalsify.</p>
+        <h2>Waarom en met wie worden gegevens verwerkt?</h2>
+        <p>Online gegevens worden alleen verwerkt om de functie te leveren die je zelf start, zoals chat, profiel, scorebord of aanmelden. Voor account en chat gaat het om gegevens die nodig zijn om de functie te leveren die je gebruikt. Voor een openbare scorebordvermelding kies je zelf of je die instuurt. Beveiligings- en moderatiegegevens worden verwerkt om misbruik te beperken en de community veilig te houden. Yalsify verkoopt geen gegevens en gebruikt geen advertentieprofielen.</p>
+        <p>De rechtsgrond hangt af van de functie: het leveren van de chat en het account dat je gebruikt; jouw keuze om een score openbaar in te sturen; en het gerechtvaardigd belang om misbruik te voorkomen en de dienst veilig te houden. Je kunt stoppen met optionele functies en vragen om gegevens te laten verwijderen.</p>
+        <p>Voor die functies kunnen gegevens terechtkomen bij Supabase, de aanbieder waarmee je inlogt (Google, GitHub of Discord), en bij andere chatdeelnemers wanneer je iets openbaar deelt. De website gebruikt op sommige pagina's Google Fonts. De website wordt aangeboden via Vercel; die hostingdienst kan technische verbindingsgegevens verwerken. Deze diensten hebben eigen privacyregels en kunnen gegevens volgens hun instellingen ook buiten de Europese Economische Ruimte verwerken. Bekijk hun beleid voor details over locaties en doorgifte.</p>
+
+        <h2>Cookies, opslag en beveiliging</h2>
+        <p>Yalsify gebruikt geen advertentiecookies of analyse- en trackingtools. De website gebruikt wel lokale browseropslag voor instellingen en, als je de chat gebruikt, voor je aanmeldsessie. Google Fonts kan bij het laden van lettertypes een verbinding met Google maken. Verbindingen met Yalsify en de genoemde aanbieders verlopen via HTTPS.</p>
+
+        <h2>Bewaartermijn en verwijderen</h2>
+        <p>Lokale gegevens kun je zelf verwijderen in Yalsify of via de browserinstellingen. Je kunt uitloggen om de lokale chatsessie te verwijderen. Chatberichten en geüploade profielafbeeldingen blijven online staan totdat jij ze verwijdert waar die optie beschikbaar is, of een moderator/beheerder ze verwijdert. Er is geen vaste automatische verwijdertermijn voor alle chatgegevens gepubliceerd; back-ups en technische logs kunnen daarnaast volgens de bewaartermijnen van Supabase of Vercel worden gewist.</p>
+        <p>Voor inzage, correctie of verwijdering van gegevens die aan je chataccount zijn gekoppeld, kun je een privébericht sturen via de Yalsify-Discord. Voor andere verzoeken kun je de GitHub-repository gebruiken, maar plaats geen persoonsgegevens in een openbaar issue. Verwijdering bij Google, GitHub, Discord, Supabase, Google of Groq moet je waar nodig ook rechtstreeks bij die aanbieder aanvragen.</p>
+
+        <h2>Je privacyrechten</h2>
+        <p>Afhankelijk van de situatie kun je vragen om inzage, verbetering, verwijdering, beperking of overdraagbaarheid van persoonsgegevens, bezwaar maken of toestemming intrekken. Je kunt ook een klacht indienen bij de Belgische Gegevensbeschermingsautoriteit. Meer uitleg staat bij de <a href="https://www.gegevensbeschermingsautoriteit.be/burger/privacy/wat-zijn-mijn-rechten" target="_blank" rel="noopener noreferrer">Gegevensbeschermingsautoriteit</a> en in de <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/" target="_blank" rel="noopener noreferrer">AVG/GDPR</a>.</p>
+
+        <h2>Wijzigingen en onafhankelijkheid</h2>
+        <p>Als de functies of gegevensstromen veranderen, wordt dit beleid aangepast. Yalsify is een onafhankelijk project en is niet verbonden aan, goedgekeurd door of gelieerd aan Smartschool of Coens Media Group.</p>
       </div>
     </main>
 
