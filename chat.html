@@ -132,14 +132,15 @@
       <h1>Chat laden</h1>
       <p id="chat-bootstrap-status">De volledige chat wordt gestart…</p>
       <div class="chat-download-links" aria-label="Yalsify-versies">
-        <a href="/lite.html">Yalsify Lite downloaden</a>
-        <a class="secondary" href="/full.html">Yalsify Volledig</a>
+        <a href="lite.html">Yalsify Lite downloaden</a>
+        <a class="secondary" href="full.html">Yalsify Volledig</a>
       </div>
       <div class="chat-actions">
         <button id="chat-bootstrap-retry" type="button" hidden>Open chat</button>
-        <a href="/download.html">Download Yalsify</a>
+        <a href="download.html">Download Yalsify</a>
       </div>
     </main>
+    <script>if (location.hash !== "#chat") history.replaceState(null, "", location.pathname + location.search + "#chat");</script>
     <script src="extension-runtime.js" defer></script>
     <script src="emoji-data.js" defer></script>
     <script src="service-worker.js" defer></script>
