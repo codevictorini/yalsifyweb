@@ -126,18 +126,11 @@
     </style>
   </head>
   <body>
-    <main class="chat-bootstrap" id="chat-bootstrap" role="status">
+    <main class="chat-bootstrap" id="chat-bootstrap">
       <img src="icon_128.png" width="44" height="44" alt="">
-      <p class="eyebrow">Yalsify community</p>
-      <h1>Chat laden</h1>
-      <p id="chat-bootstrap-status">De volledige chat wordt gestart…</p>
-      <div class="chat-download-links" aria-label="Yalsify-versies">
-        <a href="full.html">Yalsify Volledig</a>
-      </div>
-      <div class="chat-actions">
-        <button id="chat-bootstrap-retry" type="button" hidden>Open chat</button>
-        <a href="download.html">Download Yalsify</a>
-      </div>
+      <h1>Yalsify-chat</h1>
+      <p id="chat-bootstrap-status" role="status">Chat laden…</p>
+      <button id="chat-bootstrap-retry" type="button" hidden>Open chat</button>
     </main>
     <script>if (location.hash !== "#chat") history.replaceState(null, "", location.pathname + location.search + "#chat");</script>
     <script src="extension-runtime.js" defer></script>
@@ -145,5 +138,20 @@
     <script src="service-worker.js" defer></script>
     <script src="chat.js" defer></script>
     <script src="chat-launcher.js" defer></script>
+    <script>
+      (() => {
+        const button = document.getElementById("chat-bootstrap-retry");
+        const status = document.getElementById("chat-bootstrap-status");
+        button.addEventListener("click", () => {
+          if (typeof window.ggOpenGridGradesChat === "function") window.ggOpenGridGradesChat({ view: "chat" });
+        });
+        setInterval(() => {
+          const modal = document.getElementById("gg-gridgrades-chat");
+          const open = Boolean(modal) && getComputedStyle(modal).display !== "none";
+          button.hidden = open;
+          status.textContent = open ? "" : "De chat is gesloten.";
+        }, 500);
+      })();
+    </script>
   </body>
 </html>
