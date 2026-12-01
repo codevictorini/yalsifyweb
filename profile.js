@@ -740,6 +740,7 @@ function gpBuildMenu() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "gg-mi";
+    button.dataset.ownerAction = action;
     button.setAttribute("role", "menuitem");
     button.setAttribute("data-gg-action", `${GP_ACTION}-${action}`);
     const icon = document.createElement("span");
@@ -755,7 +756,17 @@ function gpBuildMenu() {
   if (gpExtensionEnabled) {
     gpGameLeaderboardRequest("status")
       .then((auth) => {
-        ownerTools.hidden = !(auth?.signedIn && auth.isOwner);
+        const isOwner = Boolean(auth?.signedIn && auth.isOwner);
+        ownerTools.hidden = !isOwner;
+        if (isOwner || !auth?.signedIn) return;
+        // Rollen met de machtiging "Ownerpaneel in games gebruiken" zien alleen Minigamebeheer.
+        return gpGameLeaderboardRequest("minigame-owner-status").then((canManageGames) => {
+          if (canManageGames !== true) return;
+          ownerTools.querySelectorAll("[data-owner-action]").forEach((item) => {
+            item.hidden = item.dataset.ownerAction !== "owner-games";
+          });
+          ownerTools.hidden = false;
+        });
       })
       .catch(() => {
         ownerTools.hidden = true;

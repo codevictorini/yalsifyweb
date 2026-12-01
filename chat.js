@@ -1605,6 +1605,7 @@
                   <label><input type="checkbox" name="permission" value="manage_rooms"> Rolruimtes beheren</label>
                   <label><input type="checkbox" name="permission" value="manage_emojis"> Eigen emoji's beheren</label>
                   <label><input type="checkbox" name="permission" value="manage_banner"> Profielbanner uploaden</label>
+                  <label><input type="checkbox" name="permission" value="manage_minigames"> Ownerpaneel in games gebruiken</label>
                 </div>
                 <div class="gg-chat-custom-role-actions">
                   <button class="gg-chat-button" id="gg-chat-role-save" type="submit">Rol opslaan</button>

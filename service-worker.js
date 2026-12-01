@@ -566,10 +566,10 @@ async function chatHandleRequest(message) {
   if (message.action === "minigame-owner-status") {
     const session = await chatGetSession();
     if (!session) return false;
-    return (await chatFetch("/rest/v1/rpc/chat_is_owner", {
+    return (await chatFetch("/rest/v1/rpc/chat_has_permission", {
         method: "POST",
         session,
-        body: {},
+        body: { p_permission: "manage_minigames" },
     })) === true;
   }
   if (message.action === "minigame-owner-tools-get") {
@@ -1550,6 +1550,7 @@ async function chatHandleRequest(message) {
       "manage_rooms",
       "manage_emojis",
       "manage_banner",
+      "manage_minigames",
       "badge_emoji",
       "badge_effect",
       "badge_color_2",
