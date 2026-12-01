@@ -4435,7 +4435,8 @@ function gpApply({
     if (!nameEl.dataset.ggOrig) nameEl.dataset.ggOrig = nameEl.textContent.trim();
     const displayName = name || nameEl.dataset.ggOrig;
     if (nameEl.textContent !== displayName) nameEl.textContent = displayName;
-  }
+    if (displayName) gpKnownDisplayName = displayName;
+  } else if (name) gpKnownDisplayName = name;
 
   gpApplyProfilePhotos(photo);
 }
@@ -4458,14 +4459,27 @@ function gpInitialsPhoto(name) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+let gpKnownDisplayName = "";
+
+// The name is cached: once the avatar src is replaced, the name element can no longer be found by its picture.
 function gpCurrentDisplayName() {
   const root =
     document.querySelector(".smsc-top-bar,.smsc-top,#smsc-top,.smsc-header,header,[role='banner'],.topnav") ||
     document.body;
-  return gpFindNameElement(root)?.textContent.trim() || "";
+  const found = gpFindNameElement(root);
+  const text = (found?.textContent || "").trim();
+  if (text) gpKnownDisplayName = text;
+  if (!gpKnownDisplayName) {
+    const fromImage = [...gpFindPhotoElements(), ...gpTrackedPhotoElements]
+      .map((image) => (image.alt || image.title || image.getAttribute("aria-label") || "").trim())
+      .find((value) => value.length >= 3 && /\s/.test(value) && /^[A-Za-zÀ-ÿ\s\-'.]+$/.test(value));
+    if (fromImage) gpKnownDisplayName = fromImage;
+  }
+  return gpKnownDisplayName;
 }
 
 function gpApplyProfilePhotos(photo) {
+  if (gpHideSmartschoolPhoto && !photo) gpCurrentDisplayName();
   const photoElements = gpFindPhotoElements();
   photoElements.forEach((photoEl) => gpTrackedPhotoElements.add(photoEl));
   for (const photoEl of [...gpTrackedPhotoElements]) {
@@ -4474,7 +4488,10 @@ function gpApplyProfilePhotos(photo) {
       continue;
     }
     if (!photoEl.dataset.ggOrig) photoEl.dataset.ggOrig = photoEl.src;
-    const nextPhoto = photo || (gpHideSmartschoolPhoto ? gpInitialsPhoto(gpCurrentDisplayName()) : photoEl.dataset.ggOrig);
+    const displayName = gpHideSmartschoolPhoto && !photo ? gpCurrentDisplayName() : "";
+    // Without a known name there are no initials yet; keep the picture until the name shows up.
+    if (gpHideSmartschoolPhoto && !photo && !displayName) continue;
+    const nextPhoto = photo || (gpHideSmartschoolPhoto ? gpInitialsPhoto(displayName) : photoEl.dataset.ggOrig);
     if (photoEl.src !== nextPhoto) photoEl.src = nextPhoto;
   }
 }
