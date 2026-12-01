@@ -102,6 +102,8 @@
       .chat-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
       .chat-actions a { display: inline-flex; min-height: 40px; align-items: center; padding: 0 15px; border: 1px solid var(--blue); border-radius: 4px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 650; text-decoration: none; }
       [hidden] { display: none !important; }
+      html.framed, html.framed body { background: transparent !important; }
+      html.framed #chat-bootstrap { display: none; }
       @media (max-width: 640px) {
         .frame { width: calc(100% - 24px); }
         .masthead { min-height: 62px; }
@@ -124,6 +126,7 @@
       .chat-download-links a.secondary { border-color:#dce2eb;background:#fff;color:#1e2735; }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
     </style>
+    <script>if (window.parent !== window) document.documentElement.classList.add("framed");</script>
   </head>
   <body>
     <main class="chat-bootstrap" id="chat-bootstrap">
@@ -145,11 +148,15 @@
         button.addEventListener("click", () => {
           if (typeof window.ggOpenGridGradesChat === "function") window.ggOpenGridGradesChat({ view: "chat" });
         });
+        const framed = window.parent !== window;
+        let wasOpen = false;
         setInterval(() => {
           const modal = document.getElementById("gg-gridgrades-chat");
           const open = Boolean(modal) && getComputedStyle(modal).display !== "none";
           button.hidden = open;
           status.textContent = open ? "" : "De chat is gesloten.";
+          if (framed && wasOpen && !open) window.parent.postMessage({ type: "yalsify-chat-closed" }, "*");
+          wasOpen = open;
         }, 500);
       })();
     </script>
