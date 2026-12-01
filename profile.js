@@ -5508,14 +5508,6 @@ function gpIsLoginPage() {
 
 function gpFindHomePomodoroTarget() {
   const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-  const gradeFlowTitle = [...document.querySelectorAll("h1,h2,h3,h4,[role='heading']")].find(
-    (node) => /gradeflow.*samenvatting/i.test(node.textContent.trim())
-  );
-  if (gradeFlowTitle?.parentElement) {
-    const block = gradeFlowTitle.closest("section,article") || gradeFlowTitle.parentElement;
-    if (block.parentElement) return { parent: block.parentElement, before: block };
-  }
-
   const main = [...document.querySelectorAll("main,[role='main']")].find(
     (node) => node !== document.body && node.getClientRects().length > 0
   );
