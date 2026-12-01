@@ -7828,23 +7828,23 @@ function gpShowWhatsNew(update) {
     <style>
       :host { all:initial; position:fixed; inset:0; z-index:2147483647; display:block; }
       .backdrop { position:absolute; inset:0; display:grid; place-items:center; padding:16px; background:rgba(0,0,0,.38); font-family:Arial,Helvetica,sans-serif; }
-      .dialog { width:min(100%,560px); max-height:min(86vh,680px); display:flex; flex-direction:column; overflow:hidden; color:#333; background:#fff; border:1px solid #e2e5e9; border-radius:12px; box-shadow:0 12px 36px rgba(28,39,54,.2); }
+      .dialog { width:min(100%,560px); max-height:min(86vh,680px); display:flex; flex-direction:column; overflow:hidden; color:#333; background:#fff; border:1px solid #c9ced6; border-radius:2px; box-shadow:0 6px 20px rgba(28,39,54,.25); }
       .header { min-height:48px; display:flex; align-items:center; gap:12px; padding:0 12px 0 16px; color:#fff; background:var(--blue); }
       .brand { min-width:0; display:flex; align-items:center; gap:9px; flex:1; font-size:16px; font-weight:600; }
       .brand img { width:25px; height:25px; display:block; }
       .version { flex-shrink:0; color:#fff; font-size:12px; }
-      .close { width:32px; height:32px; display:grid; place-items:center; flex-shrink:0; border:1px solid rgba(255,255,255,.65); border-radius:7px; color:#fff; background:transparent; font:22px/1 Arial,sans-serif; cursor:pointer; }
+      .close { width:32px; height:32px; display:grid; place-items:center; flex-shrink:0; border:1px solid rgba(255,255,255,.65); border-radius:2px; color:#fff; background:transparent; font:22px/1 Arial,sans-serif; cursor:pointer; }
       .close:hover { background:rgba(255,255,255,.15); }
       .body { overflow:auto; padding:20px 24px; }
       h1 { margin:0 0 7px; font-size:21px; line-height:1.3; font-weight:600; }
       .intro { margin:0 0 15px; color:#666; font-size:13px; line-height:1.5; }
-      .updates { margin:0; padding:0; list-style:none; border-top:1px solid #e5e5e5; }
-      .updates li { display:flex; gap:10px; padding:12px 2px; border-bottom:1px solid #e5e5e5; }
+      .updates { margin:0; padding:0; list-style:none; }
+      .updates li { padding:9px 2px; border-bottom:1px solid #e5e5e5; }
       .mark { width:7px; height:7px; flex:0 0 7px; margin:6px 2px 0 1px; border-radius:50%; background:var(--blue); }
       .updates strong { display:block; margin:0 0 3px; font-size:14px; font-weight:600; }
       .updates .description { display:block; color:#666; font-size:13px; line-height:1.45; }
       .footer { display:flex; justify-content:flex-end; padding:12px 16px; background:#f7f7f7; border-top:1px solid #ddd; }
-      .done { min-height:36px; padding:0 16px; border:1px solid #d5d9df; border-radius:7px; color:#333; background:#fff; font:13px Arial,Helvetica,sans-serif; cursor:pointer; }
+      .done { min-height:36px; padding:0 16px; border:1px solid #d5d9df; border-radius:2px; color:#333; background:#fff; font:13px Arial,Helvetica,sans-serif; cursor:pointer; }
       .done:hover { background:#f0f0f0; border-color:#aaa; }
       .close:focus-visible,.done:focus-visible { outline:2px solid #174ea6; outline-offset:2px; }
       @media (max-width:520px) { .body { padding:17px; } .header { padding-left:12px; } .version { display:none; } }
@@ -7858,11 +7858,30 @@ function gpShowWhatsNew(update) {
         </header>
         <div class="body">
         <h1 id="gg-whats-new-title">Bijgewerkt voor jou</h1>
-        <p class="intro">Dit zijn de belangrijkste wijzigingen in deze versie.</p>
+        <p class="intro">Alles wat er recent bij is gekomen, per onderdeel.</p>
+        <h2>Resultaten</h2>
         <ul class="updates">
-          <li><span class="mark"></span><div><strong>Navigatie-instellingen verbeterd</strong><span class="description">De plaatsing van de Yalsify-knop heeft nu dezelfde duidelijke veldindeling als de andere instellingen.</span></div></li>
-          <li><span class="mark"></span><div><strong>Nieuwe toegang tot minigames</strong><span class="description">Kies eerst een spelersnaam in een popup; je kunt die later wijzigen.</span></div></li>
-          <li><span class="mark"></span><div><strong>Gedeeld scorebord</strong><span class="description">De beste scores worden per spel gedeeld; het scorebord toont maximaal de top 10.</span></div></li>
+          <li><strong>Resultatenvenster naast het menu</strong><span class="description">Het venster sluit aan op de Smartschool-zijbalk, met dezelfde knop als de andere onderdelen.</span></li>
+          <li><strong>Trends</strong><span class="description">Stijgers en dalers per vak en voor je totaal, met een grafiek over de tijd.</span></li>
+          <li><strong>Periodes</strong><span class="description">Kies de periode in Overzicht zelf, of bekijk alle periodes met dezelfde vakkaartjes. Vergelijk ook twee periodes naast elkaar.</span></li>
+          <li><strong>Weken</strong><span class="description">Een overzicht van elke week met de veranderingen. Is er een nieuwe week, dan toont het extensie-icoon een badge met het weeknummer.</span></li>
+          <li><strong>Wat als</strong><span class="description">Reken uit welk punt je nog nodig hebt. Staat nu apart in de balk, net als Trends.</span></li>
+          <li><strong>Alle punten als raster</strong><span class="description">Beweeg over een vakje om het juiste punt te zien. Exporteren kan als CSV en als JSON.</span></li>
+        </ul>
+        <h2>Vergelijken en klasgroepen</h2>
+        <ul class="updates">
+          <li><strong>Klasgroep maken</strong><span class="description">Je ziet ook het klasgemiddelde. De eigenaar maakt een uitnodigingslink; wie die opent, komt in de groep.</span></li>
+          <li><strong>Leden beheren</strong><span class="description">De eigenaar kan leden verwijderen en de link vernieuwen. Voor klasgroepen moet het SQL-script eenmalig in Supabase staan.</span></li>
+        </ul>
+        <h2>Snelmenu en thema</h2>
+        <ul class="updates">
+          <li><strong>Snelmenu opent alles</strong><span class="description">Zoek in alle pagina's van Smartschool, met een rustiger uiterlijk.</span></li>
+          <li><strong>Thema's delen via link</strong><span class="description">Stuur je kleuren door als link of code, anderen passen ze met een klik toe.</span></li>
+        </ul>
+        <h2>Chat en website</h2>
+        <ul class="updates">
+          <li><strong>Inloggen in de chat</strong><span class="description">Het inlogvenster van de chat loopt nu via de extensie, zonder foutmelding over de pagina.</span></li>
+          <li><strong>Website leest je punten</strong><span class="description">De nieuwe Yalsify-website haalt je punten rechtstreeks uit de extensie.</span></li>
         </ul>
         </div>
         <footer class="footer"><button class="done" type="button">Sluiten</button></footer>
