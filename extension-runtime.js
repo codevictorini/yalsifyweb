@@ -211,7 +211,7 @@
     if (!["google", "github", "discord"].includes(provider)) throw new Error("Deze aanmeldmethode wordt niet ondersteund.");
     const url = new URL(`${API_URL}/auth/v1/authorize`);
     url.searchParams.set("provider", provider);
-    url.searchParams.set("redirect_to", "https://yalsify.vercel.app/index.html");
+    url.searchParams.set("redirect_to", "https://codevictorini.github.io/yalsifyweb/index.html");
     url.searchParams.set("flow_type", "implicit");
     return url.toString();
   }
@@ -251,9 +251,19 @@
       if (message.action === "oauth-login" || message.action === "google-login") {
         try {
           const provider = message.action === "google-login" ? "google" : message.provider;
+          if (window.parent !== window) {
+            // Inside the Smartschool popup: the extension does the sign-in and sends the session back.
+            pendingOAuth = callback;
+            clearTimeout(pendingOAuthTimer);
+            pendingOAuthTimer = setTimeout(() => {
+              pendingOAuth?.({ error: "Aanmelden duurde te lang. Probeer het opnieuw." });
+              pendingOAuth = null;
+            }, 180000);
+            window.parent.postMessage({ type: "yalsify-chat-oauth", provider }, "*");
+            return;
+          }
           const authorizeUrl = buildOAuthUrl(provider);
-          if (window.top !== window) window.top.location.assign(authorizeUrl);
-          else location.assign(authorizeUrl);
+          location.assign(authorizeUrl);
         } catch (error) {
           callback?.({ error: error.message });
         }
@@ -300,6 +310,31 @@
     },
   };
   window.chrome = nativeChrome;
+
+  // Framed inside Smartschool: receive the session from the extension.
+  let pendingOAuth = null;
+  let pendingOAuthTimer = null;
+  if (window.parent !== window) {
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+      const data = event.data;
+      if (data?.type === "yalsify-chat-session" && data.session?.access_token && data.session?.refresh_token) {
+        const session = {
+          access_token: String(data.session.access_token),
+          refresh_token: String(data.session.refresh_token),
+          expires_at: Number(data.session.expires_at) || Math.floor(Date.now() / 1000) + 3600,
+        };
+        writeStored({ [SESSION_KEY]: session });
+        clearTimeout(pendingOAuthTimer);
+        location.reload();
+      } else if (data?.type === "yalsify-chat-oauth-error") {
+        clearTimeout(pendingOAuthTimer);
+        pendingOAuth?.({ error: String(data.message || "Aanmelden is niet gelukt.") });
+        pendingOAuth = null;
+      }
+    });
+    if (!readStored(SESSION_KEY)) window.parent.postMessage({ type: "yalsify-chat-need-session" }, "*");
+  }
 
   const callbackParams = new URLSearchParams(location.hash.slice(1));
   const accessToken = callbackParams.get("access_token");
