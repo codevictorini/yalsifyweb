@@ -891,6 +891,32 @@ function gpEnsureQuickMenuStyle() {
       #${GP_QUICK_MENU_ID}.gg-quick-modal .gg-quick-search-wrap { padding:12px 14px; }
       #${GP_QUICK_MENU_ID}.gg-quick-modal .gg-quick-results { padding:8px 10px 12px; }
     }
+    /* Plain, flat look */
+    #${GP_QUICK_MENU_ID},
+    body.smpp #${GP_QUICK_MENU_ID} { border-radius:3px !important;box-shadow:0 2px 8px rgba(0,0,0,.14) !important; }
+    #${GP_QUICK_MENU_ID}.gg-quick-modal .gg-quick-shell,
+    body.smpp #${GP_QUICK_MENU_ID}.gg-quick-modal .gg-quick-shell { border-radius:3px !important;box-shadow:0 6px 20px rgba(0,0,0,.2) !important; }
+    #${GP_QUICK_MENU_ID} .gg-quick-icon { display:none !important; }
+    #${GP_QUICK_MENU_ID} .gg-quick-search,
+    body.smpp #${GP_QUICK_MENU_ID} .gg-quick-search,
+    body.smpp #${GP_QUICK_MENU_ID} .gg-homework,
+    body.smpp #${GP_QUICK_MENU_ID} .gg-homework input,
+    body.smpp #${GP_QUICK_MENU_ID} .gg-homework button,
+    body.smpp #${GP_QUICK_MENU_ID} .gg-quick-close { border-radius:3px !important; }
+    #${GP_QUICK_MENU_ID} .gg-quick-search-title { font-size:13px !important;font-weight:600;color:#555; }
+    #${GP_QUICK_MENU_ID} .gg-quick-heading,
+    body.smpp #${GP_QUICK_MENU_ID} .gg-quick-heading { margin:12px 10px 4px !important;color:#7a8597 !important;font-size:11px !important;font-weight:600 !important;letter-spacing:.06em !important;text-transform:uppercase !important; }
+    #${GP_QUICK_MENU_ID} .gg-quick-item,
+    body.smpp #${GP_QUICK_MENU_ID} .gg-quick-item { min-height:32px !important;padding:5px 10px !important;border-radius:2px !important;border-left:3px solid transparent !important;font-size:14px; }
+    #${GP_QUICK_MENU_ID} .gg-quick-item:hover,
+    #${GP_QUICK_MENU_ID} .gg-quick-item:focus-visible,
+    body.smpp #${GP_QUICK_MENU_ID} .gg-quick-item:hover,
+    body.smpp #${GP_QUICK_MENU_ID} .gg-quick-item:focus-visible { background:rgba(0,0,0,.05) !important;color:inherit !important;border-left-color:var(--color-accent,#e94e0a) !important; }
+    #${GP_QUICK_MENU_ID} .gg-quick-children { margin-left:12px !important;border-left:1px solid #e1e4e8 !important; }
+    #${GP_QUICK_MENU_ID} .gg-quick-chevron { color:#7a8597;font-size:16px; }
+    #${GP_QUICK_MENU_ID} .gg-quick-native { color:var(--color-accent,#c7450a) !important;font-weight:600; }
+    #${GP_QUICK_MENU_ID} .gg-quick-native[hidden] { display:none !important; }
+    #${GP_QUICK_MENU_ID} .gg-quick-path { margin-left:auto;padding-left:10px;color:#8a94a4;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%; }
     #${GP_QUICK_BTN_ID} {
       display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
       border:0;background:transparent;color:#fff !important;font:inherit;
@@ -1143,8 +1169,74 @@ function gpQuickWaitForOpenedItems(trigger, knownElements) {
   });
 }
 
+const GP_KNOWN_PAGES_KEY = "yalsifyKnownPages";
+
+// Remember every navigation link we see in Smartschool menus, so the quick menu can open any page you've seen.
+function gpQuickHarvest() {
+  const containers = document.querySelectorAll(
+    "header,nav,aside,[role='navigation'],[role='menu'],[role='toolbar'],[class*='menu'],[class*='nav'],[class*='sidebar'],[class*='topbar']"
+  );
+  const found = new Map();
+  containers.forEach((container) => {
+    if (container.closest(`#${GP_QUICK_MENU_ID},#${GP_MENU_ID}`)) return;
+    container.querySelectorAll("a[href]").forEach((link) => {
+      const raw = link.getAttribute("href") || "";
+      if (!raw || raw === "#" || /^(javascript|mailto|tel):/i.test(raw)) return;
+      let url;
+      try {
+        url = new URL(link.href, location.href);
+      } catch {
+        return;
+      }
+      if (url.origin !== location.origin) return;
+      const label = gpQuickElementLabel(link);
+      if (!label || label.length < 2 || label.length > 60) return;
+      if (gpQuickIsUnsupportedNotification(label)) return;
+      if (/(?:^|[&?])(?:msgID|messageId|id|uid|userID)=\d{3,}/i.test(url.search)) return;
+      const key = url.pathname + url.search;
+      if (!found.has(key)) found.set(key, { href: key, label });
+    });
+  });
+  if (!found.size) return;
+  chrome.storage.local.get({ [GP_KNOWN_PAGES_KEY]: [] }, (stored) => {
+    const known = new Map((Array.isArray(stored[GP_KNOWN_PAGES_KEY]) ? stored[GP_KNOWN_PAGES_KEY] : []).map((page) => [page.href, page]));
+    let changed = false;
+    found.forEach((page, key) => {
+      if (known.get(key)?.label !== page.label) changed = true;
+      known.set(key, page);
+    });
+    if (!changed) return;
+    chrome.storage.local.set({ [GP_KNOWN_PAGES_KEY]: [...known.values()].slice(-500) });
+  });
+}
+
+// Use Smartschool's own search for anything not in the list.
+function gpQuickNativeSearch(query) {
+  const scope = document.querySelector("header,[role='banner'],nav") || document;
+  const toggle = [...scope.querySelectorAll("button,a,[role='button']")].find((element) => {
+    if (element.closest(`#${GP_QUICK_MENU_ID},#${GP_MENU_ID}`)) return false;
+    const label = (gpQuickElementLabel(element) + " " + (element.className?.toString() || "")).toLowerCase();
+    return /zoek|search/.test(label) && element.getClientRects().length > 0;
+  });
+  toggle?.click();
+  window.setTimeout(() => {
+    const input = [...document.querySelectorAll("input[type='search'],input[type='text'],input:not([type])")].find(
+      (element) =>
+        !element.closest(`#${GP_QUICK_MENU_ID},#${GP_MENU_ID}`) &&
+        element.getClientRects().length > 0 &&
+        /zoek|search/i.test(`${element.placeholder} ${element.getAttribute("aria-label") || ""} ${element.name} ${element.id}`)
+    );
+    if (!input) return;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    setter.call(input, query);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+  }, 350);
+}
+
 function gpBuildQuickMenu() {
   gpEnsureQuickMenuStyle();
+  gpQuickHarvest();
   let menu = document.getElementById(GP_QUICK_MENU_ID);
   if (!menu) {
     menu = document.createElement("div");
@@ -1186,7 +1278,17 @@ function gpBuildQuickMenu() {
   noResults.className = "gg-quick-no-results";
   noResults.textContent = "Geen onderdelen gevonden. Probeer een andere zoekterm.";
   noResults.hidden = true;
+  const nativeItem = document.createElement("button");
+  nativeItem.type = "button";
+  nativeItem.className = "gg-quick-item gg-quick-native";
+  nativeItem.hidden = true;
+  nativeItem.addEventListener("click", () => {
+    const query = search.value.trim();
+    gpQuickMenuClose();
+    gpQuickNativeSearch(query);
+  });
   searchWrap.append(searchTitle, search);
+  results.append(nativeItem);
   results.appendChild(noResults);
   shell.append(searchWrap, results);
   menu.appendChild(shell);
@@ -1446,6 +1548,42 @@ function gpBuildQuickMenu() {
     addItem(label, element);
   });
 
+  // Every page remembered from Smartschool menus
+  addHeading("Alle pagina’s");
+  const knownSection = currentSection;
+  const shownHrefs = new Set(
+    [...results.querySelectorAll("a.gg-quick-item")].map((link) => {
+      try {
+        const url = new URL(link.href, location.href);
+        return url.pathname + url.search;
+      } catch {
+        return "";
+      }
+    })
+  );
+  chrome.storage.local.get({ [GP_KNOWN_PAGES_KEY]: [] }, (stored) => {
+    if (!knownSection.isConnected) return;
+    const pages = (Array.isArray(stored[GP_KNOWN_PAGES_KEY]) ? stored[GP_KNOWN_PAGES_KEY] : [])
+      .filter((page) => page?.href && page?.label && !shownHrefs.has(page.href) && !seenLabels.has(page.label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase()))
+      .sort((a, b) => a.label.localeCompare(b.label, "nl"));
+    pages.forEach((page) => {
+      const link = document.createElement("a");
+      link.className = "gg-quick-item";
+      link.href = page.href;
+      link.dataset.ggQuickFilterText = `${page.label} ${page.href}`.toLocaleLowerCase();
+      const name = document.createElement("span");
+      name.textContent = page.label;
+      const path = document.createElement("span");
+      path.className = "gg-quick-path";
+      path.textContent = page.href.split("?")[0];
+      link.append(name, path);
+      link.addEventListener("click", () => gpQuickMenuClose());
+      knownSection.appendChild(link);
+    });
+    if (!pages.length) knownSection.remove();
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
   addHeading("Yalsify");
   GP_ITEMS.filter((item) => {
     const menuItem = document.querySelector(
@@ -1484,8 +1622,36 @@ function gpBuildQuickMenu() {
       const hasHomework = Boolean(section.querySelector(".gg-homework-list li:not([hidden])"));
       section.hidden = Boolean(query) && !heading.includes(query) && !hasItem && !hasHomework;
     });
+    menu.querySelectorAll(".gg-quick-group").forEach((group) => {
+      const children = group.querySelector(":scope > .gg-quick-children");
+      if (query && children && children.querySelector(":scope > .gg-quick-item:not([hidden])")) children.hidden = false;
+    });
+    nativeItem.hidden = !query;
+    nativeItem.textContent = `Zoek ‘${search.value.trim()}’ in Smartschool`;
     noResults.hidden = !query || Boolean(menu.querySelector(".gg-quick-section:not([hidden])"));
   };
+  const visibleItems = () =>
+    [...menu.querySelectorAll(".gg-quick-item")].filter((item) => !item.hidden && !item.closest("[hidden]") && item.getClientRects().length > 0);
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const items = visibleItems();
+    if (!items.length) return;
+    event.preventDefault();
+    const index = items.indexOf(document.activeElement);
+    if (event.key === "ArrowDown") (items[index + 1] || items[0]).focus();
+    else if (index <= 0) search.focus();
+    else items[index - 1].focus();
+  });
+  search.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && search.value.trim()) {
+      const items = visibleItems();
+      const first = items.find((item) => !item.classList.contains("gg-quick-native")) || items[0];
+      if (first) {
+        event.preventDefault();
+        first.click();
+      }
+    }
+  });
   search.addEventListener("input", applyFilter);
   search.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
