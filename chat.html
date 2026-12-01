@@ -104,6 +104,8 @@
       [hidden] { display: none !important; }
       html.framed, html.framed body { background: transparent !important; }
       html.framed #chat-bootstrap { display: none; }
+      html.framed #gg-gridgrades-chat { padding: 0; background: transparent; }
+      html.framed #gg-gridgrades-chat .gg-chat-card { width: 100%; height: 100%; max-height: none; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
       @media (max-width: 640px) {
         .frame { width: calc(100% - 24px); }
         .masthead { min-height: 62px; }
@@ -150,6 +152,7 @@
         });
         const framed = window.parent !== window;
         let wasOpen = false;
+        let wasFullscreen = false;
         setInterval(() => {
           const modal = document.getElementById("gg-gridgrades-chat");
           const open = Boolean(modal) && getComputedStyle(modal).display !== "none";
@@ -157,8 +160,11 @@
           status.textContent = open ? "" : "De chat is gesloten.";
           if (framed && wasOpen && !open) window.parent.postMessage({ type: "yalsify-chat-closed" }, "*");
           else if (!framed && wasOpen && !open && history.length > 1) history.back();
+          const fullscreen = open && modal.classList.contains("fullscreen");
+          if (framed && fullscreen !== wasFullscreen) window.parent.postMessage({ type: "yalsify-chat-fullscreen", value: fullscreen }, "*");
+          wasFullscreen = fullscreen;
           wasOpen = open;
-        }, 500);
+        }, 300);
       })();
     </script>
   </body>
