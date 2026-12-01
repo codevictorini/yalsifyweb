@@ -7810,11 +7810,22 @@ function gpBootEnabled() {
     )
       gpRefreshHomeSummary();
   });
-  if (!gpIsLoginPage()) {
-    chrome.runtime.sendMessage({ type: "yalsify-open-whats-new-if-pending" }, (response) => {
-      if (chrome.runtime.lastError || !response?.update || gpIsLoginPage()) return;
-      gpShowWhatsNew(response.update);
-    });
+  if (window.top === window) {
+    // Alleen vragen als we zeker ingelogd zijn (topnav aanwezig, geen loginpagina).
+    // De melding wordt pas in de service worker verbruikt als deze check slaagt.
+    let tries = 0;
+    const tryWhatsNew = () => {
+      if (gpIsLoginPage()) return;
+      if (!gpFindTopnav()) {
+        if (++tries < 20) setTimeout(tryWhatsNew, 500);
+        return;
+      }
+      chrome.runtime.sendMessage({ type: "yalsify-open-whats-new-if-pending" }, (response) => {
+        if (chrome.runtime.lastError || !response?.update) return;
+        gpShowWhatsNew(response.update);
+      });
+    };
+    tryWhatsNew();
   }
 }
 
