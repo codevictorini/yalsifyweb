@@ -156,6 +156,7 @@
           button.hidden = open;
           status.textContent = open ? "" : "De chat is gesloten.";
           if (framed && wasOpen && !open) window.parent.postMessage({ type: "yalsify-chat-closed" }, "*");
+          else if (!framed && wasOpen && !open && history.length > 1) history.back();
           wasOpen = open;
         }, 500);
       })();
