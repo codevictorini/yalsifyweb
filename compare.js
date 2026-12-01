@@ -32,6 +32,12 @@ async function render() {
   const status = document.getElementById("compare-status");
   const table = document.getElementById("compare-table");
   const body = table.querySelector("tbody");
+  if (/join=[A-Za-z0-9]{6,12}/.test(location.hash)) {
+    title.textContent = "Je bent uitgenodigd voor een klasgroep";
+    status.textContent = "Open Smartschool, ga naar Resultaten > Yalsify > Vergelijken en plak deze link bij ‘Klasgroep’ om te joinen.";
+    table.hidden = true;
+    return;
+  }
   try {
     const shared = await decodeCode(location.hash);
     title.textContent = shared.name ? `${shared.name} wil punten vergelijken` : "Een klasgenoot wil punten vergelijken";
