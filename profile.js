@@ -2931,7 +2931,6 @@ function gpBuild() {
             <div class="gp-av-btns">
               <label class="gp-upload-lbl" for="gp-file">Foto uploaden</label>
               <button class="gp-rm-btn" id="gp-rm">Verwijderen</button>
-              <button class="gp-rm-btn" id="gp-hide-ss" type="button" title="Toon je initialen in plaats van je Smartschool-profielfoto">Smartschool-foto verwijderen</button>
             </div>
           </div>
         </div>
@@ -3405,11 +3404,6 @@ function gpBuild() {
     gpDraftPhoto = "";
     gpRefresh();
   });
-  m.querySelector("#gp-hide-ss").addEventListener("click", () => {
-    gpDraftHidePhoto = !gpDraftHidePhoto;
-    if (gpDraftHidePhoto) gpDraftPhoto = "";
-    gpRefresh();
-  });
   m.querySelector("#gp-name").addEventListener("input", gpRefresh);
   m.querySelector("#gp-font-family").addEventListener("change", gpUpdateFontPreview);
   gpWireMenuOrder();
@@ -3728,7 +3722,6 @@ function gpLoad() {
     gpDraftShortcuts = gpNormalizeShortcuts(saved?.shortcuts);
     gpRenderShortcutLabels();
     gpDraftPhoto = photo;
-    gpDraftHidePhoto = saved?.hideSmartschoolPhoto === true;
     const nameInput = document.getElementById("gp-name");
     if (nameInput) nameInput.value = name;
     document.getElementById("gp-nav-color").value =
@@ -3825,11 +3818,6 @@ function gpRefresh() {
   }
   const avName = document.getElementById("gp-av-name");
   if (avName) avName.textContent = nameVal;
-  const hideButton = document.getElementById("gp-hide-ss");
-  if (hideButton) {
-    hideButton.textContent = gpDraftHidePhoto ? "Smartschool-foto terugzetten" : "Smartschool-foto verwijderen";
-    hideButton.setAttribute("aria-pressed", String(gpDraftHidePhoto));
-  }
 
   // Preview banner
   const pnam = document.getElementById("gp-prev-name");
@@ -3937,7 +3925,6 @@ function gpSanitizeBackupProfile(value) {
     menuTitle: gpNormalizeMenuTitle(value.menuTitle),
     tabTitle: gpNormalizeTabTitle(value.tabTitle),
     photo: safeImage(value.photo),
-    hideSmartschoolPhoto: value.hideSmartschoolPhoto === true,
     backgroundImage: safeImage(value.backgroundImage),
     navigation: {
       compact: navigation.compact === true,
@@ -4119,7 +4106,6 @@ function gpSave() {
     menuTitle: gpNormalizeMenuTitle(document.getElementById("gp-menu-title")?.value),
     tabTitle: gpNormalizeTabTitle(document.getElementById("gp-tab-title")?.value),
     photo: gpDraftPhoto,
-    hideSmartschoolPhoto: gpDraftHidePhoto,
     backgroundImage: gpDraftBackground,
     navigation: {
       compactIcons,
@@ -4166,7 +4152,6 @@ function gpReset() {
     useYalsifyFavicon: false,
     faviconImage: "",
     photo: "",
-    hideSmartschoolPhoto: false,
     backgroundImage: "",
     navigation: {
       compact: false,
@@ -4199,7 +4184,6 @@ function gpReset() {
     const nameEl = gpFindNameElement(root);
 
     gpDraftPhoto = "";
-    gpDraftHidePhoto = false;
     gpDraftBackground = "";
     const nameInput = document.getElementById("gp-name");
     if (nameInput) nameInput.value = nameEl?.textContent.trim() || "";
@@ -4401,7 +4385,6 @@ function gpApply({
   useYalsifyFavicon,
   faviconImage,
   photo,
-  hideSmartschoolPhoto,
   backgroundImage,
   colors,
   navigation,
@@ -4424,7 +4407,6 @@ function gpApply({
   gpApplyFontFamily(fontFamily);
   gpSetHomeSummaryVisible(homeSummaryVisible !== false);
   gpActivePhoto = typeof photo === "string" ? photo : "";
-  gpHideSmartschoolPhoto = hideSmartschoolPhoto === true;
 
   const root =
     document.querySelector(
@@ -4440,31 +4422,6 @@ function gpApply({
   gpApplyProfilePhotos(photo);
 }
 
-let gpHideSmartschoolPhoto = false;
-let gpDraftHidePhoto = false;
-
-// Round avatar with initials, used in place of the Smartschool profile picture.
-function gpInitialsPhoto(name) {
-  const initials =
-    String(name || "")
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((word) => word[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase() || "?";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#5b6678"/><text x="64" y="64" dy=".35em" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="52" font-weight="700" fill="#fff">${initials.replace(/[<>&]/g, "")}</text></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-function gpCurrentDisplayName() {
-  const root =
-    document.querySelector(".smsc-top-bar,.smsc-top,#smsc-top,.smsc-header,header,[role='banner'],.topnav") ||
-    document.body;
-  return gpFindNameElement(root)?.textContent.trim() || "";
-}
-
 function gpApplyProfilePhotos(photo) {
   const photoElements = gpFindPhotoElements();
   photoElements.forEach((photoEl) => gpTrackedPhotoElements.add(photoEl));
@@ -4474,7 +4431,7 @@ function gpApplyProfilePhotos(photo) {
       continue;
     }
     if (!photoEl.dataset.ggOrig) photoEl.dataset.ggOrig = photoEl.src;
-    const nextPhoto = photo || (gpHideSmartschoolPhoto ? gpInitialsPhoto(gpCurrentDisplayName()) : photoEl.dataset.ggOrig);
+    const nextPhoto = photo || photoEl.dataset.ggOrig;
     if (photoEl.src !== nextPhoto) photoEl.src = nextPhoto;
   }
 }
@@ -7864,11 +7821,11 @@ new MutationObserver(() => {
   gpRenderPinnedButtons();
   gpApplyNavigation();
   gpEmphasizeProfileEntry();
-  if (gpActivePhoto || gpHideSmartschoolPhoto) gpApplyProfilePhotos(gpActivePhoto);
+  if (gpActivePhoto) gpApplyProfilePhotos(gpActivePhoto);
   gpInstallHomePomodoro();
 }).observe(document.body, { childList: true, subtree: true });
 document.addEventListener("click", () => requestAnimationFrame(() => {
   if (!gpExtensionEnabled) return;
   gpEmphasizeProfileEntry();
-  if (gpActivePhoto || gpHideSmartschoolPhoto) gpApplyProfilePhotos(gpActivePhoto);
+  if (gpActivePhoto) gpApplyProfilePhotos(gpActivePhoto);
 }), true);
