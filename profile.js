@@ -2812,6 +2812,9 @@ function gpInjectStyle() {
     }
     .gp-theme-library { margin:14px 0 5px;padding:14px;border:1px solid #ded8cb;border-radius:8px;background:#fffdf8; }
     .gp-theme-library-title { margin:0 0 10px;color:#263246;font-size:.84rem;font-weight:700; }
+    .gp-theme-share { display:grid;gap:6px;margin-top:10px; }
+    .gp-theme-share-row { display:flex;gap:6px;align-items:center; }
+    .gp-theme-share-row .gp-input { flex:1;min-width:0; }
     .gp-theme-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px; }
     .gp-theme-option { display:grid;min-width:0;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:9px;min-height:66px;padding:8px;border:1px solid #ded8cb;border-radius:7px;background:#fff;color:#263246;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease,transform .15s ease; }
     .gp-theme-option:hover { transform:translateY(-1px);border-color:#9cafd1;box-shadow:0 3px 10px rgba(38,50,70,.08); }
@@ -2955,6 +2958,16 @@ function gpBuild() {
         <section class="gp-theme-library" aria-labelledby="gp-theme-library-title">
           <h3 class="gp-theme-library-title" id="gp-theme-library-title">Thema-bibliotheek</h3>
           <div class="gp-theme-grid"></div>
+          <div class="gp-theme-share">
+            <div class="gp-theme-share-row">
+              <button class="gp-rm-btn" id="gp-theme-share" type="button">Mijn thema delen (link kopiëren)</button>
+            </div>
+            <div class="gp-theme-share-row">
+              <input class="gp-input" id="gp-theme-import" type="text" placeholder="Plak hier een themalink van iemand anders" aria-label="Themalink">
+              <button class="gp-rm-btn" id="gp-theme-apply" type="button">Toepassen</button>
+            </div>
+            <div class="gp-hint" id="gp-theme-share-msg" aria-live="polite">Een themalink bevat je navigatiekleur, achtergrondkleur en lettertype.</div>
+          </div>
           <div class="gp-hint">Kies een thema of stel zelf kleuren en lettertype in. Klik daarna op Opslaan.</div>
         </section>
         <div class="gp-font-field">
@@ -6622,7 +6635,81 @@ async function gpSubmitGameScore(game, score) {
   gpRenderGameLeaderboard(game);
 }
 
+const GP_THEME_SHARE_PAGE = "https://codevictorini.github.io/yalsifyweb/theme.html";
+
+function gpThemeEncode(theme) {
+  const json = JSON.stringify({ v: 1, n: theme.navigation, b: theme.background, f: theme.font });
+  const bytes = new TextEncoder().encode(json);
+  let binary = "";
+  bytes.forEach((byte) => (binary += String.fromCharCode(byte)));
+  return "YTH1-" + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function gpThemeDecode(text) {
+  const match = String(text || "").match(/YTH1-([A-Za-z0-9_-]+)/);
+  if (!match) throw new Error("Dit is geen geldige themalink.");
+  const raw = match[1].replace(/-/g, "+").replace(/_/g, "/");
+  let data;
+  try {
+    const binary = atob(raw.padEnd(Math.ceil(raw.length / 4) * 4, "="));
+    data = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0))));
+  } catch {
+    throw new Error("Deze themalink kon niet worden gelezen.");
+  }
+  const fonts = ["system", ...Object.keys(GP_FONT_FAMILIES)];
+  if (
+    !data ||
+    data.v !== 1 ||
+    !/^#[0-9a-f]{6}$/i.test(data.n) ||
+    !/^#[0-9a-f]{6}$/i.test(data.b) ||
+    !fonts.includes(data.f)
+  )
+    throw new Error("Deze themalink wordt niet ondersteund.");
+  return { navigation: data.n.toLowerCase(), background: data.b.toLowerCase(), font: data.f };
+}
+
+function gpWireThemeShare(modal) {
+  const message = modal.querySelector("#gp-theme-share-msg");
+  const say = (text, error = false) => {
+    if (!message) return;
+    message.textContent = text;
+    message.style.color = error ? "#a52d38" : "";
+  };
+  modal.querySelector("#gp-theme-share")?.addEventListener("click", async () => {
+    const link = `${GP_THEME_SHARE_PAGE}#${gpThemeEncode({
+      navigation: modal.querySelector("#gp-nav-color").value,
+      background: modal.querySelector("#gp-page-color").value,
+      font: modal.querySelector("#gp-font-family").value,
+    })}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      say("Themalink gekopieerd. Stuur hem naar een klasgenoot.");
+    } catch {
+      const input = modal.querySelector("#gp-theme-import");
+      input.value = link;
+      input.select();
+      say("Kopieer de link met Ctrl+C.");
+    }
+  });
+  modal.querySelector("#gp-theme-apply")?.addEventListener("click", () => {
+    try {
+      const theme = gpThemeDecode(modal.querySelector("#gp-theme-import").value);
+      modal.querySelector("#gp-nav-color").value = theme.navigation;
+      modal.querySelector("#gp-page-color").value = theme.background;
+      modal.querySelector("#gp-font-family").value = theme.font;
+      modal.querySelector("#gp-nav-color").dispatchEvent(new Event("input", { bubbles: true }));
+      modal.querySelector("#gp-font-family").dispatchEvent(new Event("change", { bubbles: true }));
+      gpUpdateFontPreview();
+      modal.querySelector("#gp-theme-import").value = "";
+      say("Thema toegepast. Klik op Opslaan om het te bewaren.");
+    } catch (error) {
+      say(error.message, true);
+    }
+  });
+}
+
 function gpWireThemeLibrary(modal) {
+  gpWireThemeShare(modal);
   const updateSelection = () => {
     const nav = modal.querySelector("#gp-nav-color")?.value?.toLowerCase();
     const page = modal.querySelector("#gp-page-color")?.value?.toLowerCase();

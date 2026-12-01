@@ -12,3 +12,9 @@ thead th { background: #f0f3f8; font-size: 12px; text-transform: uppercase; lett
 [hidden] { display: none !important; }
 .steps { margin: 22px 0 0; padding: 16px 18px 16px 34px; border: 1px solid #dce2eb; border-radius: 8px; background: #fff; font-size: 14px; line-height: 1.6; }
 .steps strong { display: block; margin: 0 0 4px -16px; }
+
+.swatches { display: flex; gap: 18px; margin: 18px 0 10px; }
+.swatches div { display: grid; gap: 6px; justify-items: start; }
+.swatch { width: 96px; height: 56px; border: 1px solid #cfd4da; border-radius: 3px; }
+.swatches small { color: #647083; font-size: 12px; }
+.font-sample { margin: 6px 0 0; font-size: 16px; }
