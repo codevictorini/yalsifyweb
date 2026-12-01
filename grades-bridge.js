@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const SITE_ORIGIN = "https://yalsify.vercel.app";
+  const SITE_ORIGIN = "https://codevictorini.github.io";
   const STORAGE_KEY = "yalsifyGrades";
   const ACCENT_STORAGE_KEY = "yalsifyAccentColor";
   const CUSTOM_ACCENT_STORAGE_KEY = "yalsifyCustomAccentColor";
