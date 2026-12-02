@@ -155,12 +155,15 @@
         let wasFullscreen = false;
         setInterval(() => {
           const modal = document.getElementById("gg-gridgrades-chat");
-          const open = Boolean(modal) && getComputedStyle(modal).display !== "none";
+          // Ook de naam-/regelsstap telt als open: die verbergt het chatvenster tijdelijk.
+          const gate = document.getElementById("gg-gridgrades-name");
+          const visible = (el) => Boolean(el) && getComputedStyle(el).display !== "none";
+          const open = visible(modal) || visible(gate);
           button.hidden = open;
           status.textContent = open ? "" : "De chat is gesloten.";
           if (framed && wasOpen && !open) window.parent.postMessage({ type: "yalsify-chat-closed" }, "*");
           else if (!framed && wasOpen && !open && history.length > 1) history.back();
-          const fullscreen = open && modal.classList.contains("fullscreen");
+          const fullscreen = visible(modal) && modal.classList.contains("fullscreen");
           if (framed && fullscreen !== wasFullscreen) window.parent.postMessage({ type: "yalsify-chat-fullscreen", value: fullscreen }, "*");
           wasFullscreen = fullscreen;
           wasOpen = open;
