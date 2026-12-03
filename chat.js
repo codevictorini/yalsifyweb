@@ -7083,3 +7083,46 @@
     }
   });
 })();
+
+// Smartschool++-kleuren overnemen als de chat in Smartschool is ingesloten.
+(() => {
+  if (window.parent === window) return;
+  const STYLE_ID = "gg-chat-ss-theme";
+  const safe = (value) => (/^[#a-z0-9(),.%\s-]{1,40}$/i.test(String(value)) ? String(value) : "");
+  const luminance = (color) => {
+    const probe = document.createElement("span");
+    probe.style.color = color;
+    document.body.appendChild(probe);
+    const match = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g);
+    probe.remove();
+    if (!match) return 1;
+    const [r, g, b] = match.slice(0, 3).map(Number);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  };
+  const apply = (theme) => {
+    const t = {};
+    for (const key of ["accent", "base00", "base01", "base02", "text"]) {
+      t[key] = safe(theme?.[key]);
+      if (!t[key]) return;
+    }
+    const dark = luminance(t.base01) < 0.5;
+    document.getElementById(STYLE_ID)?.remove();
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    const vars = `--chat-ink:${t.text};--chat-muted:color-mix(in srgb,${t.text} 62%,${t.base01});--chat-line:${t.base02};--chat-surface:${t.base01};--chat-subtle:${t.base00};--chat-accent:${t.accent};--chat-accent-hover:color-mix(in srgb,${t.accent} 82%,#000);`;
+    const ids = ["chat", "name", "counting", "guess-number", "word-snake"].map((n) => `gg-gridgrades-${n}`);
+    ids.push("gg-chat-profile");
+    const root = ids.map((id) => `html #${id},html #${id}[data-theme="dark"]`).join(",");
+    const fields = ids.map((id) => `html #${id} input,html #${id} select,html #${id} textarea`).join(",");
+    style.textContent = `${root}{${vars}}` +
+      `${fields}{border-color:${t.base02};background-color:${t.base00};color:${t.text};}` +
+      `html #gg-gridgrades-chat .gg-chat-reaction{border-color:${t.base02};background:${t.base00};color:${t.text};}` +
+      `html #gg-gridgrades-chat .gg-chat-button,html #gg-gridgrades-name .gg-chat-button{color:${luminance(t.accent) > 0.62 ? "#111" : "#fff"};}`;
+    document.head.appendChild(style);
+  };
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent) return;
+    if (event.data?.type === "yalsify-chat-theme") apply(event.data.theme);
+  });
+  window.parent.postMessage({ type: "yalsify-chat-need-theme" }, "*");
+})();
