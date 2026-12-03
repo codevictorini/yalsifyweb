@@ -753,7 +753,8 @@ function gpBuildMenu() {
     ownerTools.appendChild(button);
   });
   m.appendChild(ownerTools);
-  if (gpExtensionEnabled) {
+  const gpRefreshOwnerTools = () => {
+    ownerTools.querySelectorAll("[data-owner-action]").forEach((item) => (item.hidden = false));
     gpGameLeaderboardRequest("status")
       .then((auth) => {
         const isOwner = Boolean(auth?.signedIn && auth.isOwner);
@@ -771,6 +772,13 @@ function gpBuildMenu() {
       .catch(() => {
         ownerTools.hidden = true;
       });
+  };
+  if (gpExtensionEnabled) {
+    gpRefreshOwnerTools();
+    // Rol opnieuw bepalen zodra de chatsessie verandert (inloggen in het chatvenster).
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes.yalsify_chat_google_session) gpRefreshOwnerTools();
+    });
   }
   const shortcuts = document.createElement("div");
   shortcuts.className = "gg-shortcut-help";

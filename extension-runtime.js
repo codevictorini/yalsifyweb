@@ -26,6 +26,27 @@
         memoryStorage.set(key, value);
       }
     });
+    if (SESSION_KEY in values) shareSessionWithParent(values[SESSION_KEY]);
+  }
+
+  // In het Smartschool-venster: geef de sessie door aan de extensie.
+  function shareSessionWithParent(session) {
+    if (window.parent === window) return;
+    const valid = session?.access_token && session?.refresh_token;
+    // Alleen naar Smartschool sturen, nooit naar een andere pagina die dit venster insluit.
+    let parentOrigin = "";
+    try {
+      parentOrigin = location.ancestorOrigins?.[0] || new URL(document.referrer).origin;
+    } catch {
+      return;
+    }
+    let host = "";
+    try { host = new URL(parentOrigin).hostname; } catch { return; }
+    if (host !== "smartschool.be" && !host.endsWith(".smartschool.be")) return;
+    window.parent.postMessage(
+      { type: "yalsify-chat-session-update", session: valid ? session : null },
+      parentOrigin
+    );
   }
 
   function notifyStorageChanged(changes) {
@@ -35,6 +56,7 @@
 
   function removeStored(keys) {
     const names = Array.isArray(keys) ? keys : [keys];
+    if (names.includes(SESSION_KEY)) shareSessionWithParent(null);
     names.forEach((key) => {
       memoryStorage.delete(key);
       try {
@@ -334,6 +356,7 @@
       }
     });
     if (!readStored(SESSION_KEY)) window.parent.postMessage({ type: "yalsify-chat-need-session" }, "*");
+    else shareSessionWithParent(readStored(SESSION_KEY));
   }
 
   const callbackParams = new URLSearchParams(location.hash.slice(1));
