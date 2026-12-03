@@ -784,6 +784,12 @@ async function chatHandleRequest(message) {
         }))
       : [];
   }
+  if (message.action === "typing" || message.action === "typing-list") {
+    return chatFetch(
+      `/rest/v1/rpc/${message.action === "typing" ? "chat_set_typing" : "chat_get_typing"}`,
+      { method: "POST", session, body: { p_room: room } }
+    );
+  }
   if (message.action === "presence-list") {
     return chatFetch("/rest/v1/rpc/chat_list_room_presence", {
       method: "POST",

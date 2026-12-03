@@ -26,6 +26,9 @@
     monospace: '"Courier New", monospace',
   };
   let pollTimer = null;
+  let typingTimer = null;
+  let lastTypingSent = 0;
+  let typingUnavailable = false;
   let countingPollTimer = null;
   let countingRefreshBusy = false;
   let guessNumberPollTimer = null;
@@ -1327,6 +1330,49 @@
         .gg-chat-custom-emoji-form { grid-template-columns:1fr; }
         .gg-chat-msg { padding:9px 10px; }
       }
+      /* ---- Nieuwe indeling ---- */
+      #${CHAT_MODAL_ID} { font-size:15px; }
+      #${CHAT_MODAL_ID} .gg-chat-card { width:min(1040px,100%);border-radius:16px;box-shadow:0 24px 70px rgba(16,24,40,.28); }
+      #${CHAT_MODAL_ID} .gg-chat-head { gap:10px;padding:14px 20px;background:var(--chat-surface); }
+      #${CHAT_MODAL_ID} .gg-chat-body { gap:10px;padding:14px 20px 16px; }
+      #${CHAT_MODAL_ID} .gg-chat-userbar { padding:6px 4px;border:0;border-radius:0;background:transparent;color:var(--chat-muted);font-size:.78rem; }
+      #${CHAT_MODAL_ID} .gg-chat-message-toolbar { gap:10px; }
+      #${CHAT_MODAL_ID} .gg-chat-message-search { height:38px;padding:0 14px;border-radius:19px;font-size:.84rem; }
+      #${CHAT_MODAL_ID} .gg-chat-message-count { font-size:.74rem; }
+      #${CHAT_MODAL_ID} .gg-chat-messages { padding:6px 4px;border:0;border-radius:0;background:transparent; }
+      #${CHAT_MODAL_ID} .gg-chat-msg-row { position:relative;align-items:flex-start;gap:12px;margin:0;padding:8px 14px;border:0;border-radius:10px;transition:background .12s; }
+      #${CHAT_MODAL_ID} .gg-chat-msg-row:hover { background:var(--chat-subtle); }
+      #${CHAT_MODAL_ID} .gg-chat-msg { gap:13px;padding:0;align-items:flex-start; }
+      #${CHAT_MODAL_ID} .gg-chat-avatar { width:42px;height:42px;margin-top:1px; }
+      #${CHAT_MODAL_ID} .gg-chat-msg-head { gap:4px 9px;margin-bottom:2px;align-items:baseline; }
+      #${CHAT_MODAL_ID} .gg-chat-msg-name { font-size:.95rem;font-weight:700; }
+      #${CHAT_MODAL_ID} .gg-chat-time { color:var(--chat-muted);font-size:.74rem; }
+      #${CHAT_MODAL_ID} .gg-chat-content { font-size:.97rem;line-height:1.5; }
+      #${CHAT_MODAL_ID} .gg-chat-reply-quote { margin:0 0 5px;padding:5px 10px;border:0;border-left:3px solid var(--chat-accent);border-radius:0 6px 6px 0;background:color-mix(in srgb,var(--chat-accent) 7%,transparent);font-size:.82rem; }
+      #${CHAT_MODAL_ID} .gg-chat-reaction { min-height:26px;padding:0 9px;border-radius:13px;font-size:.82rem; }
+      /* acties pas zichtbaar bij hover, zwevend rechtsboven */
+      #${CHAT_MODAL_ID} .gg-chat-message-controls { position:absolute;top:-14px;right:14px;z-index:2;display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--chat-line);border-radius:9px;background:var(--chat-surface);box-shadow:0 4px 14px rgba(16,24,40,.12);opacity:0;pointer-events:none;transition:opacity .12s; }
+      #${CHAT_MODAL_ID} .gg-chat-msg-row:hover .gg-chat-message-controls,
+      #${CHAT_MODAL_ID} .gg-chat-msg-row:focus-within .gg-chat-message-controls { opacity:1;pointer-events:auto; }
+      #${CHAT_MODAL_ID} .gg-chat-message-controls .gg-chat-icon-action,
+      #${CHAT_MODAL_ID} .gg-chat-message-controls .gg-chat-mod-icon { width:30px;height:30px; }
+      @media (hover:none) { #${CHAT_MODAL_ID} .gg-chat-message-controls { position:static;opacity:1;pointer-events:auto;box-shadow:none;border:0;padding:0; } }
+      /* invoerbalk */
+      #${CHAT_MODAL_ID} #gg-chat-form { padding:8px;border:1px solid var(--chat-line);border-radius:14px;background:var(--chat-surface);box-shadow:0 2px 10px rgba(16,24,40,.06); }
+      #${CHAT_MODAL_ID} #gg-chat-form:focus-within { border-color:var(--chat-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--chat-accent) 16%,transparent); }
+      #${CHAT_MODAL_ID} #gg-chat-form .gg-chat-input { height:44px;border:0;background:transparent;font-size:.97rem;box-shadow:none; }
+      #${CHAT_MODAL_ID} #gg-chat-form .gg-chat-input:focus { outline:0;box-shadow:none; }
+      #${CHAT_MODAL_ID} #gg-chat-form .gg-chat-compose-emoji { width:42px;height:42px;border:0;border-radius:10px;background:transparent; }
+      #${CHAT_MODAL_ID} #gg-chat-form .gg-chat-button { min-height:42px;padding:0 20px;border-radius:10px;font-size:.88rem; }
+      /* aan het typen */
+      .gg-chat-typing { display:flex;align-items:center;gap:8px;height:20px;margin:-2px 6px 0;color:var(--chat-muted);font-size:.8rem;font-style:italic; }
+      .gg-chat-typing:empty { visibility:hidden; }
+      .gg-chat-typing-dots { display:inline-flex;gap:3px; }
+      .gg-chat-typing-dots i { width:5px;height:5px;border-radius:50%;background:var(--chat-muted);animation:gg-typing-bounce 1.2s infinite ease-in-out; }
+      .gg-chat-typing-dots i:nth-child(2) { animation-delay:.15s; }
+      .gg-chat-typing-dots i:nth-child(3) { animation-delay:.3s; }
+      @keyframes gg-typing-bounce { 0%,60%,100% { opacity:.3;transform:translateY(0); } 30% { opacity:1;transform:translateY(-3px); } }
+      @media (prefers-reduced-motion:reduce) { .gg-chat-typing-dots i { animation:none;opacity:.7; } }
     `;
     document.head.appendChild(style);
 
@@ -1465,6 +1511,7 @@
                 <button class="gg-chat-jump-latest" id="gg-chat-jump-latest" type="button" hidden>Naar nieuwste</button>
               </div>
               <div class="gg-chat-messages" id="gg-chat-messages" aria-live="polite"><div class="gg-chat-empty">Berichten laden…</div></div>
+              <div class="gg-chat-typing" id="gg-chat-typing" aria-live="polite"></div>
               <form class="gg-chat-compose" id="gg-chat-form">
                 <div class="gg-chat-reply-pending" id="gg-chat-reply-preview" hidden>
                   <span id="gg-chat-reply-preview-text"></span>
@@ -1921,7 +1968,17 @@
     });
     modal.querySelector("#gg-chat-form").addEventListener("submit", (event) => {
       event.preventDefault();
+      lastTypingSent = 0;
       sendMessage();
+    });
+    modal.querySelector("#gg-chat-content").addEventListener("input", (event) => {
+      const value = event.target.value;
+      if (!value.trim() || value.startsWith("!") || typingUnavailable || !joined) return;
+      if (Date.now() - lastTypingSent < 2500) return;
+      lastTypingSent = Date.now();
+      chatCall("typing", { room: currentRoom }).catch(() => {
+        typingUnavailable = true;
+      });
     });
     modal.querySelector("#gg-chat-command-help").addEventListener("click", (event) => {
       const close = event.target.closest("[data-command-help-close]");
@@ -4488,6 +4545,7 @@
       await refreshMessages();
       startRoomPresence();
       if (!pollTimer) pollTimer = setInterval(refreshMessages, 4000);
+      startTypingPolling();
     } catch (error) {
       setStatus("gg-chat-status", error.message, true);
     } finally {
@@ -6704,9 +6762,51 @@
     return trimmed;
   }
 
+  function renderTyping(names) {
+    const box = document.getElementById("gg-chat-typing");
+    if (!box) return;
+    box.replaceChildren();
+    if (!names.length) return;
+    const dots = document.createElement("span");
+    dots.className = "gg-chat-typing-dots";
+    dots.innerHTML = "<i></i><i></i><i></i>";
+    const text = document.createElement("span");
+    text.textContent =
+      names.length === 1
+        ? `${names[0]} is aan het typen…`
+        : names.length === 2
+          ? `${names[0]} en ${names[1]} zijn aan het typen…`
+          : "Meerdere mensen zijn aan het typen…";
+    box.append(dots, text);
+  }
+
+  function startTypingPolling() {
+    if (typingTimer || typingUnavailable) return;
+    typingTimer = setInterval(async () => {
+      if (!joined || document.hidden || typingUnavailable) return;
+      const room = currentRoom;
+      try {
+        const names = await chatCall("typing-list", { room });
+        if (room === currentRoom && Array.isArray(names)) {
+          renderTyping(names.filter((n) => typeof n === "string").slice(0, 3));
+        }
+      } catch {
+        typingUnavailable = true;
+        stopTypingPolling();
+      }
+    }, 2000);
+  }
+
+  function stopTypingPolling() {
+    if (typingTimer) clearInterval(typingTimer);
+    typingTimer = null;
+    renderTyping([]);
+  }
+
   function stopPolling() {
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = null;
+    stopTypingPolling();
     stopNameApprovalPolling();
     stopRoomPresence();
   }
