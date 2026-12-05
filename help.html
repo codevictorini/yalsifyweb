@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f5">
+    <title>Help — Yalsify</title>
+    <link rel="icon" href="icon_128.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      :root{--bg:#f9f8f5;--surface:#fff;--border:#e4e1d9;--text:#1a1a1a;--muted:#6b6b6b;--accent:#2563eb;font-family:"Inter",system-ui,sans-serif;color:var(--text);background:var(--bg);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+      *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+      body{min-height:100vh;background:var(--bg)}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+      [hidden]{display:none!important}.wrap{width:min(1080px,calc(100% - 40px));margin:0 auto}
+      header{border-bottom:1px solid var(--border);background:#fff;position:sticky;top:0;z-index:10}
+      .header-inner{display:flex;align-items:center;height:56px;gap:24px}
+      .logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;color:#1a1a1a}.logo img{width:28px;height:28px}
+      nav{display:flex;align-items:center;gap:2px;margin-left:auto;flex-wrap:wrap}
+      nav a{display:inline-flex;align-items:center;height:34px;padding:0 10px;border-radius:6px;color:var(--muted);font-size:13px;font-weight:500}
+      nav a:hover,nav a[aria-current]{background:#f0ede8;color:#1a1a1a;text-decoration:none}
+      .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:44px 0 64px;align-items:start}
+      .side{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+      .side a{padding:6px 10px;border-radius:6px;color:var(--muted);font-weight:500;font-size:13px}
+      .side a:hover,.side a.on{background:#fff;color:var(--text);text-decoration:none;box-shadow:0 0 0 1px var(--border)}
+      .label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+      h1{font-size:28px;font-weight:600;letter-spacing:-.4px}
+      .lead{color:var(--muted);margin:8px 0 18px;max-width:560px}
+      .search{width:100%;max-width:420px;height:38px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:#fff;font:inherit;margin-bottom:22px}
+      .search:focus{outline:2px solid #bfd3fb;border-color:var(--accent)}
+      .sec{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:16px;scroll-margin-top:76px}
+      .sec h2{font-size:18px;font-weight:600;margin-bottom:10px;letter-spacing:-.2px}.sec h3{font-size:14px;font-weight:600;margin:16px 0 6px}
+      .sec p{margin:0 0 10px}.sec ul,.sec ol{margin:0 0 10px 20px}.sec li{margin:4px 0}
+      code,kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#f3f1ec;border:1px solid var(--border);border-radius:5px;padding:1px 6px}
+      kbd{box-shadow:0 1px 0 var(--border)}
+      .steps{counter-reset:s;list-style:none;margin-left:0!important}
+      .steps li{counter-increment:s;position:relative;padding-left:34px;margin:10px 0}
+      .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+      .note{margin-top:12px;padding:11px 14px;border-radius:8px;background:#eef4ff;border:1px solid #cfe0fd;color:#1e3a8a}
+      .tbl{width:100%;border-collapse:collapse;margin:8px 0 12px}
+      .tbl th,.tbl td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--border)}.tbl th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+      .card{border:1px solid var(--border);border-radius:10px;padding:14px;background:#fcfbf9}.card h3{margin:0 0 4px!important}.card p{margin:0;color:var(--muted)}
+      details{border:1px solid var(--border);border-radius:8px;margin:8px 0;background:#fcfbf9}
+      summary{cursor:pointer;padding:11px 14px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:10px}
+      summary::after{content:"+";color:var(--muted);font-weight:600}details[open] summary::after{content:"–"}
+      summary::-webkit-details-marker{display:none}details p{padding:0 14px 12px;margin:0;color:#3a3a3a}
+      .empty{padding:30px;text-align:center;color:var(--muted)}
+      footer{border-top:1px solid var(--border);padding:22px 0 40px;color:var(--muted);font-size:13px;text-align:center}
+      @media(max-width:820px){.layout{grid-template-columns:1fr;gap:18px;padding-top:28px}.side{position:static;flex-direction:row;flex-wrap:wrap}.sec{padding:18px}}
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner wrap">
+        <a class="logo" href="./"><img src="icon_128.png" alt="">Yalsify</a>
+        <nav aria-label="Hoofdnavigatie">
+          <a href="settings.html">Instellingen</a>
+          <a href="download.html">Download</a>
+          <a href="help.html" aria-current="page">Help</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="credits.html">Credits</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap layout">
+      <aside class="side" aria-label="Onderwerpen"><a href="#start">Aan de slag</a><a href="#menu">Het Yalsify-menu</a><a href="#punten">Puntenoverzicht</a><a href="#groepen">Klasgroepen</a><a href="#tools">Tools</a><a href="#chat">Chat</a><a href="#games">Games</a><a href="#thema">Thema en Smartschool++</a><a href="#sync">Synchronisatie en gegevens</a><a href="#problemen">Problemen oplossen</a><a href="#contact">Hulp nodig of een idee?</a></aside>
+      <div>
+        <div class="label">Help</div>
+        <h1>Hoe werkt Yalsify?</h1>
+        <p class="lead">Alles over de extensie op één plek: van installeren tot klasgroepen en problemen oplossen.</p>
+        <input id="q" class="search" type="search" placeholder="Zoek in de help… (bv. chat, klasgroep, zwart scherm)" aria-label="Zoek in de help">
+        <section class="sec" id="start" data-search="aan de slag"><h2>Aan de slag</h2>
+<p>Yalsify is een extensie voor Smartschool met een handig menu, een beter puntenoverzicht, tools, games en een chat. Het werkt in Chrome en Firefox, en de meeste onderdelen vind je ook op de website.</p>
+<ol class="steps">
+<li><strong>Installeer de extensie</strong> via de <a href="download.html">downloadpagina</a>. Kies je browser (Chrome of Firefox) en volg de stappen.</li>
+<li><strong>Open Smartschool</strong> en log gewoon in. Yalsify werkt alleen op <code>smartschool.be</code>-pagina's en vraagt niets van je Smartschool-wachtwoord.</li>
+<li><strong>Klik op het Yalsify-knopje</strong> in de Smartschool-topbalk om het menu te openen. Daar vind je al het andere.</li>
+<li>Bij de eerste keer zie je een <strong>Wat is er nieuw</strong>-venster. Dat verschijnt maar één keer per versie en nooit op de loginpagina.</li>
+</ol>
+<div class="note"><strong>Tip:</strong> zie je de knop niet, ververs de pagina met Ctrl + F5. Staat de extensie uit, zet ze dan aan in <code>chrome://extensions</code> (Firefox: <code>about:addons</code>).</div></section><section class="sec" id="menu" data-search="het yalsify-menu"><h2>Het Yalsify-menu</h2>
+<p>Het menu is je startpunt. Je opent het via de Yalsify-knop in de topbalk van Smartschool. Alles wat je daar niet nodig hebt kun je verbergen via de <a href="settings.html">instellingen</a>.</p>
+<ul>
+<li><strong>Snelle tools:</strong> rekenmachine, notities, flashcards, focus-timer, planning, studiehulp, games en chat.</li>
+<li><strong>Favorieten:</strong> sla pagina's van Smartschool op zodat je er met één klik terug naartoe gaat.</li>
+<li><strong>Sneltoetsen:</strong> <kbd>Ctrl</kbd> + <kbd>K</kbd> om de chat te zoeken, <kbd>Esc</kbd> om een venster te sluiten.</li>
+<li><strong>Menutitel en indeling</strong> pas je aan in de instellingen.</li>
+</ul></section><section class="sec" id="punten" data-search="puntenoverzicht"><h2>Puntenoverzicht</h2>
+<p>Open <strong>Yalsify-punten</strong> voor een veel overzichtelijkere versie van je resultaten. Bovenaan staan tabbladen:</p>
+<table class="tbl">
+<tr><th>Tabblad</th><th>Wat je er doet</th></tr>
+<tr><td><strong>Overzicht</strong></td><td>Je totaalgemiddelde, je beste en zwakste vak en een kaart per vak met al je toetsen. Zoek snel een vak met het zoekveld.</td></tr>
+<tr><td><strong>Trends</strong></td><td>Zie per vak en in totaal of je stijgt of daalt.</td></tr>
+<tr><td><strong>Periodes</strong></td><td>Vergelijk je periodes met elkaar.</td></tr>
+<tr><td><strong>Weken</strong></td><td>Je punten per week, zodat je ziet wanneer het goed of minder goed ging.</td></tr>
+<tr><td><strong>Wat als</strong></td><td>Reken uit wat een toekomstig punt met je gemiddelde doet, of wat je nodig hebt om een doel te halen.</td></tr>
+<tr><td><strong>Vergelijken</strong></td><td>Vergelijk je gemiddelde per vak met klasgenoten (zie <a href="#groepen">Klasgroepen</a>).</td></tr>
+</table>
+<p>Lager in het overzicht staat een tabel met al je punten. Daar kun je filteren, sorteren en exporteren.</p>
+<h3>Boven of onder het klasgemiddelde</h3>
+<p>Op elke vakkaart kan een label staan, zoals <em>▲ 3,2% boven klas</em> of <em>▼ 1,8% onder klas</em>. Yalsify gebruikt daarvoor het klasgemiddelde dat Smartschool zelf meegeeft per toets. Staat dat er niet bij, dan gebruikt het het gemiddelde van je klasgroep. Beweeg met je muis over het label om te zien waar het op gebaseerd is.</p>
+<div class="note"><strong>Let op:</strong> Yalsify toont dit label alleen als er genoeg gegevens zijn. Een groepsgemiddelde heeft minstens 2 personen met dat vak nodig.</div></section><section class="sec" id="groepen" data-search="klasgroepen"><h2>Klasgroepen</h2>
+<p>Met een klasgroep vergelijk je je gemiddelde per vak met klasgenoten. Je deelt nooit afzonderlijke punten, alleen je gemiddelde per vak.</p>
+<ol class="steps">
+<li>Ga naar <strong>Yalsify-punten → Vergelijken</strong> en vul je naam in.</li>
+<li><strong>Maak een groep</strong> en deel de join-link met je klas, of <strong>join</strong> een groep met een code of link.</li>
+<li>Je ziet per vak je gemiddelde, het klasgemiddelde, het verschil en je plaats.</li>
+</ol>
+<ul>
+<li>De eigenaar kan leden verwijderen, de code vernieuwen of de groep wissen.</li>
+<li>Je kunt een groep op elk moment verlaten. Je gegevens verdwijnen dan uit de groep.</li>
+<li>Het gemiddelde is dat van de leden die Yalsify gebruiken. Bij weinig leden zegt het dus minder over de hele klas.</li>
+</ul></section><section class="sec" id="tools" data-search="tools"><h2>Tools</h2>
+<div class="grid">
+<div class="card"><h3>Rekenmachine</h3><p>Snel rekenen zonder Smartschool te verlaten.</p></div>
+<div class="card"><h3>Notities</h3><p>Aantekeningen die lokaal op je apparaat bewaard blijven.</p></div>
+<div class="card"><h3>Flashcards</h3><p>Maak kaartjes met een vraag en antwoord en oefen ze op je eigen tempo. Kaarten die je moeilijk vindt komen vaker terug.</p></div>
+<div class="card"><h3>Focus-timer</h3><p>Werk in blokken met pauzes, zodat je geconcentreerd blijft.</p></div>
+<div class="card"><h3>Planning</h3><p>Houd taken bij en haal opdrachten uit de Smartschool-planner. Je kunt ook favorieten opslaan.</p></div>
+<div class="card"><h3>Studiehulp</h3><p>Vraag uitleg of een voorbeeld als je vastzit. Controleer belangrijke antwoorden altijd zelf, een assistent kan fouten maken.</p></div>
+</div></section><section class="sec" id="chat" data-search="chat"><h2>Chat</h2>
+<p>Praat met andere Yalsify-gebruikers in de globale chat of in kleinere kanalen.</p>
+<ul>
+<li><strong>Inloggen:</strong> de chat gebruikt een Google-account om je te herkennen. Je kiest een naam en moet de regels accepteren.</li>
+<li><strong>Typen:</strong> je ziet wanneer iemand aan het typen is.</li>
+<li><strong>Zoeken:</strong> druk op <kbd>Ctrl</kbd> + <kbd>K</kbd> om te zoeken.</li>
+<li><strong>Profiel:</strong> klik op een naam om iemands profiel te bekijken. Je eigen profiel pas je aan in de chat.</li>
+<li><strong>Moderatie:</strong> moderators en de eigenaar kunnen berichten verwijderen en gebruikers beperken. Wees dus aardig: pesten, spam en haat zijn niet toegelaten.</li>
+</ul>
+<div class="note"><strong>Privacy:</strong> alles wat je in de chat schrijft kunnen anderen lezen. Deel nooit wachtwoorden of privégegevens.</div></section><section class="sec" id="games" data-search="games"><h2>Games</h2>
+<p>Snake, Flappy Bird, Tetris, 2048, memory en meer, voor tussendoor.</p>
+<ul>
+<li><strong>Met scorebord:</strong> log in met Google om je score op het scorebord te zetten. Op het scorebord zie je profielfoto's. Klik op een naam om dat profiel te bekijken.</li>
+<li><strong>Offline spelen:</strong> kies <em>Offline spelen</em> als je geen account wilt gebruiken. Dan speel je gewoon, maar zonder scorebord.</li>
+<li><strong>Besturing:</strong> bij elk spel staat de uitleg onder het scherm. Op je telefoon zijn er schermknoppen.</li>
+</ul></section><section class="sec" id="thema" data-search="thema en smartschool++"><h2>Thema en Smartschool++</h2>
+<p>Yalsify past zich aan je Smartschool aan.</p>
+<ul>
+<li><strong>Smartschool++:</strong> gebruik je die extensie, dan nemen de Yalsify-vensters en de chat de kleuren van Smartschool++ over.</li>
+<li><strong>Eigen thema:</strong> zonder Smartschool++ kies je zelf een accentkleur, achtergrond en lettertype op de <a href="theme.html">themapagina</a>.</li>
+<li><strong>Donker en licht:</strong> de chat en het venster volgen je thema.</li>
+</ul>
+<p>Zie je rare kleuren of botsende onderdelen? Herlaad Smartschool met Ctrl + F5 en kijk of de extensie up-to-date is.</p></section><section class="sec" id="sync" data-search="synchronisatie en gegevens"><h2>Synchronisatie en gegevens</h2>
+<p>Je instellingen, notities en flashcards staan standaard <strong>lokaal in je browser</strong>. Met inloggen kun je ze synchroniseren (zie <a href="sync.html">synchronisatie</a>).</p>
+<ul>
+<li>Je Smartschool-wachtwoord ziet of bewaart Yalsify nooit.</li>
+<li>Je punten worden op je eigen apparaat verwerkt. Alleen je gemiddelde per vak gaat naar een klasgroep, en alleen als je zelf in een groep zit.</li>
+<li>Meer over wat we bewaren staat op de <a href="privacy.html">privacypagina</a>.</li>
+</ul></section><section class="sec" id="problemen" data-search="problemen oplossen"><h2>Problemen oplossen</h2>
+<div class="faq">
+<details><summary>De Yalsify-knop staat niet in Smartschool</summary><p>Ververs met Ctrl + F5. Controleer of de extensie aan staat. Staat ze aan en zie je niets? Verwijder ze en installeer ze opnieuw via de <a href="download.html">downloadpagina</a>.</p></details>
+<details><summary>Ik zie ruwe tekst (JSON) na het inloggen</summary><p>Dat is opgelost in de nieuwste versie. Update de extensie, sluit alle Smartschool-tabbladen en log opnieuw in.</p></details>
+<details><summary>Ik krijg een zwart scherm met Smartschool++</summary><p>Update Yalsify naar de nieuwste versie. Daarin gebruikt Yalsify een eigen kleurklasse, zodat het niet meer botst met Smartschool++.</p></details>
+<details><summary>Het puntenoverzicht laadt niet</summary><p>Zorg dat je ingelogd bent op Smartschool en open Resultaten even. Probeer daarna Yalsify-punten opnieuw.</p></details>
+<details><summary>Er staat geen label “boven/onder klas” bij mijn vakken</summary><p>Smartschool geeft het klasgemiddelde niet voor elke toets, en een klasgroep heeft minstens 2 leden met dat vak nodig. Sluit je aan bij een klasgroep of vraag klasgenoten om dat ook te doen.</p></details>
+<details><summary>De chat opent niet of sluit meteen</summary><p>Log in met Google in het chatvenster, accepteer de regels en kies een naam. Blijft het fout gaan, ververs de pagina en probeer opnieuw.</p></details>
+<details><summary>Mijn profiel opslaan lukt niet</summary><p>Probeer uit en weer in te loggen in de chat. Blijft het mislukken, meld het in de Discord.</p></details>
+<details><summary>Ik kan niet inloggen om te spelen</summary><p>Controleer of pop-ups zijn toegestaan en probeer opnieuw. Wil je gewoon spelen? Kies Offline spelen.</p></details>
+</div></section><section class="sec" id="contact" data-search="hulp nodig of een idee?"><h2>Hulp nodig of een idee?</h2>
+<p>Kom je er niet uit, of heb je een idee voor een nieuwe functie? Kom langs op de <a href="discord.html">Discord</a>. Vermeld je browser (Chrome of Firefox), je versie van Yalsify en wat je deed toen het misging. Een screenshot helpt enorm.</p></section>
+        <div id="empty" class="empty" hidden>Niets gevonden. Probeer een ander woord of vraag het op de <a href="discord.html">Discord</a>.</div>
+      </div>
+    </main>
+    <footer><div class="wrap"><a href="help.html">Help</a> · <a href="privacy.html">Privacy</a> · <a href="credits.html">Credits</a></div></footer>
+    <script>
+      const q=document.getElementById('q'),secs=[...document.querySelectorAll('.sec')],empty=document.getElementById('empty');
+      q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let n=0;secs.forEach(s=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.hidden=!hit;if(hit)n++;if(v&&hit)s.querySelectorAll('details').forEach(d=>d.open=d.textContent.toLowerCase().includes(v))});empty.hidden=n>0});
+      const links=[...document.querySelectorAll('.side a')];
+      const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});
+      secs.forEach(s=>io.observe(s));
+    </script>
+  </body>
+</html>
