@@ -198,6 +198,7 @@ const GP_ITEMS = [
   { tab: "calc", label: "Rekenmachine" },
   { tab: "note", label: "Notitieblok" },
   { tab: "flashcards", label: "Flashcards" },
+  { tab: "rapport", label: "Rapport" },
   { tab: "timer", label: "Timer" },
   { tab: "games", label: "Minigames" },
   { tab: "assistant", label: "AI-chat" },
@@ -698,6 +699,7 @@ function gpBuildMenu() {
         '<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="18" r="11" fill="#55c85a"/><path d="M16 11v7l5 3M12 3h8M16 3v4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m23 7 2 2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>',
       games:
         '<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="8" width="26" height="17" rx="5" fill="#7b68ee"/><path d="M9 16h6m-3-3v6m9-2h.1m3-3h.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+      rapport: '<svg viewBox="0 0 32 32" fill="none"><path d="M7 3h14l6 6v20H7z" fill="#ff7a3d"/><path d="M21 3v7h6" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M11 24v-4m5 4v-8m5 8v-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
       chat: '<svg viewBox="0 0 32 32" fill="none"><path d="M5 6h22v16H15l-7 5v-5H5z" fill="#7b68ee"/><path d="M10 12h12M10 17h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
       assistant: '<svg viewBox="0 0 32 32" fill="none"><path d="M7 5h18a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-8l-7 5v-5H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" fill="#39724b"/><path d="M11 12h10M11 17h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
       logs: '<svg viewBox="0 0 32 32" fill="none"><rect x="5" y="4" width="22" height="24" rx="3" fill="#526579"/><path d="M11 11h10M11 16h10M11 21h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -3158,6 +3160,20 @@ function gpBuild() {
         <div class="gt-note-status" id="gt-note-status"></div>
       </div>
 
+      <!-- Rapport -->
+      <div class="gp-panel" id="gp-panel-rapport">
+        <div class="gp-rep-bar">
+          <label class="gp-rep-field"><span>Naam op het rapport</span><input class="gp-input" id="gp-rep-name" type="text" maxlength="40" placeholder="Optioneel"></label>
+          <label class="gp-rep-field"><span>Periode</span><select class="gp-input" id="gp-rep-period"><option value="">Alle periodes</option></select></label>
+          <div class="gp-rep-actions">
+            <button type="button" class="gt-note-btn" id="gp-rep-refresh">Vernieuwen</button>
+            <button type="button" class="gt-note-btn save" id="gp-rep-pdf" disabled>Downloaden als PDF</button>
+          </div>
+        </div>
+        <div class="gp-rep-status" id="gp-rep-status" role="status"></div>
+        <div class="gp-rep-pages" id="gp-rep-pages"></div>
+      </div>
+
       <!-- Flashcards -->
       <div class="gp-panel" id="gp-panel-flashcards">
         <section class="gp-flash-create" aria-labelledby="gp-flash-create-title">
@@ -3452,6 +3468,7 @@ function gpBuild() {
   gpBuildCalc(m);
   gpBuildNote(m);
   gpBuildFlashcards(m);
+  gpBuildReport(m);
   gpBuildTimer(m);
   gpBuildGames(m);
   gpWireAssistant(m);
@@ -5046,6 +5063,500 @@ const GT_CALC_BUTTONS = [
   { label: ",", cls: "", action: "dot" },
   { label: "=", cls: "eq", action: "eval" },
 ];
+
+// ── Rapport: een nette samenvatting van je punten met Yalsify-watermerk, als pdf te downloaden ──
+const GP_REPORT_NAME_KEY = "gg_report_name";
+const GP_REPORT_W = 1240; // A4 op 150 dpi
+const GP_REPORT_H = 1754;
+const GP_REPORT_FONT = '"Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif';
+
+function gpReportParseScore(text) {
+  const m = String(text || "").match(/^\s*([\d.,]+)\s*\/\s*([\d.,]+)\s*$/);
+  if (!m) return null;
+  const n = parseFloat(m[1].replace(",", "."));
+  const d = parseFloat(m[2].replace(",", "."));
+  return Number.isFinite(n) && Number.isFinite(d) && d > 0 ? { n, d } : null;
+}
+
+async function gpReportLoadRows() {
+  const fromStorage = () =>
+    new Promise((resolve) => {
+      chrome.storage.local.get({ yalsifyGrades: null }, (stored) => {
+        const grades = Array.isArray(stored.yalsifyGrades?.grades) ? stored.yalsifyGrades.grades : [];
+        resolve(
+          grades
+            .map((g) => ({ ...gpReportParseScore(g.score), period: g.period || "Onbekend", course: g.course || "Vak", name: g.name || "Toets", date: g.date || "" }))
+            .filter((row) => Number.isFinite(row.n))
+        );
+      });
+    });
+  if (/(^|\.)smartschool\.be$/i.test(location.hostname) && !gpIsLoginPage()) {
+    try {
+      const response = await fetch("/results/api/v1/evaluations?itemsOnPage=500", { credentials: "include" });
+      if (response.ok) {
+        const raw = await response.json();
+        if (Array.isArray(raw)) {
+          const rows = [];
+          raw.forEach((evaluation) => {
+            if (evaluation.type !== "normal") return;
+            const score = gpReportParseScore(evaluation.graphic?.description);
+            if (!score) return;
+            (evaluation.courses || []).forEach((course) => {
+              rows.push({
+                ...score,
+                period: evaluation.period?.name || "Onbekend",
+                course: course.name || "Vak",
+                name: evaluation.name || "Toets",
+                date: evaluation.date || "",
+              });
+            });
+          });
+          return rows;
+        }
+      }
+    } catch (error) {
+      // Terugvallen op de laatst bewaarde punten.
+    }
+  }
+  return fromStorage();
+}
+
+function gpReportModel(rows, period) {
+  const used = rows.filter((row) => !period || row.period === period);
+  const courses = new Map();
+  const periods = new Map();
+  let totalN = 0;
+  let totalD = 0;
+  used.forEach((row) => {
+    totalN += row.n;
+    totalD += row.d;
+    if (!courses.has(row.course)) courses.set(row.course, { name: row.course, n: 0, d: 0, tests: [] });
+    const course = courses.get(row.course);
+    course.n += row.n;
+    course.d += row.d;
+    course.tests.push(row);
+    if (!periods.has(row.period)) periods.set(row.period, { name: row.period, n: 0, d: 0 });
+    const p = periods.get(row.period);
+    p.n += row.n;
+    p.d += row.d;
+  });
+  const list = [...courses.values()]
+    .map((course) => {
+      course.tests.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      course.pct = (course.n / course.d) * 100;
+      const tests = course.tests;
+      course.trend = 0;
+      if (tests.length >= 4) {
+        const half = Math.floor(tests.length / 2);
+        const pct = (part) => (part.reduce((s, t) => s + t.n, 0) / part.reduce((s, t) => s + t.d, 0)) * 100;
+        const delta = pct(tests.slice(-half)) - pct(tests.slice(0, tests.length - half));
+        course.trend = delta > 3 ? 1 : delta < -3 ? -1 : 0;
+      }
+      return course;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "nl"));
+  return {
+    courses: list,
+    periods: [...periods.values()].map((p) => ({ ...p, pct: (p.n / p.d) * 100 })),
+    pct: totalD > 0 ? (totalN / totalD) * 100 : null,
+    tests: used.length,
+    period,
+  };
+}
+
+function gpReportFmtPct(value) {
+  return value == null ? "—" : `${value.toFixed(1).replace(".", ",")}%`;
+}
+function gpReportFmtNum(value) {
+  return String(Math.round(value * 10) / 10).replace(".", ",");
+}
+function gpReportFmtDate(value) {
+  const m = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : value || "";
+}
+function gpReportColor(pct) {
+  return pct >= 60 ? "#1c7a4a" : pct >= 50 ? "#b7791f" : "#c0392b";
+}
+function gpReportLabel(pct) {
+  return pct >= 60 ? "Goed" : pct >= 50 ? "Voldoende" : "Risico";
+}
+
+function gpReportRender(model, studentName) {
+  const pages = [];
+  const M = 90;
+  const CW = GP_REPORT_W - M * 2;
+  const today = new Date().toLocaleDateString("nl-BE", { day: "numeric", month: "long", year: "numeric" });
+  let canvas;
+  let ctx;
+  let y;
+
+  const font = (size, weight = 400) => `${weight} ${size}px ${GP_REPORT_FONT}`;
+  const fit = (text, maxWidth) => {
+    let value = String(text);
+    if (ctx.measureText(value).width <= maxWidth) return value;
+    while (value.length > 1 && ctx.measureText(value + "…").width > maxWidth) value = value.slice(0, -1);
+    return value + "…";
+  };
+  const logo = (x, top, size) => {
+    ctx.save();
+    ctx.fillStyle = "#ff5a1f";
+    ctx.beginPath();
+    ctx.roundRect(x, top, size, size, size * 0.24);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    const cell = size * 0.28;
+    const gap = size * 0.08;
+    const start = (size - cell * 2 - gap) / 2;
+    for (let i = 0; i < 4; i += 1) {
+      ctx.beginPath();
+      ctx.roundRect(x + start + (i % 2) * (cell + gap), top + start + Math.floor(i / 2) * (cell + gap), cell, cell, cell * 0.22);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  const watermark = () => {
+    ctx.save();
+    ctx.translate(GP_REPORT_W / 2, GP_REPORT_H / 2);
+    ctx.rotate(-Math.PI / 6);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(255, 90, 31, 0.085)";
+    ctx.font = font(250, 800);
+    ctx.fillText("YALSIFY", 0, 0);
+    ctx.fillStyle = "rgba(255, 90, 31, 0.05)";
+    ctx.font = font(54, 700);
+    for (let row = -4; row <= 4; row += 1) {
+      for (let col = -2; col <= 2; col += 1) {
+        if (row === 0 && col === 0) continue;
+        ctx.fillText("Yalsify", col * 520 + (row % 2) * 260, row * 300);
+      }
+    }
+    ctx.restore();
+  };
+  const newPage = () => {
+    canvas = document.createElement("canvas");
+    canvas.width = GP_REPORT_W;
+    canvas.height = GP_REPORT_H;
+    ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, GP_REPORT_W, GP_REPORT_H);
+    watermark();
+    ctx.textBaseline = "alphabetic";
+    pages.push(canvas);
+    y = M;
+  };
+  const ensure = (height) => {
+    if (y + height > GP_REPORT_H - 140) {
+      newPage();
+      return true;
+    }
+    return false;
+  };
+  const text = (value, x, baseline, size, weight, color, align = "left", maxWidth) => {
+    ctx.font = font(size, weight);
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.fillText(maxWidth ? fit(value, maxWidth) : value, x, baseline);
+  };
+  const bar = (x, top, width, height, pct, color) => {
+    ctx.fillStyle = "rgba(20, 30, 50, 0.09)";
+    ctx.beginPath();
+    ctx.roundRect(x, top, width, height, height / 2);
+    ctx.fill();
+    if (pct > 0) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, top, Math.max(height, (width * Math.min(pct, 100)) / 100), height, height / 2);
+      ctx.fill();
+    }
+  };
+  const heading = (title) => {
+    ensure(110);
+    text(title, M, y + 30, 30, 700, "#16233a");
+    ctx.fillStyle = "#ff5a1f";
+    ctx.fillRect(M, y + 46, 54, 4);
+    y += 80;
+  };
+
+  newPage();
+  // Kop
+  logo(M, y, 64);
+  text("Yalsify", M + 82, y + 44, 36, 700, "#16233a");
+  text("Puntenrapport", GP_REPORT_W - M, y + 28, 22, 600, "#ff5a1f", "right");
+  text(today, GP_REPORT_W - M, y + 58, 20, 400, "#6b7686", "right");
+  y += 130;
+  text("Puntenrapport", M, y, 58, 800, "#16233a");
+  y += 48;
+  const sub = [studentName, model.period || "Alle periodes"].filter(Boolean).join("  ·  ");
+  text(sub, M, y, 26, 500, "#516074");
+  y += 56;
+
+  // Kerncijfers
+  const sorted = [...model.courses].sort((a, b) => b.pct - a.pct);
+  const best = sorted[0];
+  const worst = sorted[sorted.length - 1];
+  const risk = model.courses.filter((c) => c.pct < 50).length;
+  const boxes = [
+    ["Gemiddelde", gpReportFmtPct(model.pct), model.pct == null ? "#16233a" : gpReportColor(model.pct)],
+    ["Vakken", String(model.courses.length), "#16233a"],
+    ["Toetsen", String(model.tests), "#16233a"],
+    ["Risico (< 50%)", String(risk), risk ? "#c0392b" : "#1c7a4a"],
+  ];
+  const bw = (CW - 3 * 20) / 4;
+  boxes.forEach(([label, value, color], i) => {
+    const x = M + i * (bw + 20);
+    ctx.fillStyle = "rgba(244, 246, 250, 0.82)";
+    ctx.strokeStyle = "#dde3ec";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, bw, 128, 16);
+    ctx.fill();
+    ctx.stroke();
+    text(label, x + 22, y + 40, 20, 600, "#6b7686");
+    text(value, x + 22, y + 98, 48, 800, color);
+  });
+  y += 160;
+  if (best && model.courses.length > 1) {
+    text(`Sterkste vak: ${best.name} (${gpReportFmtPct(best.pct)})`, M, y, 22, 500, "#1c7a4a", "left", CW);
+    y += 34;
+    text(`Zwakste vak: ${worst.name} (${gpReportFmtPct(worst.pct)})`, M, y, 22, 500, worst.pct < 50 ? "#c0392b" : "#b7791f", "left", CW);
+    y += 54;
+  } else {
+    y += 20;
+  }
+
+  // Per periode
+  if (!model.period && model.periods.length > 1) {
+    heading("Gemiddelde per periode");
+    model.periods.forEach((p) => {
+      ensure(60);
+      text(p.name, M, y + 22, 24, 500, "#16233a", "left", 330);
+      bar(M + 350, y + 4, 520, 22, p.pct, gpReportColor(p.pct));
+      text(gpReportFmtPct(p.pct), M + CW, y + 24, 24, 700, gpReportColor(p.pct), "right");
+      y += 56;
+    });
+    y += 20;
+  }
+
+  // Per vak
+  const courseHeader = () => {
+    ctx.strokeStyle = "#cfd6e1";
+    ctx.lineWidth = 2;
+    text("VAK", M, y + 20, 17, 700, "#6b7686");
+    text("TOETSEN", M + 470, y + 20, 17, 700, "#6b7686", "center");
+    text("PUNTEN", M + 580, y + 20, 17, 700, "#6b7686", "center");
+    text("GEMIDDELDE", M + 960, y + 20, 17, 700, "#6b7686", "right");
+    text("STATUS", M + CW, y + 20, 17, 700, "#6b7686", "right");
+    ctx.beginPath();
+    ctx.moveTo(M, y + 34);
+    ctx.lineTo(M + CW, y + 34);
+    ctx.stroke();
+    y += 50;
+  };
+  heading("Resultaten per vak");
+  courseHeader();
+  if (!model.courses.length) {
+    text("Er zijn nog geen punten gevonden.", M, y + 30, 24, 400, "#6b7686");
+    y += 60;
+  }
+  model.courses.forEach((course) => {
+    if (ensure(66)) courseHeader();
+    const color = gpReportColor(course.pct);
+    text(course.name, M, y + 28, 24, 600, "#16233a", "left", 380);
+    text(String(course.tests.length), M + 470, y + 28, 22, 400, "#516074", "center");
+    text(`${gpReportFmtNum(course.n)}/${gpReportFmtNum(course.d)}`, M + 580, y + 28, 20, 400, "#516074", "center");
+    bar(M + 650, y + 12, 130, 14, course.pct, color);
+    text(gpReportFmtPct(course.pct), M + 960, y + 28, 24, 700, color, "right");
+    const arrow = course.trend > 0 ? "↑ " : course.trend < 0 ? "↓ " : "";
+    text(arrow + gpReportLabel(course.pct), M + CW, y + 28, 21, 700, color, "right");
+    ctx.strokeStyle = "#e6eaf1";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(M, y + 48);
+    ctx.lineTo(M + CW, y + 48);
+    ctx.stroke();
+    y += 62;
+  });
+  if (model.courses.some((c) => c.trend)) {
+    y += 6;
+    text("↑ stijgende trend   ↓ dalende trend (laatste toetsen t.o.v. de eerste)", M, y + 16, 18, 400, "#6b7686");
+    y += 40;
+  }
+
+  // Alle toetsen
+  if (model.courses.length) {
+    newPage();
+    heading("Alle toetsen");
+    model.courses.forEach((course) => {
+      ensure(130);
+      text(course.name, M, y + 24, 26, 700, "#16233a", "left", CW - 200);
+      text(gpReportFmtPct(course.pct), M + CW, y + 24, 24, 700, gpReportColor(course.pct), "right");
+      y += 44;
+      course.tests.forEach((test) => {
+        ensure(46);
+        const pct = (test.n / test.d) * 100;
+        text(gpReportFmtDate(test.date), M + 10, y + 22, 20, 400, "#6b7686");
+        text(test.name, M + 170, y + 22, 21, 400, "#16233a", "left", 560);
+        text(`${gpReportFmtNum(test.n)}/${gpReportFmtNum(test.d)}`, M + 900, y + 22, 21, 500, "#516074", "right");
+        text(gpReportFmtPct(pct), M + CW, y + 22, 21, 700, gpReportColor(pct), "right");
+        ctx.strokeStyle = "#eef1f6";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(M, y + 36);
+        ctx.lineTo(M + CW, y + 36);
+        ctx.stroke();
+        y += 42;
+      });
+      y += 26;
+    });
+  }
+
+  // Voetnoot + voettekst op elke pagina
+  ensure(80);
+  text("Dit rapport is automatisch gemaakt door Yalsify op basis van je Smartschool-resultaten. Het is geen officieel schoolrapport.", M, y + 10, 17, 400, "#6b7686", "left", CW);
+  pages.forEach((page, index) => {
+    ctx = page.getContext("2d");
+    ctx.strokeStyle = "#dde3ec";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(M, GP_REPORT_H - 100);
+    ctx.lineTo(M + CW, GP_REPORT_H - 100);
+    ctx.stroke();
+    text(`Gemaakt met Yalsify  ·  ${today}`, M, GP_REPORT_H - 62, 19, 500, "#6b7686");
+    text(`Pagina ${index + 1} van ${pages.length}`, M + CW, GP_REPORT_H - 62, 19, 500, "#6b7686", "right");
+  });
+  return pages;
+}
+
+// Eenvoudige pdf-schrijver: elke pagina is een jpeg-afbeelding op A4.
+function gpReportPdfBlob(canvases) {
+  const encoder = new TextEncoder();
+  const parts = [];
+  const offsets = [];
+  let length = 0;
+  const push = (data) => {
+    const bytes = typeof data === "string" ? encoder.encode(data) : data;
+    parts.push(bytes);
+    length += bytes.length;
+  };
+  const begin = (id) => {
+    offsets[id] = length;
+    push(`${id} 0 obj\n`);
+  };
+  const jpegs = canvases.map((canvas) => {
+    const binary = atob(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
+    return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  });
+  const W = 595.28;
+  const H = 841.89;
+  push("%PDF-1.4\n");
+  begin(1);
+  push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  begin(2);
+  push(`<< /Type /Pages /Count ${canvases.length} /Kids [${canvases.map((_, i) => `${3 + i * 3} 0 R`).join(" ")}] >>\nendobj\n`);
+  canvases.forEach((canvas, i) => {
+    const page = 3 + i * 3;
+    const content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    begin(page);
+    push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${page + 2} 0 R >> >> /Contents ${page + 1} 0 R >>\nendobj\n`);
+    begin(page + 1);
+    push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+    begin(page + 2);
+    push(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegs[i].length} >>\nstream\n`);
+    push(jpegs[i]);
+    push("\nendstream\nendobj\n");
+  });
+  const count = 3 + canvases.length * 3;
+  const xref = length;
+  push(`xref\n0 ${count}\n0000000000 65535 f \n`);
+  for (let id = 1; id < count; id += 1) push(`${String(offsets[id]).padStart(10, "0")} 00000 n \n`);
+  push(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+
+function gpBuildReport(modal) {
+  if (!document.getElementById("gp-report-style")) {
+    const style = document.createElement("style");
+    style.id = "gp-report-style";
+    style.textContent = `
+      #gp-panel-rapport .gp-rep-bar { display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px; }
+      #gp-panel-rapport .gp-rep-field { display:flex;flex-direction:column;gap:4px;flex:1 1 160px;min-width:140px; }
+      #gp-panel-rapport .gp-rep-field span { font-size:.72rem;font-weight:600;opacity:.75; }
+      #gp-panel-rapport .gp-rep-actions { display:flex;gap:8px;flex-wrap:wrap; }
+      #gp-panel-rapport .gp-rep-status { min-height:18px;margin:2px 0 10px;font-size:.78rem;opacity:.8; }
+      #gp-panel-rapport .gp-rep-pages { display:flex;flex-direction:column;gap:14px;align-items:center; }
+      #gp-panel-rapport .gp-rep-pages canvas { width:100%;max-width:640px;height:auto;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.12); }
+    `;
+    document.head.appendChild(style);
+  }
+  const nameInput = modal.querySelector("#gp-rep-name");
+  const periodSelect = modal.querySelector("#gp-rep-period");
+  const status = modal.querySelector("#gp-rep-status");
+  const pagesEl = modal.querySelector("#gp-rep-pages");
+  const pdfButton = modal.querySelector("#gp-rep-pdf");
+  const refreshButton = modal.querySelector("#gp-rep-refresh");
+  if (!nameInput || !periodSelect || !pagesEl) return;
+  let rows = [];
+  let pages = [];
+  let loaded = false;
+
+  const draw = () => {
+    const model = gpReportModel(rows, periodSelect.value);
+    pages = gpReportRender(model, nameInput.value.trim());
+    pagesEl.replaceChildren(...pages);
+    pdfButton.disabled = !rows.length;
+    status.textContent = rows.length
+      ? `${model.tests} toetsen in ${model.courses.length} vakken · ${pages.length} ${pages.length === 1 ? "pagina" : "pagina's"}`
+      : "Geen punten gevonden. Log in op Smartschool en probeer opnieuw.";
+  };
+  const load = async () => {
+    status.textContent = "Punten worden geladen…";
+    refreshButton.disabled = true;
+    try {
+      rows = await gpReportLoadRows();
+      const current = periodSelect.value;
+      const periods = [...new Set(rows.map((row) => row.period))];
+      periodSelect.replaceChildren(new Option("Alle periodes", ""), ...periods.map((p) => new Option(p, p)));
+      if (periods.includes(current)) periodSelect.value = current;
+      loaded = true;
+      draw();
+    } catch (error) {
+      status.textContent = "Het rapport kon niet gemaakt worden.";
+    } finally {
+      refreshButton.disabled = false;
+    }
+  };
+
+  chrome.storage.local.get({ [GP_REPORT_NAME_KEY]: "" }, (stored) => {
+    nameInput.value = stored[GP_REPORT_NAME_KEY] || "";
+  });
+  nameInput.addEventListener("input", () => {
+    chrome.storage.local.set({ [GP_REPORT_NAME_KEY]: nameInput.value.trim().slice(0, 40) });
+    if (loaded) draw();
+  });
+  periodSelect.addEventListener("change", () => loaded && draw());
+  refreshButton.addEventListener("click", load);
+  pdfButton.addEventListener("click", () => {
+    if (!pages.length) return;
+    try {
+      const blob = gpReportPdfBlob(pages);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Yalsify-rapport-${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      status.textContent = "Pdf gedownload.";
+    } catch (error) {
+      status.textContent = "De pdf kon niet gemaakt worden.";
+    }
+  });
+  // Pas laden zodra het paneel voor het eerst geopend wordt.
+  new MutationObserver(() => {
+    if (!loaded && modal.querySelector("#gp-panel-rapport")?.classList.contains("gp-show")) load();
+  }).observe(modal.querySelector("#gp-panel-rapport"), { attributes: true, attributeFilter: ["class"] });
+}
 
 function gpBuildCalc(m) {
   const grid = m.querySelector("#gt-calc-grid");
