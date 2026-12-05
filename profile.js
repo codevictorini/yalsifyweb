@@ -2791,6 +2791,20 @@ function gpInjectStyle() {
     .gp-leaderboard-row:last-child { border-bottom:0; }
     .gp-leaderboard-rank { color:#87919b;font-variant-numeric:tabular-nums; }
     .gp-leaderboard-name { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    .gp-leaderboard-row { grid-template-columns:24px 28px minmax(0,1fr) auto !important; }
+    .gp-lb-avatar { width:26px;height:26px;border-radius:50%;object-fit:cover;background:#dfe3e8;color:#4c5663;display:grid;place-items:center;font-size:.62rem;font-weight:700;overflow:hidden; }
+    button.gp-leaderboard-name { all:unset;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;font-weight:600; }
+    button.gp-leaderboard-name:hover { text-decoration:underline; }
+    button.gp-leaderboard-name:focus-visible { outline:2px solid #315fbd;outline-offset:2px; }
+    .gp-lb-profile-back { position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.35); }
+    .gp-lb-profile { width:min(340px,92%);box-sizing:border-box;padding:18px;border:1px solid var(--color-base02,#d2d6dc);border-radius:4px;background:var(--color-base01,#fff);color:var(--color-text,#2b3440);box-shadow:0 6px 24px rgba(0,0,0,.25); }
+    .gp-lb-profile-top { display:flex;align-items:center;gap:12px;margin-bottom:10px; }
+    .gp-lb-profile .gp-lb-avatar { width:56px;height:56px;font-size:1.1rem; }
+    .gp-lb-profile h4 { margin:0;font-size:1rem; }
+    .gp-lb-profile p { margin:4px 0 0;font-size:.82rem;line-height:1.45;white-space:pre-wrap;word-break:break-word; }
+    .gp-lb-profile .gp-lb-badges { display:flex;flex-wrap:wrap;gap:4px;margin-top:6px; }
+    .gp-lb-profile .gp-lb-badges span { padding:1px 7px;border-radius:3px;background:var(--color-accent,#315fbd);color:#fff;font-size:.68rem;font-weight:700; }
+    .gp-lb-profile-actions { display:flex;justify-content:flex-end;margin-top:14px; }
     .gp-leaderboard-score { color:#303943;font-weight:650;font-variant-numeric:tabular-nums; }
     .gp-leaderboard-empty { margin:0;padding:8px 2px;color:#76808b;font-size:.72rem; }
     .gp-game-owner-check { margin:10px 0 0;color:#9b3232;font-size:.74rem; }
@@ -6273,6 +6287,8 @@ function gpNormalizeGameLeaderboards(value) {
         name,
         score: Math.floor(score),
         playedAt: Number.isFinite(entry?.playedAt) ? entry.playedAt : 0,
+        userId: typeof entry?.userId === "string" ? entry.userId : "",
+        avatarUrl: typeof entry?.avatarUrl === "string" && /^https:\/\//.test(entry.avatarUrl) ? entry.avatarUrl : "",
       };
       const key = name.toLocaleLowerCase();
       const previous = bestByName.get(key);
@@ -6624,15 +6640,96 @@ function gpRenderGameLeaderboard(game = gpActiveGame, modal = document.getElemen
     const rank = document.createElement("span");
     rank.className = "gp-leaderboard-rank";
     rank.textContent = `${index + 1}.`;
-    const name = document.createElement("span");
+    const avatar = gpLeaderboardAvatar(entry);
+    const name = document.createElement(entry.userId ? "button" : "span");
     name.className = "gp-leaderboard-name";
     name.textContent = entry.name;
+    if (entry.userId) {
+      name.type = "button";
+      name.title = "Profiel bekijken";
+      name.addEventListener("click", () => gpShowLeaderboardProfile(entry, modal));
+    }
     const score = document.createElement("strong");
     score.className = "gp-leaderboard-score";
     score.textContent = `${entry.score} ${game === "memory" ? "pogingen" : "punten"}`;
-    row.append(rank, name, score);
+    row.append(rank, avatar, name, score);
     list.appendChild(row);
   });
+}
+
+function gpLeaderboardAvatar(entry) {
+  const holder = document.createElement("span");
+  holder.className = "gp-lb-avatar";
+  holder.textContent = (entry.name || "?").slice(0, 2).toUpperCase();
+  if (entry.avatarUrl) {
+    const img = document.createElement("img");
+    img.className = "gp-lb-avatar";
+    img.alt = "";
+    img.src = entry.avatarUrl;
+    img.addEventListener("error", () => img.replaceWith(holder));
+    return img;
+  }
+  return holder;
+}
+
+async function gpShowLeaderboardProfile(entry, modal = document.getElementById(GP_MOD_ID)) {
+  const panel = modal?.querySelector("#gp-panel-games");
+  if (!panel || !entry?.userId) return;
+  panel.querySelector(".gp-lb-profile-back")?.remove();
+  const back = document.createElement("div");
+  back.className = "gp-lb-profile-back";
+  const card = document.createElement("div");
+  card.className = "gp-lb-profile";
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-label", `Profiel van ${entry.name}`);
+  const top = document.createElement("div");
+  top.className = "gp-lb-profile-top";
+  const title = document.createElement("div");
+  const heading = document.createElement("h4");
+  heading.textContent = entry.name;
+  title.append(heading);
+  top.append(gpLeaderboardAvatar(entry), title);
+  const body = document.createElement("p");
+  card.append(top, body);
+  const actions = document.createElement("div");
+  actions.className = "gp-lb-profile-actions";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "gp-game-btn";
+  close.textContent = "Sluiten";
+  actions.append(close);
+  card.append(actions);
+  back.append(card);
+  panel.style.position = panel.style.position || "relative";
+  panel.append(back);
+  const dismiss = () => back.remove();
+  close.addEventListener("click", dismiss);
+  back.addEventListener("click", (event) => { if (event.target === back) dismiss(); });
+  close.focus();
+  if (!gpGameSignedIn) {
+    body.textContent = "Log in met Google om profielen te bekijken.";
+    return;
+  }
+  body.textContent = "Profiel laden…";
+  try {
+    const profile = await gpGameLeaderboardRequest("profile-get", { userId: entry.userId });
+    body.textContent = "";
+    const status = String(profile?.status || "").trim();
+    const bio = String(profile?.bio || "").trim();
+    if (profile?.avatar_url && !entry.avatarUrl) top.replaceChild(gpLeaderboardAvatar({ ...entry, avatarUrl: profile.avatar_url }), top.firstChild);
+    const badges = document.createElement("div");
+    badges.className = "gp-lb-badges";
+    if (profile?.is_owner) badges.append(Object.assign(document.createElement("span"), { textContent: "Owner" }));
+    if (profile?.is_admin) badges.append(Object.assign(document.createElement("span"), { textContent: "Admin" }));
+    if (profile?.is_moderator) badges.append(Object.assign(document.createElement("span"), { textContent: "Mod" }));
+    (Array.isArray(profile?.roles) ? profile.roles : []).forEach((role) => {
+      badges.append(Object.assign(document.createElement("span"), { textContent: String(role?.badge_label || role?.name || "") }));
+    });
+    if (badges.childElementCount) title.append(badges);
+    body.textContent = [status, bio].filter(Boolean).join("\n\n") || "Dit account heeft nog geen profieltekst.";
+  } catch (error) {
+    body.textContent = error?.message || "Het profiel kon niet worden geladen.";
+  }
 }
 
 async function gpSubmitGameScore(game, score) {

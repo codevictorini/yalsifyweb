@@ -419,6 +419,18 @@ async function chatSignOut() {
   return { signedIn: false };
 }
 
+function chatMinigameEntries(entries) {
+  return Array.isArray(entries)
+    ? entries.map((entry) => ({
+        ...entry,
+        avatarUrl:
+          typeof entry?.avatarPath === "string" && entry.avatarPath
+            ? `${CHAT_API_URL}/storage/v1/object/public/yalsify-chat-avatars/${entry.avatarPath.split("/").map(encodeURIComponent).join("/")}`
+            : "",
+      }))
+    : entries;
+}
+
 async function chatHandleRequest(message) {
   if (message.action === "oauth-login") return chatOAuthAuth(message.provider);
   if (message.action === "google-login") return chatOAuthAuth("google");
@@ -537,10 +549,10 @@ async function chatHandleRequest(message) {
   if (message.action === "minigame-leaderboard-get") {
     const game = message.game;
     if (!YALSIFY_MINIGAMES.includes(game)) throw new Error("Kies een geldige minigame.");
-    return chatFetch("/rest/v1/rpc/yalsify_minigame_leaderboard_get", {
+    return chatMinigameEntries(await chatFetch("/rest/v1/rpc/yalsify_minigame_leaderboard_get", {
       method: "POST",
       body: { p_game: game },
-    });
+    }));
   }
   if (message.action === "minigame-leaderboard-submit") {
     const game = message.game;
@@ -558,11 +570,11 @@ async function chatHandleRequest(message) {
     ) {
       throw new Error("De score of spelersnaam is ongeldig.");
     }
-    return chatFetch("/rest/v1/rpc/yalsify_minigame_leaderboard_submit", {
+    return chatMinigameEntries(await chatFetch("/rest/v1/rpc/yalsify_minigame_leaderboard_submit", {
       method: "POST",
       session: await chatRequireSession(),
       body: { p_game: game, p_player_name: name, p_score: score },
-    });
+    }));
   }
   if (message.action === "minigame-owner-status") {
     const session = await chatGetSession();
