@@ -949,6 +949,13 @@
       .gg-chat-msg-pinned { border-inline-start:3px solid var(--chat-accent); }
       .gg-chat-pinned { display:grid;gap:6px;padding:8px 10px;border:1px solid var(--chat-line);border-radius:6px;background:var(--chat-subtle); }
       .gg-chat-pinned[hidden] { display:none !important; }
+      .gg-chat-blocked-msg .gg-chat-msg { border-left:3px solid #c0392b;background:rgba(192,57,43,.07); }
+      .gg-chat-blocked-tag { margin-left:6px;padding:1px 6px;border-radius:4px;background:#c0392b;color:#fff;font-size:.62rem;font-weight:650; }
+      .gg-chat-blocked-line { display:flex;align-items:baseline;gap:10px;flex-wrap:wrap; }
+      .gg-chat-blocked-line .gg-chat-content { opacity:.8; }
+      .gg-chat-allow-blocked { border:0;background:transparent;color:var(--chat-accent,#1a73e8);font:inherit;font-size:.74rem;font-weight:650;cursor:pointer; }
+      .gg-chat-allow-blocked:hover { text-decoration:underline; }
+      .gg-chat-allow-blocked:disabled { opacity:.6;cursor:default; }
       .gg-chat-pinned-item { display:flex;align-items:center;gap:8px;min-width:0;font-size:.72rem;color:var(--chat-muted); }
       .gg-chat-pinned-content { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--chat-ink); }
       .gg-chat-pinned-remove { flex:none;padding:3px 7px;border:1px solid var(--chat-line);border-radius:4px;background:var(--chat-surface);color:var(--chat-muted);font:inherit;font-size:.67rem;cursor:pointer; }
@@ -4633,6 +4640,62 @@
     }
   }
 
+  // Geblokkeerd bericht: alleen zichtbaar voor moderators, met [allow message].
+  function createBlockedMessageRow(message) {
+    const row = document.createElement("div");
+    row.className = "gg-chat-msg-row gg-chat-blocked-msg";
+    const item = document.createElement("article");
+    item.className = "gg-chat-msg";
+    const head = document.createElement("div");
+    head.className = "gg-chat-msg-head";
+    const name = document.createElement("strong");
+    name.className = "gg-chat-msg-name";
+    name.textContent = message.nickname || "Gebruiker";
+    const tag = document.createElement("span");
+    tag.className = "gg-chat-blocked-tag";
+    tag.textContent = "Geblokkeerd · alleen voor mods";
+    const time = document.createElement("time");
+    time.className = "gg-chat-time";
+    const date = new Date(message.created_at);
+    if (!Number.isNaN(date.getTime())) {
+      time.dateTime = date.toISOString();
+      time.textContent = new Intl.DateTimeFormat("nl-BE", {
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(date);
+    }
+    head.append(name, tag, time);
+    const body = document.createElement("div");
+    body.className = "gg-chat-msg-body";
+    const content = document.createElement("p");
+    content.className = "gg-chat-content";
+    content.textContent = message.content || "";
+    const allow = document.createElement("button");
+    allow.type = "button";
+    allow.className = "gg-chat-allow-blocked";
+    allow.textContent = "[allow message]";
+    allow.addEventListener("click", async () => {
+      allow.disabled = true;
+      allow.textContent = "Bezig…";
+      try {
+        await chatCall("allow-blocked-message", { attemptId: message.attempt_id });
+        const messages = await chatCall("list", { room: currentRoom });
+        renderMessages(messages);
+      } catch (error) {
+        allow.disabled = false;
+        allow.textContent = "[allow message]";
+        setStatus("gg-chat-status", error.message, true);
+      }
+    });
+    const line = document.createElement("div");
+    line.className = "gg-chat-blocked-line";
+    line.append(content, allow);
+    body.appendChild(line);
+    item.append(head, body);
+    row.appendChild(item);
+    return row;
+  }
+
   function renderMessages(messages) {
     const list = document.getElementById("gg-chat-messages");
     const wasAtBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
@@ -4659,6 +4722,10 @@
       return;
     }
     filteredMessages.forEach((message) => {
+      if (message.blocked_pending) {
+        list.appendChild(createBlockedMessageRow(message));
+        return;
+      }
       const row = document.createElement("div");
       row.className = "gg-chat-msg-row";
       const item = document.createElement("article");

@@ -754,7 +754,7 @@ async function chatHandleRequest(message) {
       session,
       body: {},
     });
-    return Array.isArray(rows)
+    const listed = Array.isArray(rows)
       ? rows.reverse().map((row) => ({
           ...row,
           avatar_url:
@@ -763,6 +763,45 @@ async function chatHandleRequest(message) {
               : "",
         }))
       : [];
+    // Geblokkeerde berichten zijn alleen voor moderators zichtbaar; anderen krijgen een fout (genegeerd).
+    try {
+      const pending = await chatFetch("/rest/v1/rpc/chat_list_pending_blocked_messages", {
+        method: "POST",
+        session,
+        body: { p_room: room },
+      });
+      if (Array.isArray(pending) && pending.length) {
+        pending.forEach((item) => {
+          listed.push({
+            id: `blocked-${item.id}`,
+            blocked_pending: true,
+            attempt_id: item.id,
+            room: item.room,
+            nickname: item.nickname,
+            content: item.content,
+            matched_word: item.matched_word,
+            user_id: item.user_id,
+            created_at: item.created_at,
+          });
+        });
+        listed.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      }
+    } catch (_error) {
+      /* geen moderator */
+    }
+    return listed;
+  }
+
+  if (message.action === "allow-blocked-message") {
+    const attemptId = Number(message.attemptId);
+    if (!Number.isInteger(attemptId) || attemptId <= 0) {
+      throw new Error("Het geblokkeerde bericht kon niet worden bepaald.");
+    }
+    return chatFetch("/rest/v1/rpc/chat_allow_blocked_message", {
+      method: "POST",
+      session,
+      body: { p_attempt_id: attemptId },
+    });
   }
   if (message.action === "word-snake-state") {
     return chatFetch("/rest/v1/rpc/chat_word_snake_state", {
@@ -1693,6 +1732,28 @@ async function chatHandleRequest(message) {
     }
     if (!content || content.length > 1000)
       throw new Error("Een bericht moet 1 tot 1000 tekens lang zijn.");
+    // Sterker filter voor verhulde woorden (k4nk3r, k.a.n.k.e.r, ...). Zonder het SQL-script gaat het bericht door.
+    let precheck = null;
+    try {
+      precheck = await chatFetch("/rest/v1/rpc/chat_precheck_message", {
+        method: "POST",
+        session,
+        body: {
+          p_room: room,
+          p_nickname: nickname,
+          p_content: content,
+          p_reply_to_message_id: replyToMessageId,
+          p_record: true,
+        },
+      });
+    } catch (error) {
+      if (error.status !== 404 && error.status !== 400) throw error;
+    }
+    if (typeof precheck === "string" && precheck) {
+      throw new Error(
+        "Bericht geblokkeerd: het bevat een woord dat niet is toegestaan. Alleen moderators zien dit bericht."
+      );
+    }
     const sent = await chatFetch(
       `/rest/v1/rpc/${replyToMessageId ? "chat_send_message_with_reply" : "chat_send_message"}`,
       {
@@ -1709,8 +1770,17 @@ async function chatHandleRequest(message) {
       }
     );
     if (sent === null) {
+      try {
+        await chatFetch("/rest/v1/rpc/chat_save_blocked_message", {
+          method: "POST",
+          session,
+          body: { p_room: room, p_content: content, p_reply_to_message_id: replyToMessageId },
+        });
+      } catch (_error) {
+        /* melding blijft zonder tekst */
+      }
       throw new Error(
-        "Bericht geblokkeerd: het bevat een woord dat niet is toegestaan. Moderators kunnen de melding bekijken."
+        "Bericht geblokkeerd: het bevat een woord dat niet is toegestaan. Alleen moderators zien dit bericht."
       );
     }
     return { sent: true };
@@ -1779,6 +1849,19 @@ async function chatHandleRequest(message) {
     }
     if (!content || content.length > 1000)
       throw new Error("Een bericht moet 1 tot 1000 tekens lang zijn.");
+    let editCheck = null;
+    try {
+      editCheck = await chatFetch("/rest/v1/rpc/chat_precheck_message", {
+        method: "POST",
+        session,
+        body: { p_room: "algemeen", p_nickname: "", p_content: content, p_record: false },
+      });
+    } catch (error) {
+      if (error.status !== 404 && error.status !== 400) throw error;
+    }
+    if (typeof editCheck === "string" && editCheck) {
+      throw new Error("Bewerken geblokkeerd: het bevat een woord dat niet is toegestaan.");
+    }
     const edited = await chatFetch("/rest/v1/rpc/chat_edit_own_message", {
       method: "POST",
       session,
@@ -1786,7 +1869,7 @@ async function chatHandleRequest(message) {
     });
     if (edited !== true) {
       throw new Error(
-        "Bericht geblokkeerd: het bevat een woord dat niet is toegestaan. Moderators kunnen de melding bekijken."
+        "Bericht geblokkeerd: het bevat een woord dat niet is toegestaan. Alleen moderators zien dit bericht."
       );
     }
     return { edited: true };
