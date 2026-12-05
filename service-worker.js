@@ -560,6 +560,7 @@ async function chatHandleRequest(message) {
     }
     return chatFetch("/rest/v1/rpc/yalsify_minigame_leaderboard_submit", {
       method: "POST",
+      session: await chatRequireSession(),
       body: { p_game: game, p_player_name: name, p_score: score },
     });
   }

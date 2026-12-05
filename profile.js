@@ -2775,6 +2775,9 @@ function gpInjectStyle() {
     .gp-game-player-field input { width:100%;min-width:0;box-sizing:border-box;height:36px;padding:0 10px;border:1px solid #cfd5dc;border-radius:4px;background:#fff;color:#343a40;font:inherit;font-size:.78rem; }
     .gp-game-player-field button { min-height:36px;padding:0 11px;border:1px solid #333;border-radius:4px;background:#333;color:#fff;font:inherit;font-size:.72rem;font-weight:600;cursor:pointer; }
     .gp-game-player-field button:hover { background:#111;border-color:#111; }
+    .gp-game-player-choices { grid-template-columns:1fr 1fr; }
+    #gp-game-offline { background:transparent;color:#333; }
+    #gp-game-offline:hover { background:#eef0f3;color:#111;border-color:#333; }
     .gp-game-player-status { min-height:1em;margin:0;color:#9b3232;font-size:.72rem; }
     .gp-games-stage { position:relative;min-width:0; }
     .gp-game-lock { position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;box-sizing:border-box;background:rgba(35,42,49,.34);backdrop-filter:blur(2px); }
@@ -3209,7 +3212,7 @@ function gpBuild() {
       <div class="gp-panel" id="gp-panel-games">
         <div class="gp-game-player-current" id="gp-game-player-current" hidden>
           <span id="gp-game-player-current-name"></span>
-          <button class="gp-game-btn" id="gp-game-player-edit" type="button">Naam wijzigen</button>
+          <button class="gp-game-btn" id="gp-game-player-edit" type="button">Account wisselen</button>
         </div>
         <section class="gp-records" aria-label="Persoonlijke highscores">
           <h3 class="gp-records-title">Jouw persoonlijke records</h3>
@@ -3291,9 +3294,9 @@ function gpBuild() {
         </section>
         <div class="gp-game-lock" id="gp-game-lock">
           <section class="gp-game-player" role="dialog" aria-modal="true" aria-labelledby="gp-game-player-title">
-            <div><h3 class="gp-game-player-label" id="gp-game-player-title">Kies je spelersnaam</h3><p class="gp-game-player-hint">Deze naam verschijnt op het gedeelde scorebord. Je kunt hem later wijzigen.</p></div>
-            <div class="gp-game-player-field"><input id="gp-game-player-name" type="text" maxlength="20" autocomplete="nickname" placeholder="Kies een naam" aria-label="Spelersnaam"><button id="gp-game-player-save" type="button">Opslaan en spelen</button></div>
-            <p class="gp-game-player-status" id="gp-game-player-status" role="status" aria-live="polite">Vul een naam in om verder te gaan.</p>
+            <div><h3 class="gp-game-player-label" id="gp-game-player-title">Log in om te spelen</h3><p class="gp-game-player-hint">Met je Google-account komen je scores op het gedeelde scorebord. Liever geen account? Speel dan offline: je score wordt niet bewaard.</p></div>
+            <div class="gp-game-player-field gp-game-player-choices"><button id="gp-game-google-login" type="button">Inloggen met Google</button><button id="gp-game-offline" type="button">Offline spelen</button></div>
+            <p class="gp-game-player-status" id="gp-game-player-status" role="status" aria-live="polite">Kies hoe je wilt spelen.</p>
           </section>
         </div>
         </div>
@@ -3696,8 +3699,8 @@ function gpSelectTab(m, tab) {
   m.querySelectorAll(".gp-panel").forEach((p) => p.classList.remove("gp-show"));
   m.querySelector(`#gp-panel-${tab}`)?.classList.add("gp-show");
   if (tab === "assistant") void gpAssistantSetupCheck?.();
-  if (tab === "games" && !gpGamePlayerName) {
-    window.setTimeout(() => m.querySelector("#gp-game-player-name")?.focus(), 0);
+  if (tab === "games" && !gpGameUnlocked()) {
+    window.setTimeout(() => m.querySelector("#gp-game-google-login")?.focus(), 0);
   }
 
   // No tab bar anymore, so the header has to say which tool is open.
@@ -6063,7 +6066,8 @@ function gpBuildGames(m) {
   }
   gpLoadGameRecords(m);
   gpLoadGameIdentity(m);
-  m.querySelector("#gp-game-player-save").addEventListener("click", () => gpSaveGamePlayerName(m));
+  m.querySelector("#gp-game-google-login").addEventListener("click", () => gpGameGoogleLogin(m));
+  m.querySelector("#gp-game-offline").addEventListener("click", () => gpGameStartOffline(m));
   m.querySelector("#gp-game-player-edit").addEventListener("click", () => gpOpenGamePlayerPopup(m));
   m.querySelector("#gp-game-admin-score-save").addEventListener("click", () => gpSaveGameOwnerScore(m));
   const gameAdminDialog = m.querySelector("#gp-game-admin");
@@ -6105,12 +6109,6 @@ function gpBuildGames(m) {
   m.querySelector("#gp-game-admin-bans").addEventListener("click", (event) => {
     const button = event.target.closest("[data-gp-unban-player]");
     if (button) gpUnbanGamePlayer(button.dataset.gpUnbanPlayer, m);
-  });
-  m.querySelector("#gp-game-player-name").addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      gpSaveGamePlayerName(m);
-    }
   });
 
   m.querySelectorAll(".gp-game-pick").forEach((button) => {
@@ -6188,6 +6186,9 @@ function gpBuildGames(m) {
 
 let gpGameRecords = { snake: 0, "flappy-bird": 0, tetris: 0, 2048: 0, memory: null };
 let gpGamePlayerName = "";
+let gpGameSignedIn = false;
+let gpGameOffline = false;
+const gpGameUnlocked = () => gpGameSignedIn || gpGameOffline;
 let gpGameLeaderboards = { snake: [], "flappy-bird": [], tetris: [], "2048": [], memory: [] };
 let gpGameLeaderboardErrors = {};
 let gpGameOwnerEnabled = false;
@@ -6432,67 +6433,80 @@ async function gpLoadGameOwnerTools(game = gpActiveGame, modal = document.getEle
   }
 }
 
-function gpLoadGameIdentity(modal = document.getElementById(GP_MOD_ID)) {
-  chrome.storage.local.get(
-    { [GP_MINIGAME_PLAYER_KEY]: "" },
-    (result) => {
-      if (chrome.runtime.lastError) return;
-      gpGamePlayerName = gpNormalizeGamePlayerName(result[GP_MINIGAME_PLAYER_KEY]);
-      const input = modal?.querySelector("#gp-game-player-name");
-      if (input && !input.value) input.value = gpGamePlayerName;
-      gpUpdateGamePlayerLock(modal);
-      gpLoadGameLeaderboard(gpActiveGame, modal);
-      gpCheckGameOwner(modal);
+async function gpGameRefreshAccount(modal) {
+  try {
+    const status = await gpGameLeaderboardRequest("status");
+    if (status?.signedIn) {
+      const fallback = String(status.user?.email || "").split("@")[0];
+      gpGamePlayerName = gpNormalizeGamePlayerName(status.nickname || fallback) || "Speler";
+      gpGameSignedIn = true;
+      gpGameOffline = false;
+    } else {
+      gpGameSignedIn = false;
+      gpGamePlayerName = "";
     }
-  );
+  } catch {
+    gpGameSignedIn = false;
+    gpGamePlayerName = "";
+  }
+  gpUpdateGamePlayerLock(modal);
+  gpLoadGameLeaderboard(gpActiveGame, modal);
+  gpCheckGameOwner(modal);
+}
+
+function gpLoadGameIdentity(modal = document.getElementById(GP_MOD_ID)) {
+  void gpGameRefreshAccount(modal);
 }
 
 function gpUpdateGamePlayerLock(modal = document.getElementById(GP_MOD_ID)) {
   if (!modal) return;
-  const locked = !gpGamePlayerName;
+  const locked = !gpGameUnlocked();
   const lock = modal.querySelector("#gp-game-lock");
   if (lock) lock.hidden = !locked;
   const current = modal.querySelector("#gp-game-player-current");
   if (current) current.hidden = locked;
   const currentName = modal.querySelector("#gp-game-player-current-name");
-  if (currentName) currentName.textContent = `Spelen als ${gpGamePlayerName}`;
+  if (currentName) {
+    currentName.textContent = gpGameSignedIn
+      ? `Ingelogd als ${gpGamePlayerName}`
+      : "Offline spelen · geen scorebord";
+  }
   const status = modal.querySelector("#gp-game-player-status");
-  if (status) status.textContent = locked
-    ? "Vul een naam in om verder te gaan."
-    : "Je scores verschijnen op het gedeelde scorebord.";
+  if (status && !locked) status.textContent = "";
 }
 
 function gpOpenGamePlayerPopup(modal = document.getElementById(GP_MOD_ID)) {
   if (!modal) return;
   const lock = modal.querySelector("#gp-game-lock");
-  const input = modal.querySelector("#gp-game-player-name");
   const status = modal.querySelector("#gp-game-player-status");
-  if (input) input.value = gpGamePlayerName;
-  if (status) status.textContent = "Kies een naam voor het gedeelde scorebord.";
+  if (status) status.textContent = "Kies hoe je wilt spelen.";
   if (lock) lock.hidden = false;
-  input?.focus();
+  modal.querySelector("#gp-game-google-login")?.focus();
 }
 
-function gpSaveGamePlayerName(modal = document.getElementById(GP_MOD_ID)) {
-  const input = modal?.querySelector("#gp-game-player-name");
+async function gpGameGoogleLogin(modal = document.getElementById(GP_MOD_ID)) {
   const status = modal?.querySelector("#gp-game-player-status");
-  const name = gpNormalizeGamePlayerName(input?.value);
-  if (!name) {
-    if (status) status.textContent = "Vul een spelersnaam in om verder te gaan.";
-    input?.focus();
-    return;
+  const button = modal?.querySelector("#gp-game-google-login");
+  if (button) button.disabled = true;
+  if (status) status.textContent = "Google-venster openen…";
+  try {
+    await gpGameLeaderboardRequest("google-login");
+    await gpGameRefreshAccount(modal);
+    if (!gpGameSignedIn && status) status.textContent = "Inloggen is niet gelukt. Probeer het opnieuw.";
+    else modal?.querySelector("#gp-snake-start")?.focus();
+  } catch (error) {
+    if (status) status.textContent = error?.message || "Inloggen met Google is niet gelukt.";
+  } finally {
+    if (button) button.disabled = false;
   }
-  chrome.storage.local.set({ [GP_MINIGAME_PLAYER_KEY]: name }, () => {
-    if (chrome.runtime.lastError) {
-      if (status) status.textContent = "De spelersnaam kon niet worden opgeslagen.";
-      return;
-    }
-    gpGamePlayerName = name;
-    if (input) input.value = name;
-    gpUpdateGamePlayerLock(modal);
-    if (gpGameOwnerEnabled) gpLoadGameOwnerTools(gpActiveGame, modal);
-    modal?.querySelector("#gp-snake-start")?.focus();
-  });
+}
+
+function gpGameStartOffline(modal = document.getElementById(GP_MOD_ID)) {
+  gpGameOffline = true;
+  gpGameSignedIn = false;
+  gpGamePlayerName = "";
+  gpUpdateGamePlayerLock(modal);
+  modal?.querySelector("#gp-snake-start")?.focus();
 }
 
 async function gpSaveGameOwnerScore(modal = document.getElementById(GP_MOD_ID)) {
@@ -6573,9 +6587,9 @@ async function gpUnbanGamePlayer(name, modal = document.getElementById(GP_MOD_ID
 }
 
 function gpRequireGamePlayer(modal = document.getElementById(GP_MOD_ID)) {
-  if (gpGamePlayerName) return true;
+  if (gpGameUnlocked()) return true;
   const status = modal?.querySelector("#gp-game-player-status");
-  if (status) status.textContent = "Kies en sla eerst een spelersnaam op.";
+  if (status) status.textContent = "Log eerst in met Google of kies offline spelen.";
   gpOpenGamePlayerPopup(modal);
   return false;
 }
@@ -6624,7 +6638,7 @@ function gpRenderGameLeaderboard(game = gpActiveGame, modal = document.getElemen
 async function gpSubmitGameScore(game, score) {
   const validGames = new Set(["snake", "flappy-bird", "tetris", "2048", "memory"]);
   const numericScore = Number(score);
-  if (!gpGamePlayerName || !validGames.has(game) || !Number.isFinite(numericScore) || numericScore < 0)
+  if (!gpGameSignedIn || !gpGamePlayerName || !validGames.has(game) || !Number.isFinite(numericScore) || numericScore < 0)
     return;
   if (game === "memory" && numericScore === 0) return;
   gpGameLeaderboardErrors[game] = "Score versturen…";
@@ -6846,7 +6860,7 @@ function gpStopGames() {
 
 function gpGameKeydown(event, modal, snakeCtx, tetrisCtx, flappyCtx) {
   if (
-    !gpGamePlayerName ||
+    !gpGameUnlocked() ||
     !modal.classList.contains("gp-open") ||
     !modal.querySelector("#gp-panel-games").classList.contains("gp-show")
   )
