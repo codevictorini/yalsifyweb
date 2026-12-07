@@ -2053,7 +2053,9 @@
         value.forEach((item) => walk(item, depth + 1));
         return;
       }
-      if (typeof value.bot_key === "string" && value.bot_key) {
+      const looksLikeBot =
+        !value.user_id && typeof value.nickname === "string" && /(^|\s)(bot|systeem)|bot$/i.test(value.nickname.trim());
+      if ((typeof value.bot_key === "string" && value.bot_key) || looksLikeBot) {
         value.nickname = "Rossi";
         value.avatar_url = avatar;
       }
