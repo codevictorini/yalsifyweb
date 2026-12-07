@@ -639,6 +639,10 @@ async function chatHandleRequest(message) {
     });
   }
   const session = await chatRequireSession();
+  if (message.action === "role-positions") {
+    return chatFetch("/rest/v1/rpc/chat_role_positions", { method: "POST", session, body: {} });
+  }
+
   if (message.action === "profile-get") {
     const userId = typeof message.userId === "string" ? message.userId : "";
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {

@@ -2340,9 +2340,34 @@
       if (profile?.user_id === currentUserId) {
         currentAvatarUrl = typeof profile.avatar_url === "string" ? profile.avatar_url : "";
       }
-      const color = /^#[0-9a-f]{6}$/i.test(profile?.profile_color || "")
-        ? profile.profile_color
-        : "#ff520e";
+      let positions = {};
+      try {
+        const rows = await chatCall("role-positions");
+        (Array.isArray(rows) ? rows : []).forEach((row) => { positions[row.role_id] = Number(row.position); });
+      } catch (_error) {
+        positions = {};
+      }
+      const orderedRoles = (Array.isArray(profile?.roles) ? [...profile.roles] : []).sort((a, b) => {
+        const pa = positions[a.role_id] ?? 100000;
+        const pb = positions[b.role_id] ?? 100000;
+        return pa - pb || String(a.name || "").localeCompare(String(b.name || ""));
+      });
+      if (profile) profile.roles = orderedRoles;
+      let topBadge = null;
+      if (profile?.is_owner) {
+        topBadge = profile.owner_badge || { badge_label: "OWNER", badge_color: "#9a651c" };
+      } else if (orderedRoles.length) {
+        topBadge = orderedRoles[0];
+      } else if (profile?.is_admin && profile.admin_badge?.badge_label) {
+        topBadge = profile.admin_badge;
+      } else if (profile?.is_moderator && profile.moderator_badge?.badge_label) {
+        topBadge = profile.moderator_badge;
+      }
+      const color = /^#[0-9a-f]{6}$/i.test(topBadge?.badge_color || "")
+        ? topBadge.badge_color
+        : /^#[0-9a-f]{6}$/i.test(profile?.profile_color || "")
+          ? profile.profile_color
+          : "#ff520e";
       const backgroundColor = /^#[0-9a-f]{6}$/i.test(profile?.profile_background_color || "")
         ? profile.profile_background_color
         : "#ffffff";
@@ -2406,6 +2431,13 @@
       name.className = "gg-chat-profile-name";
       name.textContent = profile.nickname || "Gebruiker";
       identityCopy.appendChild(name);
+      if (topBadge && topBadge.badge_label) {
+        const topRole = document.createElement("span");
+        topRole.className = "gg-chat-profile-role";
+        topRole.style.alignSelf = "flex-start";
+        applyCustomRoleBadgeStyle(topRole, topBadge, true);
+        identityCopy.appendChild(topRole);
+      }
       const status = document.createElement("div");
       status.className = "gg-chat-profile-status";
       status.textContent = profile.status || "";
