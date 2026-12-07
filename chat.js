@@ -659,6 +659,12 @@
       }
       .gg-chat-avatar-trigger { flex:none;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer; }
       .gg-chat-avatar-trigger .gg-chat-avatar { display:block; }
+      .gg-chat-block-screen { display:grid;justify-items:center;gap:8px;margin:14px 0;padding:30px 20px;border:1px solid #e5b8b8;border-radius:10px;background:#fff5f5;color:#8a2730;text-align:center; }
+      .gg-chat-block-screen[hidden] { display:none; }
+      .gg-chat-block-screen h3 { margin:0;font-size:1.2rem; }
+      .gg-chat-block-screen p { margin:0;font-size:.9rem;line-height:1.5; }
+      .gg-chat-block-timer { font-variant-numeric:tabular-nums;font-size:2rem;font-weight:700;letter-spacing:.02em; }
+      .gg-chat-block-reason { color:#6b3a3f;font-size:.8rem !important; }
       .gg-chat-restriction { padding:10px 12px;border:1px solid #e5b8b8;border-radius:6px;background:#fff5f5;color:#8a2730;font-size:.8rem;line-height:1.45;white-space:pre-wrap; }
       #${CHAT_MODAL_ID} * { box-sizing:border-box; }
       .gg-chat-card {
@@ -1496,6 +1502,12 @@
               <div class="gg-chat-message-status" id="gg-chat-auth-status" role="status" aria-live="polite"></div>
             </div>
           </section>
+          <div class="gg-chat-block-screen" id="gg-chat-block-screen" role="alert" hidden>
+            <h3 id="gg-chat-block-title"></h3>
+            <p id="gg-chat-block-text"></p>
+            <div class="gg-chat-block-timer" id="gg-chat-block-timer" aria-live="off"></div>
+            <p class="gg-chat-block-reason" id="gg-chat-block-reason"></p>
+          </div>
           <div class="gg-chat-message-status" id="gg-chat-gate">Kies een manier om door te gaan en mee te praten.</div>
           <div class="gg-chat-userbar" id="gg-chat-userbar" hidden>
             <span id="gg-chat-user"></span>
@@ -3574,6 +3586,55 @@
     return chatRooms.find((room) => room.room_id === roomId)?.name || "chatruimte";
   }
 
+  let blockTimer = null;
+  function formatBlockTime(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const d = Math.floor(total / 86400);
+    const h = Math.floor((total % 86400) / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d ? `${d}d ` : ""}${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function renderBlockScreen() {
+    const screen = document.getElementById("gg-chat-block-screen");
+    if (!screen) return;
+    clearInterval(blockTimer);
+    blockTimer = null;
+    const show = isBanned || activeMute;
+    screen.hidden = !show;
+    if (!show) return;
+    const timer = document.getElementById("gg-chat-block-timer");
+    const text = document.getElementById("gg-chat-block-text");
+    document.getElementById("gg-chat-block-title").textContent = isBanned ? "Je bent banned." : "Je bent muted.";
+    const reason = isBanned ? banReason : muteReason;
+    document.getElementById("gg-chat-block-reason").textContent = reason ? `Reden: ${reason}` : "";
+    const end = !isBanned && muteExpiresAt ? new Date(muteExpiresAt).getTime() : NaN;
+    if (Number.isNaN(end)) {
+      timer.textContent = "";
+      text.textContent = isBanned
+        ? "Deze ban blijft actief tot een moderator hem opheft."
+        : "Je mag voorlopig niet chatten.";
+      return;
+    }
+    const tick = () => {
+      const left = end - Date.now();
+      if (left <= 0) {
+        clearInterval(blockTimer);
+        blockTimer = null;
+        timer.textContent = "00:00:00";
+        chatCall("status").then((auth) => setAuthState(auth)).catch(() => {});
+        return;
+      }
+      text.textContent = "Over";
+      timer.textContent = formatBlockTime(left);
+      text.textContent = "Over deze tijd mag je weer chatten:";
+    };
+    tick();
+    blockTimer = setInterval(tick, 1000);
+  }
+
   function setAuthState(auth) {
     const signedIn = Boolean(auth?.signedIn);
     isBanned = signedIn && Boolean(auth.isBanned);
@@ -3629,13 +3690,13 @@
     nickname = accountNickname;
     hiddenNickname.value = accountNickname;
     document.getElementById("gg-chat-open-my-profile").hidden = !signedIn || isBanned;
-    document.getElementById("gg-chat-main").hidden = !signedIn || isBanned;
+    document.getElementById("gg-chat-main").hidden = !signedIn || isBanned || activeMute;
     document.getElementById("gg-chat-area").hidden = !signedIn || isBanned;
     if (!signedIn || isBanned) closeCounting();
     if (!signedIn || isBanned) closeGuessNumber();
     if (!signedIn || isBanned) closeWordSnake();
     const restriction = document.getElementById("gg-chat-restriction");
-    restriction.hidden = !activeMute;
+    restriction.hidden = true;
     restriction.textContent = activeMute
       ? `Je bent tijdelijk gedempt.${muteReason ? ` Reden: ${muteReason}` : ""}${muteExpiresAt ? `\nJe demping verloopt: ${new Intl.DateTimeFormat("nl-BE", { dateStyle: "short", timeStyle: "short" }).format(new Date(muteExpiresAt))}.` : ""}`
       : "";
@@ -3643,10 +3704,11 @@
     document.getElementById("gg-chat-open-logs").hidden = !isModerator;
     updateLogsMenuAccess();
     const gate = document.getElementById("gg-chat-gate");
-    gate.hidden = signedIn && !isBanned;
+    gate.hidden = signedIn;
     gate.textContent = isBanned
       ? `Dit account is geblokkeerd voor de chat.${banReason ? ` Reden: ${banReason}` : ""}`
       : "Kies een manier om door te gaan en mee te praten.";
+    renderBlockScreen();
     if (!signedIn || isBanned) {
       stopPolling();
       joined = false;
