@@ -360,8 +360,8 @@
     style.id = `${CHAT_MODAL_ID}-style`;
     style.textContent = `
       #${CHAT_MODAL_ID} {
-        --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e5e9ef;--chat-surface:#fff;
-        --chat-subtle:#f6f8fa;--chat-accent:#315fbd;--chat-accent-hover:#264f9f;
+        --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e9e2d7;--chat-surface:#fbf8f4;
+        --chat-subtle:#f4efe8;--chat-accent:#ff520e;--chat-accent-hover:#e04500;
         position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;
         padding:16px;background:rgba(24,32,45,.48);
         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--chat-ink);
@@ -369,7 +369,7 @@
 
       #${CHAT_MODAL_ID}[data-theme="dark"] {
         --chat-ink:#edf1f7;--chat-muted:#a3adbc;--chat-line:#36404e;--chat-surface:#202833;
-        --chat-subtle:#171e27;--chat-accent:#648ee0;--chat-accent-hover:#7da2ea;
+        --chat-subtle:#171e27;--chat-accent:#ff7a3d;--chat-accent-hover:#ff9461;
       }
       #${CHAT_MODAL_ID}[data-theme="dark"] .gg-chat-card { border-color:#37414f;box-shadow:0 24px 70px rgba(0,0,0,.48); }
       #${CHAT_MODAL_ID}[data-theme="dark"] .gg-chat-head { border-color:var(--chat-line); }
@@ -400,7 +400,7 @@
       #${CHAT_MODAL_ID}.open { display:flex; }
       #${CHAT_MODAL_ID}.fullscreen { padding:0; }
       #${NAME_MODAL_ID} {
-        --chat-accent:#315fbd;--chat-accent-hover:#264f9f;
+        --chat-accent:#ff520e;--chat-accent-hover:#e04500;
         position:fixed;inset:0;z-index:100002;display:none;align-items:center;justify-content:center;
         padding:16px;background:rgba(24,32,45,.58);
         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#202938;
@@ -417,10 +417,10 @@
       .gg-chat-name-card .gg-chat-input { width:100%;margin-bottom:12px; }
       .gg-chat-name-card .gg-chat-button {
         display:block;width:100%;min-height:38px;margin-top:2px;
-        border:1px solid #315fbd;border-radius:5px;background:#315fbd;color:#fff;
+        border:1px solid #ff520e;border-radius:5px;background:#ff520e;color:#fff;
         font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;
       }
-      .gg-chat-name-card .gg-chat-button:hover:not(:disabled) { border-color:#264f9f;background:#264f9f; }
+      .gg-chat-name-card .gg-chat-button:hover:not(:disabled) { border-color:#e04500;background:#e04500; }
       #${NAME_MODAL_ID}[data-step="rules"] .gg-chat-name-card { padding:0;overflow:hidden;background:#fbf8f4; }
       .gg-chat-rules-top { display:flex;align-items:center;gap:16px;padding:22px 28px;background:#2b2f36;color:#f4efe9; }
       .gg-chat-rules-top svg { width:62px;height:auto;flex:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25)); }
@@ -470,7 +470,7 @@
       }
       .gg-chat-profile-banner-placeholder {
         width:100%;height:124px;border-radius:12px 12px 0 0;
-        background:linear-gradient(135deg,var(--profile-color,#315fbd) 0%,var(--profile-background,#6b8fd6) 100%);
+        background:linear-gradient(135deg,var(--profile-color,#ff520e) 0%,var(--profile-background,#6b8fd6) 100%);
       }
 
       /* ── Avatar overlappend op banner ── */
@@ -541,7 +541,7 @@
         display:inline-flex;align-items:center;gap:6px;
         justify-content:center;min-height:36px;padding:8px 15px;
         border:none;border-radius:6px;
-        background:var(--profile-color,#315fbd);color:var(--profile-action-text,#fff);
+        background:var(--profile-color,#ff520e);color:var(--profile-action-text,#fff);
         font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;
         transition:opacity .15s;
       }
@@ -569,7 +569,7 @@
       .gg-chat-profile-setting-heading { display:flex;align-items:center;gap:7px;margin:0;color:#344054;font-size:.82rem;font-weight:650; }
       .gg-chat-profile-setting-icon {
         display:grid;width:24px;height:24px;flex:none;place-items:center;
-        border:1px solid #e1e8f5;border-radius:7px;background:#f1f5fc;color:#315fbd;
+        border:1px solid #ffd9c4;border-radius:7px;background:#fff1e8;color:#ff520e;
       }
       .gg-chat-profile-setting-icon svg { display:block;width:14px;height:14px; }
       .gg-chat-profile-edit input[type="text"],
@@ -583,7 +583,7 @@
       .gg-chat-profile-edit input[type="text"]:focus,
       .gg-chat-profile-edit textarea:focus,
       .gg-chat-profile-edit select:focus {
-        border-color:#527bd0;box-shadow:0 0 0 3px rgba(49,95,189,.13);
+        border-color:#ff7a3d;box-shadow:0 0 0 3px rgba(255,82,14,.13);
       }
       .gg-chat-profile-edit textarea { min-height:66px;resize:vertical; }
       .gg-chat-profile-edit input[type="color"] {
@@ -630,14 +630,14 @@
       .gg-chat-profile-card.is-editing .gg-chat-profile-setting-heading { color:#344054; }
       .gg-chat-profile-card.is-editing .gg-chat-profile-edit .gg-chat-profile-save {
         min-height:42px;padding:9px 16px;border-radius:9px;
-        background:#315fbd;color:#fff;font-size:.84rem;font-weight:650;
+        background:#ff520e;color:#fff;font-size:.84rem;font-weight:650;
       }
       .gg-chat-profile-card.is-editing .gg-chat-profile-edit .gg-chat-mod {
         min-height:40px;padding:8px 12px;border:1px solid #d0d5dd;border-radius:9px;
         background:#fff;color:#344054;font-size:.78rem;font-weight:600;
       }
       .gg-chat-profile-card.is-editing .gg-chat-profile-edit .gg-chat-mod:hover {
-        border-color:#b2c4e6;background:#f4f7fc;color:#264f9f;
+        border-color:#ffbf9f;background:#fff6ef;color:#e04500;
       }
       .gg-chat-profile-edit-actions {
         position:sticky;bottom:0;z-index:2;display:flex;justify-content:flex-end;gap:8px;
@@ -793,7 +793,7 @@
       .gg-chat-buttons { display:flex;grid-column:1/-1;gap:8px; }
       .gg-chat-button { min-height:34px;padding:0 12px;border:1px solid var(--chat-accent);border-radius:5px;background:var(--chat-accent);color:#fff;font:inherit;font-size:.76rem;font-weight:550;cursor:pointer; }
       .gg-chat-button:hover:not(:disabled) { border-color:var(--chat-accent-hover);background:var(--chat-accent-hover); }
-      .gg-chat-button:focus-visible,.gg-chat-close:focus-visible,.gg-chat-theme:focus-visible,.gg-chat-fullscreen:focus-visible,.gg-chat-settings-toggle:focus-visible,.gg-chat-mod:focus-visible { outline:3px solid rgba(49,95,189,.25);outline-offset:2px; }
+      .gg-chat-button:focus-visible,.gg-chat-close:focus-visible,.gg-chat-theme:focus-visible,.gg-chat-fullscreen:focus-visible,.gg-chat-settings-toggle:focus-visible,.gg-chat-mod:focus-visible { outline:3px solid rgba(255,82,14,.25);outline-offset:2px; }
       .gg-chat-button:disabled { cursor:wait;opacity:.58; }
       .gg-chat-message-status { min-height:1em;color:var(--chat-muted);font-size:.76rem; }
       .gg-chat-command-help { display:grid;gap:12px;max-height:min(42vh,360px);overflow:auto;padding:12px;border:1px solid var(--chat-line);border-radius:9px;background:var(--chat-surface); }
@@ -816,8 +816,8 @@
       #gg-chat-area,#gg-chat-main { display:flex;flex:1;min-height:0;flex-direction:column; }
       #gg-chat-main { gap:12px; }
       #${COUNTING_MODAL_ID} {
-        --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e5e9ef;--chat-surface:#fff;
-        --chat-subtle:#f6f8fa;--chat-accent:#315fbd;--chat-accent-hover:#264f9f;
+        --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e9e2d7;--chat-surface:#fbf8f4;
+        --chat-subtle:#f4efe8;--chat-accent:#ff520e;--chat-accent-hover:#e04500;
         position:fixed;inset:0;z-index:100003;display:none;align-items:center;justify-content:center;
         padding:16px;background:rgba(24,32,45,.58);
         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--chat-ink);
@@ -825,7 +825,7 @@
       #${COUNTING_MODAL_ID}.open { display:flex; }
       #${COUNTING_MODAL_ID}[data-theme="dark"] {
         --chat-ink:#edf1f7;--chat-muted:#a3adbc;--chat-line:#36404e;--chat-surface:#202833;
-        --chat-subtle:#171e27;--chat-accent:#648ee0;--chat-accent-hover:#7da2ea;
+        --chat-subtle:#171e27;--chat-accent:#ff7a3d;--chat-accent-hover:#ff9461;
       }
       #${COUNTING_MODAL_ID} .gg-chat-card { width:min(760px,100%);height:min(720px,calc(100vh - 32px)); }
       #${COUNTING_MODAL_ID} .gg-chat-body { min-height:0; }
@@ -854,8 +854,8 @@
       #${COUNTING_MODAL_ID}[data-theme="dark"] .gg-chat-report-action:hover,
       #${COUNTING_MODAL_ID}[data-theme="dark"] .gg-chat-report-action:focus-visible { border-color:#633a40;background:#302428;color:#ff999f; }
       #${GUESS_NUMBER_MODAL_ID} {
-        --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e5e9ef;--chat-surface:#fff;
-        --chat-subtle:#f6f8fa;--chat-accent:#315fbd;--chat-accent-hover:#264f9f;
+        --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e9e2d7;--chat-surface:#fbf8f4;
+        --chat-subtle:#f4efe8;--chat-accent:#ff520e;--chat-accent-hover:#e04500;
         position:fixed;inset:0;z-index:100003;display:none;align-items:center;justify-content:center;
         padding:16px;background:rgba(24,32,45,.58);
         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--chat-ink);
@@ -863,7 +863,7 @@
       #${GUESS_NUMBER_MODAL_ID}.open { display:flex; }
       #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] {
         --chat-ink:#edf1f7;--chat-muted:#a3adbc;--chat-line:#36404e;--chat-surface:#202833;
-        --chat-subtle:#171e27;--chat-accent:#648ee0;--chat-accent-hover:#7da2ea;
+        --chat-subtle:#171e27;--chat-accent:#ff7a3d;--chat-accent-hover:#ff9461;
       }
       #${GUESS_NUMBER_MODAL_ID} .gg-chat-card { width:min(760px,100%);height:min(720px,calc(100vh - 32px)); }
       #${GUESS_NUMBER_MODAL_ID} .gg-chat-body { min-height:0; }
@@ -892,8 +892,8 @@
       #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-report-action:hover,
       #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-report-action:focus-visible { border-color:#633a40;background:#302428;color:#ff999f; }
       #${WORD_SNAKE_MODAL_ID} {
-        --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e5e9ef;--chat-surface:#fff;
-        --chat-subtle:#f6f8fa;--chat-accent:#315fbd;--chat-accent-hover:#264f9f;
+        --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e9e2d7;--chat-surface:#fbf8f4;
+        --chat-subtle:#f4efe8;--chat-accent:#ff520e;--chat-accent-hover:#e04500;
         position:fixed;inset:0;z-index:100004;display:none;align-items:center;justify-content:center;
         padding:16px;background:rgba(24,32,45,.58);
         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--chat-ink);
@@ -901,7 +901,7 @@
       #${WORD_SNAKE_MODAL_ID}.open { display:flex; }
       #${WORD_SNAKE_MODAL_ID}[data-theme="dark"] {
         --chat-ink:#edf1f7;--chat-muted:#a3adbc;--chat-line:#36404e;--chat-surface:#202833;
-        --chat-subtle:#171e27;--chat-accent:#648ee0;--chat-accent-hover:#7da2ea;
+        --chat-subtle:#171e27;--chat-accent:#ff7a3d;--chat-accent-hover:#ff9461;
       }
       #${WORD_SNAKE_MODAL_ID} .gg-chat-card { width:min(760px,100%);height:min(720px,calc(100vh - 32px)); }
       #${WORD_SNAKE_MODAL_ID} .gg-chat-body { min-height:0; }
@@ -1139,7 +1139,7 @@
       .gg-chat-role-emoji-choice img { width:24px;height:24px;object-fit:contain; }
       .gg-chat-role-badge-emoji { display:inline-block;width:17px;height:17px;margin:0;vertical-align:middle;object-fit:contain; }
       .gg-chat-emoji-only-badge { padding:0 !important;border:0 !important;background:transparent !important;color:inherit !important;box-shadow:none !important; }
-      .gg-chat-name-effect-gradient { background:linear-gradient(90deg,var(--role-c1,#315fbd),var(--role-c2,#ec4899),var(--role-c1,#315fbd));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 2.8s linear infinite; }
+      .gg-chat-name-effect-gradient { background:linear-gradient(90deg,var(--role-c1,#ff520e),var(--role-c2,#ec4899),var(--role-c1,#ff520e));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 2.8s linear infinite; }
       .gg-chat-name-effect-rainbow { background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#38bdf8,#6366f1,#ec4899,#ef4444);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 3.2s linear infinite; }
       @keyframes gg-chat-role-gradient { to { background-position:220% 0; } }
       .gg-chat-role-editor input[type="text"] { min-width:0;height:35px;padding:0 9px;border:1px solid #d7dde6;border-radius:6px;background:var(--chat-surface);color:var(--chat-ink);font:inherit;font-size:.78rem; }
@@ -1560,7 +1560,7 @@
               </label>
             </div>
             <label class="gg-chat-preference" for="gg-chat-accent">Accentkleur
-              <input id="gg-chat-accent" type="color" value="#315fbd">
+              <input id="gg-chat-accent" type="color" value="#ff520e">
             </label>
             <input id="gg-chat-nickname" type="hidden">
             <label class="gg-chat-preference-check" for="gg-chat-show-send">
@@ -1722,7 +1722,7 @@
                 <input id="gg-chat-theme-id" type="hidden">
                 <label>Naam<input id="gg-chat-theme-name" type="text" maxlength="32" autocomplete="off" required></label>
                 <div class="gg-chat-theme-fields">
-                  <label>Navigatiekleur<input id="gg-chat-theme-navigation" type="color" value="#315fbd" required></label>
+                  <label>Navigatiekleur<input id="gg-chat-theme-navigation" type="color" value="#ff520e" required></label>
                   <label>Achtergrondkleur<input id="gg-chat-theme-background" type="color" value="#f6f7f8" required></label>
                   <label>Lettertype<select id="gg-chat-theme-font"><option value="system">Systeemstandaard</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="verdana">Verdana</option><option value="trebuchet">Trebuchet MS</option><option value="times">Times New Roman</option><option value="monospace">Courier New</option></select></label>
                 </div>
@@ -1764,7 +1764,7 @@
                   <input id="gg-chat-role-name" type="text" maxlength="32" placeholder="Rolnaam" aria-label="Rolnaam" required>
                   <input id="gg-chat-role-badge" type="text" maxlength="16" placeholder="Badge" aria-label="Badgetekst" required>
                   <input id="gg-chat-role-emoji" type="hidden">
-                  <input id="gg-chat-role-color" type="color" value="#315fbd" aria-label="Badgekleur">
+                  <input id="gg-chat-role-color" type="color" value="#ff520e" aria-label="Badgekleur">
                   <input id="gg-chat-role-color-2" type="color" value="#ec4899" aria-label="Tweede badgekleur">
                   <select id="gg-chat-role-effect" aria-label="Naamkleureffect">
                     <option value="solid">Effen</option>
@@ -2293,7 +2293,7 @@
       }
       const color = /^#[0-9a-f]{6}$/i.test(profile?.profile_color || "")
         ? profile.profile_color
-        : "#315fbd";
+        : "#ff520e";
       const backgroundColor = /^#[0-9a-f]{6}$/i.test(profile?.profile_background_color || "")
         ? profile.profile_background_color
         : "#ffffff";
@@ -2488,7 +2488,7 @@
     const content = dialog.querySelector(".gg-chat-profile-content");
     const card = dialog.querySelector(".gg-chat-profile-card");
     card.classList.remove("is-editing");
-    card.style.setProperty("--profile-color", "#315fbd");
+    card.style.setProperty("--profile-color", "#ff520e");
     card.style.setProperty("--profile-background", "#ffffff");
     card.style.setProperty("--profile-text", "#202938");
     card.style.setProperty("--profile-muted", "#5f6875");
@@ -2635,7 +2635,7 @@
     form.elements.status.disabled = !canSetStatus;
     form.querySelector("#gg-chat-profile-status-lock").hidden = canSetStatus;
     form.elements.bio.value = profile.bio || "";
-    form.elements.color.value = profile.profile_color || "#315fbd";
+    form.elements.color.value = profile.profile_color || "#ff520e";
     form.elements.backgroundColor.value = profile.profile_background_color || "#ffffff";
     form.elements.fontFamily.value = Object.hasOwn(PROFILE_FONT_FAMILIES, profile.font_family)
       ? profile.font_family
@@ -3700,7 +3700,7 @@
     const accentInput = modal.querySelector("#gg-chat-accent");
     const sendButton = modal.querySelector("#gg-chat-send");
     if (accentInput)
-      accentInput.value = /^#[0-9a-f]{6}$/i.test(chatAccent) ? chatAccent : "#315fbd";
+      accentInput.value = /^#[0-9a-f]{6}$/i.test(chatAccent) ? chatAccent : "#ff520e";
     if (sendButton) sendButton.hidden = !showSendButton;
     const showSendInput = modal.querySelector("#gg-chat-show-send");
     if (showSendInput) showSendInput.checked = showSendButton;
@@ -5298,7 +5298,7 @@
       element.appendChild(document.createTextNode(label));
     }
 
-    const color1 = /^#[0-9a-f]{6}$/i.test(roleData?.badge_color || "") ? roleData.badge_color : "#315fbd";
+    const color1 = /^#[0-9a-f]{6}$/i.test(roleData?.badge_color || "") ? roleData.badge_color : "#ff520e";
     element.style.removeProperty("background");
     element.style.removeProperty("background-color");
     element.style.removeProperty("background-image");
@@ -5309,7 +5309,7 @@
 
   function applyRoleNameStyle(element, message) {
     if (!message?.badge_label || message.is_badge_hidden || message.is_verified_badge) return;
-    const color1 = /^#[0-9a-f]{6}$/i.test(message.badge_color || "") ? message.badge_color : "#315fbd";
+    const color1 = /^#[0-9a-f]{6}$/i.test(message.badge_color || "") ? message.badge_color : "#ff520e";
     const color2 = /^#[0-9a-f]{6}$/i.test(message.badge_color_2 || "") ? message.badge_color_2 : "#ec4899";
     const effect = message.badge_effect || "solid";
     if (effect === "gradient" || effect === "rainbow") {
@@ -6032,7 +6032,7 @@
     const form = document.getElementById("gg-chat-role-form");
     form.reset();
     document.getElementById("gg-chat-role-id").value = "";
-    document.getElementById("gg-chat-role-color").value = "#315fbd";
+    document.getElementById("gg-chat-role-color").value = "#ff520e";
     document.getElementById("gg-chat-role-color-2").value = "#ec4899";
     document.getElementById("gg-chat-role-effect").value = "solid";
     document.getElementById("gg-chat-role-emoji").value = "";
