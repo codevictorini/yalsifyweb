@@ -432,6 +432,7 @@
       .gg-chat-rules-list li b { flex:none;display:grid;width:27px;height:27px;place-items:center;border-radius:50%;background:#ff520e;color:#fff;font-size:.8rem; }
       .gg-chat-rules-list li span { padding-top:3px; }
       .gg-chat-rules-foot { display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 28px 22px; }
+      #${NAME_MODAL_ID}[data-step="rules"] .gg-chat-rules-foot #gg-chat-rules-accept { width:auto;flex:none; }
       .gg-chat-rules-foot .gg-chat-rules-countdown { margin:0 !important;flex:1 1 180px;color:#8b8479 !important;font-size:.8rem !important;text-align:left !important; }
       #${NAME_MODAL_ID}[data-step="rules"] .gg-chat-rules-foot #gg-chat-rules-accept { align-self:auto;border-color:#ff520e;background:#ff520e;opacity:1; }
       #${NAME_MODAL_ID}[data-step="rules"] .gg-chat-rules-foot #gg-chat-rules-accept:hover:not(:disabled) { border-color:#e04500;background:#e04500; }
@@ -1361,6 +1362,12 @@
         .gg-chat-owner-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
         .gg-chat-owner-row .gg-chat-owner-actions { padding-left:6px; }
       }
+      #gg-chat-owner-menu .gg-chat-topbar-menu-panel { gap:0;min-width:220px;padding:6px;border-radius:10px; }
+      #gg-chat-owner-menu .gg-chat-topbar-menu-panel .gg-chat-mod { display:flex;align-items:center;min-height:36px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--chat-ink);font-size:.8rem; }
+      #gg-chat-owner-menu .gg-chat-topbar-menu-panel .gg-chat-mod:hover { background:var(--chat-subtle); }
+      #gg-chat-owner-menu .gg-chat-topbar-menu-panel .gg-chat-mod:focus-visible { outline:2px solid #ff520e;outline-offset:-2px; }
+      #gg-chat-owner-menu #gg-chat-open-admin { margin-bottom:5px;padding-bottom:0;border-radius:7px 7px 0 0;border-bottom:1px solid var(--chat-line);font-weight:700; }
+      #gg-chat-owner-menu #gg-chat-open-admin::after { content:"›";margin-left:auto;color:#ff520e;font-size:1.1rem; }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
@@ -1518,12 +1525,12 @@
               <span id="gg-chat-owner-menu-label">Owner beheer</span>
             </summary>
             <div class="gg-chat-topbar-menu-panel" aria-label="Owner beheer">
-              <button class="gg-chat-mod" id="gg-chat-open-logs" type="button" hidden>Moderatielogboek</button>
-              <button class="gg-chat-mod" id="gg-chat-open-bans" type="button" hidden>Gebande accounts</button>
               <button class="gg-chat-mod" id="gg-chat-open-admin" type="button" hidden>Chatbeheer</button>
               <button class="gg-chat-mod" id="gg-chat-open-mutes-view" type="button" hidden>Gebruikers dempen</button>
+              <button class="gg-chat-mod" id="gg-chat-open-bans" type="button" hidden>Gebande accounts</button>
               <button class="gg-chat-mod" id="gg-chat-open-blocked-words" type="button" hidden>Geblokkeerde woorden</button>
               <button class="gg-chat-mod" id="gg-chat-open-word-alerts" type="button" hidden>Woordfiltermeldingen</button>
+              <button class="gg-chat-mod" id="gg-chat-open-logs" type="button" hidden>Moderatielogboek</button>
             </div>
           </details>
           <button class="gg-chat-settings-toggle" type="button" aria-label="Chatinstellingen openen" title="Chatinstellingen openen" aria-expanded="false">
