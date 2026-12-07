@@ -659,16 +659,18 @@
       }
       .gg-chat-avatar-trigger { flex:none;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer; }
       .gg-chat-avatar-trigger .gg-chat-avatar { display:block; }
-      .gg-chat-block-screen { position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;background:#fff5f5;color:#8a2730;text-align:center;overflow:auto; }
+      .gg-chat-block-screen { position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:32px;background:#2b2f36;color:#f4efe9;text-align:center;overflow:auto;font-family:inherit; }
       .gg-chat-block-screen[hidden] { display:none; }
-      .gg-chat-block-screen h3 { margin:0;font-size:clamp(2rem,6vw,3.6rem);font-weight:800; }
-      .gg-chat-block-screen p { margin:0;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.5;max-width:720px; }
-      .gg-chat-block-timer { display:flex;flex-wrap:wrap;justify-content:center;gap:14px; }
-      .gg-chat-block-unit { display:grid;gap:4px;min-width:clamp(82px,16vw,140px);padding:16px 12px;border-radius:14px;background:#fff;border:1px solid #e5b8b8;box-shadow:0 2px 10px rgba(138,39,48,.08); }
-      .gg-chat-block-unit strong { font-variant-numeric:tabular-nums;font-size:clamp(2.2rem,8vw,4.6rem);line-height:1; }
-      .gg-chat-block-unit span { font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#6b3a3f; }
-      .gg-chat-block-reason { padding:14px 20px;border-radius:12px;background:#fff;border:1px solid #e5b8b8;color:#6b3a3f; }
+      .gg-chat-block-rossi { width:clamp(120px,20vw,190px);height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25)); }
+      .gg-chat-block-screen h3 { margin:6px 0 0;font-size:clamp(1.8rem,5vw,3rem);font-weight:800;color:#fff; }
+      .gg-chat-block-screen p { margin:0;font-size:clamp(.95rem,2vw,1.2rem);line-height:1.5;max-width:560px;color:#d6d0c8; }
+      .gg-chat-block-timer { display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 26px;margin:14px 0 6px; }
+      .gg-chat-block-unit { display:flex;align-items:baseline;gap:7px; }
+      .gg-chat-block-unit strong { font-variant-numeric:tabular-nums;font-size:clamp(2.4rem,9vw,5rem);line-height:1;font-weight:800;color:#ff7a2e; }
+      .gg-chat-block-unit span { font-size:clamp(.9rem,2vw,1.2rem);color:#d6d0c8; }
+      .gg-chat-block-reason { margin-top:8px !important;padding-left:12px;border-left:3px solid #ff520e;text-align:left;color:#f4efe9 !important; }
       .gg-chat-block-reason[hidden] { display:none; }
+      .gg-chat-block-screen .gg-chat-button { margin-top:18px; }
       .gg-chat-restriction { padding:10px 12px;border:1px solid #e5b8b8;border-radius:6px;background:#fff5f5;color:#8a2730;font-size:.8rem;line-height:1.45;white-space:pre-wrap; }
       #${CHAT_MODAL_ID} * { box-sizing:border-box; }
       .gg-chat-card {
@@ -1507,6 +1509,7 @@
             </div>
           </section>
           <div class="gg-chat-block-screen" id="gg-chat-block-screen" role="alert" hidden>
+            <svg class="gg-chat-block-rossi" id="gg-chat-block-rossi" viewBox="0 0 256 256" aria-hidden="true"></svg>
             <h3 id="gg-chat-block-title"></h3>
             <p id="gg-chat-block-text"></p>
             <div class="gg-chat-block-timer" id="gg-chat-block-timer" aria-live="off"></div>
@@ -3592,6 +3595,7 @@
     return chatRooms.find((room) => room.room_id === roomId)?.name || "chatruimte";
   }
 
+  const BLOCK_ROSSI = `<path d="M40 24 L108 82 L52 126 Z" fill="#ff520e"/><path d="M216 24 L148 82 L204 126 Z" fill="#ff520e"/><path d="M54 52 L90 82 L62 104 Z" fill="#2b2f36"/><path d="M202 52 L166 82 L194 104 Z" fill="#2b2f36"/><path d="M128 70C176 70 214 92 222 128 214 176 176 220 128 236 80 220 42 176 34 128 42 92 80 70 128 70Z" fill="#ff520e"/><path d="M34 128C50 132 86 140 106 168 112 176 118 182 128 182 138 182 144 176 150 168 170 140 206 132 222 128 214 176 176 220 128 236 80 220 42 176 34 128Z" fill="#fff6ee"/><g class="eo"><ellipse cx="94" cy="128" rx="9" ry="11" fill="#2b2f36"/><ellipse cx="162" cy="128" rx="9" ry="11" fill="#2b2f36"/><circle cx="97" cy="124" r="3" fill="#fff"/><circle cx="165" cy="124" r="3" fill="#fff"/></g><g class="eh" display="none"><path d="M84 132Q94 118 104 132M152 132Q162 118 172 132" fill="none" stroke="#2b2f36" stroke-width="6" stroke-linecap="round"/></g><path d="M116 190Q128 184 140 190 134 202 128 202 122 202 116 190Z" fill="#2b2f36"/><path d="M128 202V210M128 210Q118 218 110 212M128 210Q138 218 146 212" fill="none" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>`;
   let blockTimer = null;
   function renderBlockUnits(ms) {
     const total = Math.max(0, Math.ceil(ms / 1000));
@@ -3601,15 +3605,15 @@
     const s = total % 60;
     const units = [];
     if (d) units.push([d, d === 1 ? "dag" : "dagen"]);
-    if (d || h) units.push([h, "uren"]);
-    units.push([m, "minuten"], [s, "seconden"]);
+    if (d || h) units.push([h, "uur"]);
+    units.push([m, m === 1 ? "minuut" : "minuten"], [s, s === 1 ? "seconde" : "seconden"]);
     const timer = document.getElementById("gg-chat-block-timer");
     timer.replaceChildren(
       ...units.map(([value, label]) => {
         const box = document.createElement("div");
         box.className = "gg-chat-block-unit";
         const number = document.createElement("strong");
-        number.textContent = String(value).padStart(2, "0");
+        number.textContent = String(value);
         const name = document.createElement("span");
         name.textContent = label;
         box.append(number, name);
@@ -3628,7 +3632,11 @@
     if (!show) return;
     const timer = document.getElementById("gg-chat-block-timer");
     const text = document.getElementById("gg-chat-block-text");
-    document.getElementById("gg-chat-block-title").textContent = isBanned ? "Je bent banned." : "Je bent muted.";
+    document.getElementById("gg-chat-block-title").textContent = isBanned ? "Oei, je bent banned." : "Oei, je bent muted.";
+    const tape = isBanned
+      ? '<circle cx="204" cy="204" r="30" fill="#d8262c" stroke="#2b2f36" stroke-width="6"/><path d="M184 224L224 184" stroke="#fff" stroke-width="8" stroke-linecap="round"/>'
+      : '<rect x="96" y="191" width="64" height="18" rx="3" fill="#e9e2d2" stroke="#b9b09c" stroke-width="2" transform="rotate(-7 128 200)"/>';
+    document.getElementById("gg-chat-block-rossi").innerHTML = BLOCK_ROSSI + tape;
     const reason = isBanned ? banReason : muteReason;
     const reasonBox = document.getElementById("gg-chat-block-reason");
     reasonBox.hidden = !reason;
