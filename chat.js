@@ -1370,8 +1370,6 @@
       #gg-chat-owner-menu #gg-chat-open-admin::after { content:"›";margin-left:auto;color:#ff520e;font-size:1.1rem; }
       #gg-chat-owner-menu .gg-chat-topbar-menu-panel { display:none !important; }
       #gg-chat-owner-menu > .gg-chat-topbar-menu-toggle::after { display:none; }
-      #gg-chat-owner-menu > .gg-chat-topbar-menu-toggle { border-color:#ff520e;background:#ff520e;color:#fff;font-weight:650;cursor:pointer; }
-      #gg-chat-owner-menu > .gg-chat-topbar-menu-toggle:hover,#gg-chat-owner-menu[open] > .gg-chat-topbar-menu-toggle { border-color:#e04500;background:#e04500;color:#fff; }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
