@@ -1299,6 +1299,61 @@
       .gg-chat-custom-emoji-item img { width:24px;height:24px;object-fit:contain; }
       .gg-chat-empty { padding:28px 8px;text-align:center;color:var(--chat-muted);font-size:.82rem; }
       .gg-chat-message-status.error { color:#a52d38; }
+
+      .gg-chat-admin-nav { display:none; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-card { display:grid !important;grid-template-columns:224px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr); }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-head { grid-column:1/-1;grid-row:1; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-nav { display:flex;grid-column:1;grid-row:2;flex-direction:column;gap:2px;min-height:0;overflow:auto;padding:14px 12px;border-right:1px solid var(--chat-line);background:var(--chat-surface); }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-body { grid-column:2;grid-row:2;min-height:0;overflow:auto; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-card { width:min(1120px,calc(100vw - 40px)) !important;height:min(820px,calc(100vh - 40px)) !important;max-height:none !important; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] :is(#gg-chat-owner-back,#gg-chat-logs-back,#gg-chat-bans-back,#gg-chat-blocked-words-back,#gg-chat-roles-back,#gg-chat-mutes-back,#gg-chat-owner-themes-back,.gg-chat-admin-actions) { display:none !important; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] #gg-chat-userbar { display:none !important; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-body .gg-chat-button { border-color:#ff520e;background:#ff520e; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-body .gg-chat-button:hover:not(:disabled) { border-color:#e04500;background:#e04500; }
+      .gg-chat-admin-brand { display:flex;align-items:center;gap:10px;padding:2px 8px 14px;color:var(--chat-ink);font-weight:800;font-size:.95rem; }
+      .gg-chat-admin-brand svg { width:30px;height:auto;flex:none; }
+      .gg-chat-admin-group { padding:14px 10px 5px;color:var(--chat-muted);font-size:.64rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase; }
+      .gg-chat-admin-nav-item { display:flex;align-items:center;width:100%;padding:9px 11px;border:0;border-radius:9px;background:transparent;color:var(--chat-ink);font:inherit;font-size:.84rem;text-align:left;cursor:pointer; }
+      .gg-chat-admin-nav-item:hover { background:var(--chat-subtle); }
+      .gg-chat-admin-nav-item.on { background:#ff520e;color:#fff;font-weight:700; }
+      .gg-chat-admin-nav-item:focus-visible { outline:2px solid #ff520e;outline-offset:2px; }
+      .gg-chat-admin-nav-back { margin-top:auto;padding-top:12px; }
+      .gg-chat-admin-nav-back .gg-chat-admin-nav-item { border:1px solid var(--chat-line);justify-content:center; }
+      #gg-chat-owner-panel[data-admin-tab="users"] :is(#gg-chat-bot-profile-tools,#gg-chat-rules-tools,#gg-chat-custom-emoji-tools) { display:none; }
+      #gg-chat-owner-panel[data-admin-tab="bots"] :is(#gg-chat-rules-tools,#gg-chat-custom-emoji-tools,#gg-chat-user-directory) { display:none; }
+      #gg-chat-owner-panel[data-admin-tab="rules"] :is(#gg-chat-bot-profile-tools,#gg-chat-custom-emoji-tools,#gg-chat-user-directory) { display:none; }
+      #gg-chat-owner-panel[data-admin-tab="emoji"] :is(#gg-chat-bot-profile-tools,#gg-chat-rules-tools,#gg-chat-user-directory) { display:none; }
+      .gg-chat-owner-summary { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px; }
+      .gg-chat-owner-summary div { padding:11px 14px;border:1px solid var(--chat-line);border-radius:11px;background:var(--chat-surface);color:var(--chat-muted);font-size:.72rem; }
+      .gg-chat-owner-summary b { display:block;color:var(--chat-ink);font-size:1.4rem;line-height:1.2; }
+      .gg-chat-owner-filters { display:flex;flex-wrap:wrap;gap:8px; }
+      .gg-chat-owner-filter { height:34px;padding:0 14px;border:1.5px solid var(--chat-line);border-radius:9px;background:var(--chat-surface);color:var(--chat-ink);font:inherit;font-size:.78rem;cursor:pointer; }
+      .gg-chat-owner-filter.on { border-color:#ff520e;color:#ff520e;font-weight:700; }
+      #${CHAT_MODAL_ID} .gg-chat-owner-row { display:block;padding:0;border-bottom:1px solid var(--chat-line); }
+      #${CHAT_MODAL_ID} .gg-chat-owner-row:last-child { border-bottom:0; }
+      .gg-chat-owner-head { display:flex;align-items:center;gap:12px;padding:11px 6px; }
+      .gg-chat-owner-head .gg-chat-owner-account { flex:1;min-width:0; }
+      .gg-chat-owner-head .gg-chat-owner-account { font-weight:650;font-size:.84rem; }
+      .gg-chat-owner-avatar { display:grid;flex:none;width:38px;height:38px;place-items:center;border-radius:50%;color:#fff;font-weight:700;font-size:.9rem; }
+      .gg-chat-owner-pill { flex:none;padding:2px 9px;border-radius:6px;background:#6b7280;color:#fff;font-size:.62rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase; }
+      .gg-chat-owner-pill--owner { background:#9a651c; }
+      .gg-chat-owner-pill--admin { background:#344256; }
+      .gg-chat-owner-pill--moderator { background:#267454; }
+      .gg-chat-owner-pill--bad { background:#fde3e3;color:#a02a2a; }
+      .gg-chat-owner-row .gg-chat-owner-actions { padding:4px 6px 14px 56px;grid-column:auto; }
+      .gg-chat-owner-row:not(.open) .gg-chat-owner-actions { display:none; }
+      .gg-chat-owner-row.open { background:var(--chat-subtle); }
+      .gg-chat-owner-rolerow { display:flex;flex:1 1 100%;align-items:center;gap:8px; }
+      @media(max-width:700px) {
+        #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-card { grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);width:calc(100vw - 16px) !important;height:calc(100vh - 16px) !important; }
+        #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-nav { grid-row:2;flex-direction:row;align-items:center;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--chat-line); }
+        #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-body { grid-column:1;grid-row:3; }
+        .gg-chat-admin-brand,.gg-chat-admin-group { display:none; }
+        .gg-chat-admin-nav-item { width:auto;flex:none;white-space:nowrap; }
+        .gg-chat-admin-nav-back { margin:0 0 0 auto;padding:0; }
+        .gg-chat-owner-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .gg-chat-owner-row .gg-chat-owner-actions { padding-left:6px; }
+      }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
@@ -1513,6 +1568,7 @@
             </label>
           </section>
         </header>
+        <aside class="gg-chat-admin-nav" id="gg-chat-admin-nav" aria-label="Beheer" hidden></aside>
         <div class="gg-chat-body">
           <section class="gg-chat-auth" id="gg-chat-auth" aria-labelledby="gg-chat-auth-title">
             <div class="gg-chat-auth-card">
@@ -1598,7 +1654,7 @@
                 <div id="gg-chat-bans"></div>
               </div>
             </div>
-            <section class="gg-chat-owner-panel" id="gg-chat-owner-panel" hidden>
+            <section class="gg-chat-owner-panel" id="gg-chat-owner-panel" data-admin-tab="users" hidden>
               <div class="gg-chat-admin-header">
                 <div class="gg-chat-admin-heading">
                   <h2>Chatbeheer</h2>
@@ -1634,7 +1690,9 @@
               </section>
               <section class="gg-chat-user-directory" id="gg-chat-user-directory">
                 <div class="gg-chat-user-directory-head"><h3>Gebruikers</h3></div>
+                <div class="gg-chat-owner-summary" id="gg-chat-owner-summary"></div>
                 <input class="gg-chat-owner-search" id="gg-chat-owner-search" type="search" placeholder="Zoek op e-mailadres of chatnaam…" aria-label="Zoek gebruikers op e-mailadres of chatnaam">
+                <div class="gg-chat-owner-filters" id="gg-chat-owner-filters"><button class="gg-chat-owner-filter on" data-filter="all" type="button">Alle</button><button class="gg-chat-owner-filter" data-filter="banned" type="button">Geband</button><button class="gg-chat-owner-filter" data-filter="staff" type="button">Staff</button><button class="gg-chat-owner-filter" data-filter="noname" type="button">Zonder chatnaam</button></div>
                 <div class="gg-chat-owner-status" id="gg-chat-owner-status" role="status" aria-live="polite"></div>
                 <div id="gg-chat-owner-users"></div>
               </section>
@@ -1947,6 +2005,7 @@
       }
     });
     modal.querySelector("#gg-chat-owner-back").addEventListener("click", closeOwnerSettings);
+    initAdminNav(modal);
       modal.querySelector("#gg-chat-open-themes").addEventListener("click", openOwnerThemes);
       modal.querySelector("#gg-chat-owner-themes-back").addEventListener("click", closeOwnerThemes);
       modal.querySelector("#gg-chat-owner-theme-form").addEventListener("submit", submitOwnerTheme);
@@ -6285,6 +6344,7 @@
         ? await Promise.all([chatCall("owner-users"), chatCall("owner-custom-roles")])
         : [await chatCall("owner-users"), []];
       ownerUsers = users;
+      renderOwnerSummary(users);
       status.textContent = isOwner
         ? "Wijzig chatnamen, statussen, bio's, naamrechten en rollen van gebruikers."
         : "Wijzig chatnamen en bepaal of gebruikers die zelf mogen aanpassen.";
@@ -6337,6 +6397,8 @@
             await chatCall("owner-set-role", { userId: user.user_id, role: role.value });
             status.textContent = `Rol bijgewerkt voor ${user.email || "account"}.`;
             user.role = role.value;
+            rolePill.className = `gg-chat-owner-pill gg-chat-owner-pill--${user.role}`;
+            rolePill.textContent = roleNames[user.role] || "Lid";
           } catch (error) {
             status.textContent = `Rol wijzigen mislukt: ${error.message}`;
           } finally {
@@ -6577,7 +6639,44 @@
           mute.addEventListener("click", () => ownerModerate(user, "mute"));
           actions.append(ban, mute);
         }
-        row.append(account, role, save, actions);
+        const roleNames = { owner: "Owner", admin: "Admin", moderator: "Mod", member: "Lid" };
+        const rolePill = document.createElement("span");
+        rolePill.className = `gg-chat-owner-pill gg-chat-owner-pill--${user.role}`;
+        rolePill.textContent = roleNames[user.role] || "Lid";
+        const statePill = document.createElement("span");
+        statePill.className = "gg-chat-owner-pill gg-chat-owner-pill--bad";
+        statePill.textContent = "Geband";
+        statePill.hidden = !user.is_banned;
+        const initialSource = (user.nickname && user.nickname !== "—" ? user.nickname : user.email || "?").trim();
+        const avatar = document.createElement("div");
+        avatar.className = "gg-chat-owner-avatar";
+        avatar.textContent = initialSource.charAt(0).toUpperCase() || "?";
+        let hue = 0;
+        for (const character of String(user.user_id || user.email || "")) hue = (hue * 31 + character.charCodeAt(0)) % 360;
+        avatar.style.background = `hsl(${hue} 42% 46%)`;
+        const toggle = document.createElement("button");
+        toggle.className = "gg-chat-mod";
+        toggle.type = "button";
+        toggle.textContent = "Beheren";
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.addEventListener("click", () => {
+          const open = row.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.textContent = open ? "Sluiten" : "Beheren";
+        });
+        const head = document.createElement("div");
+        head.className = "gg-chat-owner-head";
+        head.append(avatar, account, rolePill, statePill, toggle);
+        if (isOwner) {
+          const roleRow = document.createElement("div");
+          roleRow.className = "gg-chat-owner-rolerow";
+          roleRow.append(role, save);
+          actions.prepend(roleRow);
+        }
+        row.dataset.banned = user.is_banned ? "1" : "";
+        row.dataset.staff = ["owner", "admin", "moderator"].includes(user.role) ? "1" : "";
+        row.dataset.noname = !user.nickname || user.nickname === "—" ? "1" : "";
+        row.append(head, actions);
         list.appendChild(row);
       });
       filterOwnerUsers();
@@ -6774,7 +6873,9 @@
     const rows = [...document.querySelectorAll("#gg-chat-owner-users .gg-chat-owner-row")];
     let visibleCount = 0;
     rows.forEach((row) => {
-      const matches = !query || row.dataset.search.includes(query);
+      const matches =
+        (!query || row.dataset.search.includes(query)) &&
+        (ownerListFilter === "all" || Boolean(row.dataset[ownerListFilter]));
       row.hidden = !matches;
       if (matches) visibleCount += 1;
     });
@@ -7395,6 +7496,189 @@
     updateLogsMenuAccess();
   }
 
+
+  let ownerListFilter = "all";
+  let adminPending = null;
+  const ADMIN_NAV_ITEMS = [
+    { id: "users", label: "Gebruikers", group: "Beheer", kind: "tab", tab: "users", visible: () => isOwner || canManageUsers },
+    { id: "roles", label: "Rollen & kamers", kind: "roles", visible: () => isOwner || canAssignRoles || canManageRooms },
+    { id: "mutes", label: "Dempen", route: "owner-mutes", visible: () => canModerate },
+    { id: "bans", label: "Bans", route: "bans", visible: () => canManageBans },
+    { id: "alerts", label: "Woordmeldingen", group: "Inhoud", route: "word-alerts", visible: () => canModerate },
+    { id: "words", label: "Woordfilter", route: "blocked-words", visible: () => canManageBlockedWords },
+    { id: "rules", label: "Regels", kind: "tab", tab: "rules", visible: () => isOwner || canManageChatRules },
+    { id: "emoji", label: "Emoji's", kind: "tab", tab: "emoji", visible: () => isOwner || canManageEmojis },
+    { id: "bots", label: "Botprofielen", kind: "tab", tab: "bots", visible: () => isOwner },
+    { id: "themes", label: "Thema's", kind: "themes", visible: () => isOwner },
+    { id: "logs", label: "Logboek", group: "Controle", route: "logs", visible: () => canModerate },
+  ];
+  const ADMIN_VIEWS = ["logs", "bans", "owner-settings", "owner-themes", "owner-mutes", "blocked-words", "word-alerts"];
+
+  function adminNavCurrent() {
+    const modal = document.getElementById(CHAT_MODAL_ID);
+    const view = modal?.dataset.view || "chat";
+    if (view === "logs") return "logs";
+    if (view === "bans") return "bans";
+    if (view === "word-alerts") return "alerts";
+    if (view === "blocked-words") return "words";
+    if (view === "owner-mutes") return "mutes";
+    if (view === "owner-themes") return "themes";
+    if (!document.getElementById("gg-chat-owner-themes-panel")?.hidden) return "themes";
+    if (!document.getElementById("gg-chat-roles-panel")?.hidden) return "roles";
+    if (!document.getElementById("gg-chat-owner-mutes-panel")?.hidden) return "mutes";
+    return document.getElementById("gg-chat-owner-panel")?.dataset.adminTab || "users";
+  }
+
+  function updateAdminNav() {
+    const nav = document.getElementById("gg-chat-admin-nav");
+    const modal = document.getElementById(CHAT_MODAL_ID);
+    if (!nav || !modal) return;
+    const view = modal.dataset.view || "chat";
+    const items = ADMIN_NAV_ITEMS.filter((item) => item.visible());
+    const show = ADMIN_VIEWS.includes(view) && items.length > 0;
+    if ((modal.dataset.adminNav === "1") !== show) {
+      if (show) modal.dataset.adminNav = "1";
+      else delete modal.dataset.adminNav;
+    }
+    if (nav.hidden === show) nav.hidden = !show;
+    if (!show) return;
+    const signature = items.map((item) => item.id).join(",");
+    if (nav.dataset.signature !== signature) {
+      nav.dataset.signature = signature;
+      nav.replaceChildren();
+      const brand = document.createElement("div");
+      brand.className = "gg-chat-admin-brand";
+      brand.innerHTML = `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M40 24 L108 82 L52 126 Z" fill="#ff520e"/><path d="M216 24 L148 82 L204 126 Z" fill="#ff520e"/><path d="M54 52 L90 82 L62 104 Z" fill="#2b2f36"/><path d="M202 52 L166 82 L194 104 Z" fill="#2b2f36"/><path d="M128 70C176 70 214 92 222 128 214 176 176 220 128 236 80 220 42 176 34 128 42 92 80 70 128 70Z" fill="#ff520e"/><path d="M34 128C50 132 86 140 106 168 112 176 118 182 128 182 138 182 144 176 150 168 170 140 206 132 222 128 214 176 176 220 128 236 80 220 42 176 34 128Z" fill="#fff6ee"/><g class="eo"><ellipse cx="94" cy="128" rx="9" ry="11" fill="#2b2f36"/><ellipse cx="162" cy="128" rx="9" ry="11" fill="#2b2f36"/><circle cx="97" cy="124" r="3" fill="#fff"/><circle cx="165" cy="124" r="3" fill="#fff"/></g><g class="eh" display="none"><path d="M84 132Q94 118 104 132M152 132Q162 118 172 132" fill="none" stroke="#2b2f36" stroke-width="6" stroke-linecap="round"/></g><path d="M116 190Q128 184 140 190 134 202 128 202 122 202 116 190Z" fill="#2b2f36"/><path d="M128 202V210M128 210Q118 218 110 212M128 210Q138 218 146 212" fill="none" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/></svg><span>Beheer</span>`;
+      nav.appendChild(brand);
+      items.forEach((item) => {
+        if (item.group) {
+          const group = document.createElement("div");
+          group.className = "gg-chat-admin-group";
+          group.textContent = item.group;
+          nav.appendChild(group);
+        }
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "gg-chat-admin-nav-item";
+        button.dataset.adminItem = item.id;
+        button.textContent = item.label;
+        nav.appendChild(button);
+      });
+      const back = document.createElement("div");
+      back.className = "gg-chat-admin-nav-back";
+      const backButton = document.createElement("button");
+      backButton.type = "button";
+      backButton.className = "gg-chat-admin-nav-item";
+      backButton.dataset.adminItem = "__chat";
+      backButton.textContent = "Terug naar chat";
+      back.appendChild(backButton);
+      nav.appendChild(back);
+    }
+    const current = adminNavCurrent();
+    nav.querySelectorAll(".gg-chat-admin-nav-item").forEach((button) => {
+      const on = button.dataset.adminItem === current;
+      button.classList.toggle("on", on);
+      if (on) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    const ownerPanel = document.getElementById("gg-chat-owner-panel");
+    if (adminPending && view === "owner-settings" && ownerPanel && !ownerPanel.hidden) runAdminPending();
+  }
+
+  function runAdminPending() {
+    const item = adminPending;
+    adminPending = null;
+    if (!item) return;
+    const ownerPanel = document.getElementById("gg-chat-owner-panel");
+    const title = document.querySelector(`#${CHAT_MODAL_ID} .gg-chat-title`);
+    if (item.kind === "tab") {
+      document.getElementById("gg-chat-roles-panel").hidden = true;
+      document.getElementById("gg-chat-owner-mutes-panel").hidden = true;
+      document.getElementById("gg-chat-owner-themes-panel").hidden = true;
+      document.getElementById("gg-chat-main").hidden = true;
+      ownerPanel.dataset.adminTab = item.tab;
+      ownerPanel.hidden = false;
+      if (title) title.textContent = "Chatbeheer";
+    } else if (item.kind === "roles") {
+      document.getElementById("gg-chat-owner-themes-panel").hidden = true;
+      document.getElementById("gg-chat-owner-mutes-panel").hidden = true;
+      openOwnerRoles();
+    } else if (item.kind === "themes") {
+      openOwnerThemes();
+    }
+    updateAdminNav();
+  }
+
+  function goAdminItem(id) {
+    const modal = document.getElementById(CHAT_MODAL_ID);
+    if (id === "__chat") {
+      window.ggOpenGridGradesChat({ view: "chat" });
+      return;
+    }
+    const item = ADMIN_NAV_ITEMS.find((entry) => entry.id === id);
+    if (!item || !modal) return;
+    if (item.route) {
+      if (modal.dataset.view !== item.route) window.ggOpenGridGradesChat({ view: item.route });
+      return;
+    }
+    adminPending = item;
+    if (modal.dataset.view !== "owner-settings") {
+      window.ggOpenGridGradesChat({ view: "owner-settings" });
+      return;
+    }
+    runAdminPending();
+  }
+
+  function initAdminNav(modal) {
+    if (!modal || modal.dataset.adminNavReady) return;
+    modal.dataset.adminNavReady = "1";
+    modal.addEventListener("click", (event) => {
+      const item = event.target.closest("[data-admin-item]");
+      if (item) goAdminItem(item.dataset.adminItem);
+      const filter = event.target.closest(".gg-chat-owner-filter");
+      if (filter) {
+        ownerListFilter = filter.dataset.filter || "all";
+        modal.querySelectorAll(".gg-chat-owner-filter").forEach((chip) => {
+          chip.classList.toggle("on", chip === filter);
+        });
+        filterOwnerUsers();
+      }
+    });
+    let scheduled = false;
+    new MutationObserver(() => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        updateAdminNav();
+      });
+    }).observe(modal, { attributes: true, subtree: true, attributeFilter: ["hidden", "data-view", "data-admin-tab"] });
+    updateAdminNav();
+  }
+
+  function renderOwnerSummary(users) {
+    const box = document.getElementById("gg-chat-owner-summary");
+    if (!box) return;
+    const staff = users.filter((user) => ["owner", "admin", "moderator"].includes(user.role)).length;
+    const banned = users.filter((user) => user.is_banned).length;
+    const noName = users.filter((user) => !user.nickname || user.nickname === "—").length;
+    const cells = [
+      [users.length, "accounts"],
+      [staff, "staff"],
+      [banned, "geband"],
+      [noName, "zonder chatnaam"],
+    ];
+    box.replaceChildren(
+      ...cells.map(([value, label]) => {
+        const cell = document.createElement("div");
+        const number = document.createElement("b");
+        number.textContent = String(value);
+        cell.append(number, document.createTextNode(label));
+        return cell;
+      })
+    );
+  }
+
   const menuObserver = new MutationObserver(updateLogsMenuAccess);
   menuObserver.observe(document.body, { childList: true, subtree: true });
 
@@ -7422,6 +7706,7 @@
     modal.querySelector("#gg-chat-logs").replaceChildren();
     modal.querySelector("#gg-chat-bans-area").hidden = true;
     modal.querySelector("#gg-chat-owner-panel").hidden = true;
+    modal.querySelector("#gg-chat-owner-panel").dataset.adminTab = "users";
     modal.querySelector("#gg-chat-owner-mutes-panel").hidden = true;
     modal.querySelector("#gg-chat-owner-themes-panel").hidden = true;
     modal.querySelector("#gg-chat-roles-panel").hidden = true;
