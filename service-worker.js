@@ -1410,6 +1410,11 @@ async function chatHandleRequest(message) {
     );
   }
 
+  if (message.action === "owner-day-overview") {
+    const day = typeof message.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(message.day) ? message.day : null;
+    return chatFetch("/rest/v1/rpc/chat_day_overview", { method: "POST", session, body: { p_day: day } });
+  }
+
   if (message.action === "owner-list-blocked-words") {
     return chatFetch("/rest/v1/rpc/chat_list_blocked_words", {
       method: "POST",

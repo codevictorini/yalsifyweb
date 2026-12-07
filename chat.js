@@ -1397,6 +1397,11 @@
       #gg-chat-role-order-list .grip { color:var(--chat-muted);font-size:1rem;line-height:1; }
       #gg-chat-role-order-list .pos { margin-left:auto;color:var(--chat-muted);font-size:.72rem; }
       .gg-chat-msg-pending { opacity:.6;pointer-events:none; }
+      #gg-chat-owner-panel:not([data-admin-tab="day"]) #gg-chat-day-tools { display:none; }
+      #gg-chat-owner-panel[data-admin-tab="day"] :is(#gg-chat-bot-profile-tools,#gg-chat-rules-tools,#gg-chat-custom-emoji-tools,#gg-chat-user-directory) { display:none; }
+      #gg-chat-day-tools { display:grid;gap:12px; }
+      .gg-chat-day-controls { display:flex;gap:8px;align-items:center; }
+      .gg-chat-day-cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
@@ -1730,6 +1735,15 @@
                 </form>
                 <div class="gg-chat-owner-status" id="gg-chat-custom-emoji-status" role="status" aria-live="polite"></div>
                 <div class="gg-chat-custom-emoji-list" id="gg-chat-custom-emoji-list"></div>
+              </section>
+              <section class="gg-chat-custom-emoji-tools gg-chat-admin-section" id="gg-chat-day-tools">
+                <div class="gg-chat-user-directory-head"><h3>Dagoverzicht</h3></div>
+                <div class="gg-chat-day-controls">
+                  <input id="gg-chat-day-input" type="date" aria-label="Dag">
+                  <button class="gg-chat-mod" id="gg-chat-day-refresh" type="button">Vernieuwen</button>
+                </div>
+                <div class="gg-chat-owner-summary gg-chat-day-cards" id="gg-chat-day-cards"></div>
+                <div class="gg-chat-owner-status" id="gg-chat-day-status" role="status" aria-live="polite"></div>
               </section>
               <section class="gg-chat-user-directory" id="gg-chat-user-directory">
                 <div class="gg-chat-user-directory-head"><h3>Gebruikers</h3></div>
@@ -2078,6 +2092,8 @@
     modal.querySelector("#gg-chat-mutes-back").addEventListener("click", closeOwnerMutes);
     modal.querySelector("#gg-chat-mutes-search").addEventListener("input", filterOwnerMutes);
     modal.querySelector("#gg-chat-blocked-word-form").addEventListener("submit", addBlockedWord);
+    modal.querySelector("#gg-chat-day-refresh").addEventListener("click", loadDayOverview);
+    modal.querySelector("#gg-chat-day-input").addEventListener("change", loadDayOverview);
     modal.querySelector("#gg-chat-role-order-open").addEventListener("click", () => {
       const box = document.getElementById("gg-chat-role-order-box");
       box.hidden = !box.hidden;
@@ -7884,7 +7900,8 @@
     { id: "emoji", label: "Emoji's", kind: "tab", tab: "emoji", visible: () => isOwner || canManageEmojis },
     { id: "bots", label: "Botprofielen", kind: "tab", tab: "bots", visible: () => isOwner },
     { id: "themes", label: "Thema's", kind: "themes", visible: () => isOwner },
-    { id: "logs", label: "Logboek", group: "Controle", route: "logs", visible: () => canModerate },
+    { id: "day", label: "Dagoverzicht", group: "Controle", kind: "tab", tab: "day", visible: () => isOwner || canModerate },
+    { id: "logs", label: "Logboek", route: "logs", visible: () => canModerate },
   ];
   const ADMIN_VIEWS = ["logs", "bans", "owner-settings", "owner-themes", "owner-mutes", "blocked-words", "word-alerts"];
 
@@ -7972,6 +7989,7 @@
       document.getElementById("gg-chat-main").hidden = true;
       ownerPanel.dataset.adminTab = item.tab;
       ownerPanel.hidden = false;
+      if (item.tab === "day") loadDayOverview();
       if (title) title.textContent = "Chatbeheer";
     } else if (item.kind === "roles") {
       document.getElementById("gg-chat-owner-themes-panel").hidden = true;
@@ -8010,6 +8028,35 @@
       return;
     }
     runAdminPending();
+  }
+
+  async function loadDayOverview() {
+    const input = document.getElementById("gg-chat-day-input");
+    const cards = document.getElementById("gg-chat-day-cards");
+    const status = document.getElementById("gg-chat-day-status");
+    if (!input || !cards || !status) return;
+    if (!input.value) input.value = new Date().toLocaleDateString("sv-SE");
+    status.textContent = "Dagoverzicht laden…";
+    try {
+      const data = await chatCall("owner-day-overview", { day: input.value });
+      const items = [
+        ["Berichten", data.messages],
+        ["Actieve chatters", data.chatters],
+        ["Nieuwe accounts", data.new_accounts],
+        ["Logins in chat", data.logins],
+      ];
+      cards.replaceChildren();
+      items.forEach(([label, value]) => {
+        const card = document.createElement("div");
+        const number = document.createElement("b");
+        number.textContent = String(value ?? 0);
+        card.append(number, label);
+        cards.appendChild(card);
+      });
+      status.textContent = `Cijfers van ${input.value} (tijdzone Europe/Brussels).`;
+    } catch (error) {
+      status.textContent = `Dagoverzicht laden mislukt: ${error.message}`;
+    }
   }
 
   function installNoSpaceNames() {
