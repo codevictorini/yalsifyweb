@@ -659,12 +659,16 @@
       }
       .gg-chat-avatar-trigger { flex:none;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer; }
       .gg-chat-avatar-trigger .gg-chat-avatar { display:block; }
-      .gg-chat-block-screen { display:grid;justify-items:center;gap:8px;margin:14px 0;padding:30px 20px;border:1px solid #e5b8b8;border-radius:10px;background:#fff5f5;color:#8a2730;text-align:center; }
+      .gg-chat-block-screen { position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;background:#fff5f5;color:#8a2730;text-align:center;overflow:auto; }
       .gg-chat-block-screen[hidden] { display:none; }
-      .gg-chat-block-screen h3 { margin:0;font-size:1.2rem; }
-      .gg-chat-block-screen p { margin:0;font-size:.9rem;line-height:1.5; }
-      .gg-chat-block-timer { font-variant-numeric:tabular-nums;font-size:2rem;font-weight:700;letter-spacing:.02em; }
-      .gg-chat-block-reason { color:#6b3a3f;font-size:.8rem !important; }
+      .gg-chat-block-screen h3 { margin:0;font-size:clamp(2rem,6vw,3.6rem);font-weight:800; }
+      .gg-chat-block-screen p { margin:0;font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.5;max-width:720px; }
+      .gg-chat-block-timer { display:flex;flex-wrap:wrap;justify-content:center;gap:14px; }
+      .gg-chat-block-unit { display:grid;gap:4px;min-width:clamp(82px,16vw,140px);padding:16px 12px;border-radius:14px;background:#fff;border:1px solid #e5b8b8;box-shadow:0 2px 10px rgba(138,39,48,.08); }
+      .gg-chat-block-unit strong { font-variant-numeric:tabular-nums;font-size:clamp(2.2rem,8vw,4.6rem);line-height:1; }
+      .gg-chat-block-unit span { font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#6b3a3f; }
+      .gg-chat-block-reason { padding:14px 20px;border-radius:12px;background:#fff;border:1px solid #e5b8b8;color:#6b3a3f; }
+      .gg-chat-block-reason[hidden] { display:none; }
       .gg-chat-restriction { padding:10px 12px;border:1px solid #e5b8b8;border-radius:6px;background:#fff5f5;color:#8a2730;font-size:.8rem;line-height:1.45;white-space:pre-wrap; }
       #${CHAT_MODAL_ID} * { box-sizing:border-box; }
       .gg-chat-card {
@@ -1506,7 +1510,8 @@
             <h3 id="gg-chat-block-title"></h3>
             <p id="gg-chat-block-text"></p>
             <div class="gg-chat-block-timer" id="gg-chat-block-timer" aria-live="off"></div>
-            <p class="gg-chat-block-reason" id="gg-chat-block-reason"></p>
+            <p class="gg-chat-block-reason" id="gg-chat-block-reason" hidden></p>
+            <button class="gg-chat-button" id="gg-chat-block-logout" type="button">Uitloggen</button>
           </div>
           <div class="gg-chat-message-status" id="gg-chat-gate">Kies een manier om door te gaan en mee te praten.</div>
           <div class="gg-chat-userbar" id="gg-chat-userbar" hidden>
@@ -1869,6 +1874,7 @@
       button.addEventListener("click", () => oauthLogin(button.dataset.authProvider));
     });
     modal.querySelector("#gg-chat-logout").addEventListener("click", logout);
+    modal.querySelector("#gg-chat-block-logout").addEventListener("click", logout);
     modal.querySelector("#gg-chat-counting-open").addEventListener("click", openCounting);
     countingModal.querySelector("#gg-counting-form").addEventListener("submit", submitCounting);
     modal.querySelector("#gg-chat-guess-number-open").addEventListener("click", openGuessNumber);
@@ -3587,14 +3593,29 @@
   }
 
   let blockTimer = null;
-  function formatBlockTime(ms) {
+  function renderBlockUnits(ms) {
     const total = Math.max(0, Math.ceil(ms / 1000));
     const d = Math.floor(total / 86400);
     const h = Math.floor((total % 86400) / 3600);
     const m = Math.floor((total % 3600) / 60);
     const s = total % 60;
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${d ? `${d}d ` : ""}${pad(h)}:${pad(m)}:${pad(s)}`;
+    const units = [];
+    if (d) units.push([d, d === 1 ? "dag" : "dagen"]);
+    if (d || h) units.push([h, "uren"]);
+    units.push([m, "minuten"], [s, "seconden"]);
+    const timer = document.getElementById("gg-chat-block-timer");
+    timer.replaceChildren(
+      ...units.map(([value, label]) => {
+        const box = document.createElement("div");
+        box.className = "gg-chat-block-unit";
+        const number = document.createElement("strong");
+        number.textContent = String(value).padStart(2, "0");
+        const name = document.createElement("span");
+        name.textContent = label;
+        box.append(number, name);
+        return box;
+      })
+    );
   }
 
   function renderBlockScreen() {
@@ -3609,27 +3630,26 @@
     const text = document.getElementById("gg-chat-block-text");
     document.getElementById("gg-chat-block-title").textContent = isBanned ? "Je bent banned." : "Je bent muted.";
     const reason = isBanned ? banReason : muteReason;
-    document.getElementById("gg-chat-block-reason").textContent = reason ? `Reden: ${reason}` : "";
+    const reasonBox = document.getElementById("gg-chat-block-reason");
+    reasonBox.hidden = !reason;
+    reasonBox.textContent = reason ? `Reden: ${reason}` : "";
     const end = !isBanned && muteExpiresAt ? new Date(muteExpiresAt).getTime() : NaN;
     if (Number.isNaN(end)) {
-      timer.textContent = "";
+      timer.replaceChildren();
       text.textContent = isBanned
         ? "Deze ban blijft actief tot een moderator hem opheft."
         : "Je mag voorlopig niet chatten.";
       return;
     }
+    text.textContent = "Over deze tijd mag je weer chatten:";
     const tick = () => {
       const left = end - Date.now();
+      renderBlockUnits(left);
       if (left <= 0) {
         clearInterval(blockTimer);
         blockTimer = null;
-        timer.textContent = "00:00:00";
         chatCall("status").then((auth) => setAuthState(auth)).catch(() => {});
-        return;
       }
-      text.textContent = "Over";
-      timer.textContent = formatBlockTime(left);
-      text.textContent = "Over deze tijd mag je weer chatten:";
     };
     tick();
     blockTimer = setInterval(tick, 1000);
