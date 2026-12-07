@@ -1388,6 +1388,13 @@
       #${CHAT_MODAL_ID}[data-words-tab="whitelist"] .gg-chat-bw-section { display:none; }
       #${CHAT_MODAL_ID}:not([data-words-tab="whitelist"]) .gg-chat-wl-section { display:none; }
       .gg-chat-bw-section,.gg-chat-wl-section { display:grid;gap:8px; }
+      #gg-chat-role-order-box { display:grid;gap:8px;padding:12px;border:1px solid var(--chat-line);border-radius:10px;background:var(--chat-surface); }
+      #gg-chat-role-order-list { display:grid;gap:6px;margin:0;padding:0;list-style:none; }
+      #gg-chat-role-order-list li { display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--chat-line);border-radius:8px;background:var(--chat-subtle);cursor:grab;user-select:none; }
+      #gg-chat-role-order-list li.dragging { opacity:.45; }
+      #gg-chat-role-order-list li.over { border-color:#ff520e;background:#fff1e8; }
+      #gg-chat-role-order-list .grip { color:var(--chat-muted);font-size:1rem;line-height:1; }
+      #gg-chat-role-order-list .pos { margin-left:auto;color:var(--chat-muted);font-size:.72rem; }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
@@ -1756,6 +1763,12 @@
             <section class="gg-chat-owner-panel" id="gg-chat-roles-panel" hidden>
               <div><button class="gg-chat-mod" id="gg-chat-roles-back" type="button">Terug naar gebruikers</button></div>
               <strong>Rollen beheren</strong>
+              <div><button class="gg-chat-mod" id="gg-chat-role-order-open" type="button" hidden>Rollenvolgorde</button></div>
+              <div id="gg-chat-role-order-box" hidden>
+                <strong>Rollenvolgorde</strong>
+                <div class="gg-chat-owner-status">Sleep een rol omhoog of omlaag. De bovenste rol staat bovenaan.</div>
+                <ol id="gg-chat-role-order-list"></ol>
+              </div>
               <div class="gg-chat-owner-status" id="gg-chat-roles-status" role="status" aria-live="polite"></div>
               <form class="gg-chat-role-editor" id="gg-chat-owner-role-form">
                 <strong>Owner-badge</strong>
@@ -2063,6 +2076,11 @@
     modal.querySelector("#gg-chat-mutes-back").addEventListener("click", closeOwnerMutes);
     modal.querySelector("#gg-chat-mutes-search").addEventListener("input", filterOwnerMutes);
     modal.querySelector("#gg-chat-blocked-word-form").addEventListener("submit", addBlockedWord);
+    modal.querySelector("#gg-chat-role-order-open").addEventListener("click", () => {
+      const box = document.getElementById("gg-chat-role-order-box");
+      box.hidden = !box.hidden;
+      if (!box.hidden) buildRoleOrderBox();
+    });
     modal.querySelector("#gg-chat-whitelist-form").addEventListener("submit", addWhitelistWord);
     modal.querySelector("#gg-chat-blocked-words-back").addEventListener("click", closeChat);
     modal.querySelector("#gg-chat-open-roles").addEventListener("click", openOwnerRoles);
@@ -6372,7 +6390,73 @@
     }
   }
 
-  async function loadCustomRoles() {
+  let loadedRoles = [];
+  function buildRoleOrderBox() {
+    const box = document.getElementById("gg-chat-role-order-box");
+    const status = document.getElementById("gg-chat-roles-status");
+    const list = document.getElementById("gg-chat-role-order-list");
+    if (!box || !list) return;
+    list.replaceChildren();
+    let dragged = null;
+    loadedRoles.forEach((role) => {
+      const li = document.createElement("li");
+      li.draggable = true;
+      li.dataset.roleId = role.role_id;
+      const grip = document.createElement("span");
+      grip.className = "grip";
+      grip.textContent = "⋮⋮";
+      const badge = document.createElement("span");
+      badge.className = "gg-chat-role-preview";
+      applyCustomRoleBadgeStyle(badge, role);
+      const name = document.createElement("strong");
+      name.textContent = role.name;
+      const pos = document.createElement("span");
+      pos.className = "pos";
+      li.append(grip, badge, name, pos);
+      li.addEventListener("dragstart", (event) => {
+        dragged = li;
+        li.classList.add("dragging");
+        event.dataTransfer.effectAllowed = "move";
+        try { event.dataTransfer.setData("text/plain", role.role_id); } catch (_e) {}
+      });
+      li.addEventListener("dragend", () => {
+        li.classList.remove("dragging");
+        list.querySelectorAll(".over").forEach((el) => el.classList.remove("over"));
+      });
+      li.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        if (dragged && dragged !== li) li.classList.add("over");
+      });
+      li.addEventListener("dragleave", () => li.classList.remove("over"));
+      li.addEventListener("drop", async (event) => {
+        event.preventDefault();
+        li.classList.remove("over");
+        if (!dragged || dragged === li) return;
+        const items = [...list.children];
+        if (items.indexOf(dragged) < items.indexOf(li)) li.after(dragged);
+        else li.before(dragged);
+        renumber();
+        const ids = [...list.children].map((el) => el.dataset.roleId);
+        try {
+          await chatCall("owner-set-role-order", { roleIds: ids });
+          status.textContent = "Rollenvolgorde opgeslagen.";
+          await loadCustomRoles(true);
+          if (joined) await refreshMessages();
+        } catch (error) {
+          status.textContent = `Volgorde opslaan mislukt: ${error.message}`;
+        }
+      });
+      list.appendChild(li);
+    });
+    function renumber() {
+      [...list.children].forEach((el, index) => {
+        el.querySelector(".pos").textContent = `#${index + 1}`;
+      });
+    }
+    renumber();
+  }
+
+  async function loadCustomRoles(keepOrderOpen = false) {
     if (!isOwner && !canAssignRoles && !canManageRooms) return;
     const status = document.getElementById("gg-chat-roles-status");
     const list = document.getElementById("gg-chat-custom-roles");
@@ -6386,6 +6470,14 @@
       const users = canAssignRoles ? await chatCall("owner-role-users") : [];
       if (!Array.isArray(users))
         throw new Error("De server gaf een ongeldige gebruikerslijst terug.");
+      loadedRoles = roles;
+      const orderOpen = document.getElementById("gg-chat-role-order-open");
+      const orderBox = document.getElementById("gg-chat-role-order-box");
+      if (orderOpen) orderOpen.hidden = !isOwner;
+      if (orderBox) {
+        if (!keepOrderOpen) orderBox.hidden = true;
+        if (!orderBox.hidden) buildRoleOrderBox();
+      }
       if (canManageRooms) renderOwnerRoomTools(roles);
       if (!roles.length) {
         status.textContent = isOwner
@@ -6480,35 +6572,7 @@
             status.textContent = `Rol verwijderen mislukt: ${error.message}`;
           }
         });
-        const roleIndex = roles.indexOf(role);
-        const moveRole = async (delta) => {
-          const ids = roles.map((entry) => entry.role_id);
-          const target = roleIndex + delta;
-          if (target < 0 || target >= ids.length) return;
-          [ids[roleIndex], ids[target]] = [ids[target], ids[roleIndex]];
-          try {
-            await chatCall("owner-set-role-order", { roleIds: ids });
-            await loadCustomRoles();
-            if (joined) await refreshMessages();
-          } catch (error) {
-            status.textContent = `Volgorde opslaan mislukt: ${error.message}`;
-          }
-        };
-        const up = document.createElement("button");
-        up.type = "button";
-        up.className = "gg-chat-mod";
-        up.textContent = "↑ Hoger";
-        up.disabled = roleIndex === 0;
-        up.hidden = !isOwner;
-        up.addEventListener("click", () => moveRole(-1));
-        const down = document.createElement("button");
-        down.type = "button";
-        down.className = "gg-chat-mod";
-        down.textContent = "↓ Lager";
-        down.disabled = roleIndex === roles.length - 1;
-        down.hidden = !isOwner;
-        down.addEventListener("click", () => moveRole(1));
-        actions.append(up, down, edit, remove);
+        actions.append(edit, remove);
         if (fixedRole) {
           const note = document.createElement("span");
           note.className = "gg-chat-owner-status";
