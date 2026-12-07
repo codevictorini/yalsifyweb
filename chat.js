@@ -421,6 +421,21 @@
         font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;
       }
       .gg-chat-name-card .gg-chat-button:hover:not(:disabled) { border-color:#264f9f;background:#264f9f; }
+      #${NAME_MODAL_ID}[data-step="rules"] .gg-chat-name-card { padding:0;overflow:hidden;background:#fbf8f4; }
+      .gg-chat-rules-top { display:flex;align-items:center;gap:16px;padding:22px 28px;background:#2b2f36;color:#f4efe9; }
+      .gg-chat-rules-top svg { width:62px;height:auto;flex:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25)); }
+      .gg-chat-name-card .gg-chat-rules-top h2 { margin:0;color:#fff;font-size:1.5rem;font-weight:800;letter-spacing:-.02em; }
+      .gg-chat-name-card .gg-chat-rules-top p { margin:2px 0 0;color:#c9c3ba;font-size:.88rem; }
+      .gg-chat-rules-list { flex:1;min-height:0;max-height:min(46vh,420px);overflow:auto;margin:0;padding:8px 28px 4px;list-style:none; }
+      .gg-chat-rules-list li { display:flex;align-items:flex-start;gap:14px;padding:13px 0;border-bottom:1px solid #e9e2d7;color:#22252b;font-size:.95rem;line-height:1.45;overflow-wrap:anywhere; }
+      .gg-chat-rules-list li:last-child { border-bottom:0; }
+      .gg-chat-rules-list li b { flex:none;display:grid;width:27px;height:27px;place-items:center;border-radius:50%;background:#ff520e;color:#fff;font-size:.8rem; }
+      .gg-chat-rules-list li span { padding-top:3px; }
+      .gg-chat-rules-foot { display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 28px 22px; }
+      .gg-chat-rules-foot .gg-chat-rules-countdown { margin:0 !important;flex:1 1 180px;color:#8b8479 !important;font-size:.8rem !important;text-align:left !important; }
+      #${NAME_MODAL_ID}[data-step="rules"] .gg-chat-rules-foot #gg-chat-rules-accept { align-self:auto;border-color:#ff520e;background:#ff520e;opacity:1; }
+      #${NAME_MODAL_ID}[data-step="rules"] .gg-chat-rules-foot #gg-chat-rules-accept:hover:not(:disabled) { border-color:#e04500;background:#e04500; }
+      #${NAME_MODAL_ID}[data-step="rules"] .gg-chat-rules-foot #gg-chat-rules-accept:disabled { border-color:#e4ddd2;background:#e4ddd2;color:#9d958a;opacity:1; }
       .gg-chat-rules-copy { min-height:130px;max-height:min(48vh,430px);overflow:auto;margin:12px 0;padding:16px;border:1px solid #e2e7ed;border-radius:8px;background:#f7f8fa;color:#354154;font-size:.88rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
       .gg-chat-name-card textarea { width:100%;min-height:130px;resize:vertical;padding:9px;border:1px solid #d7dde6;border-radius:5px;font:inherit;font-size:.82rem;line-height:1.45; }
       .gg-chat-name-card .gg-chat-rules-countdown { min-height:1.2em;margin:8px 0;color:#697586;text-align:center;font-size:.8rem; }
@@ -1758,11 +1773,18 @@
           <button class="gg-chat-button" id="gg-chat-name-save" type="button">Naam opslaan</button>
         </section>
         <section id="gg-chat-rules-step" hidden>
-          <h2 id="gg-chat-rules-title">Chatregels</h2>
-          <p>Lees de regels voordat je deelneemt.</p>
-          <div class="gg-chat-rules-copy" id="gg-chat-rules-copy"></div>
-          <div class="gg-chat-rules-countdown" id="gg-chat-rules-countdown" aria-live="polite"></div>
-          <button class="gg-chat-button" id="gg-chat-rules-accept" type="button" disabled>Ik accepteer de regels</button>
+          <div class="gg-chat-rules-top">
+            <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M40 24 L108 82 L52 126 Z" fill="#ff520e"/><path d="M216 24 L148 82 L204 126 Z" fill="#ff520e"/><path d="M54 52 L90 82 L62 104 Z" fill="#2b2f36"/><path d="M202 52 L166 82 L194 104 Z" fill="#2b2f36"/><path d="M128 70C176 70 214 92 222 128 214 176 176 220 128 236 80 220 42 176 34 128 42 92 80 70 128 70Z" fill="#ff520e"/><path d="M34 128C50 132 86 140 106 168 112 176 118 182 128 182 138 182 144 176 150 168 170 140 206 132 222 128 214 176 176 220 128 236 80 220 42 176 34 128Z" fill="#fff6ee"/><g class="eo"><ellipse cx="94" cy="128" rx="9" ry="11" fill="#2b2f36"/><ellipse cx="162" cy="128" rx="9" ry="11" fill="#2b2f36"/><circle cx="97" cy="124" r="3" fill="#fff"/><circle cx="165" cy="124" r="3" fill="#fff"/></g><g class="eh" display="none"><path d="M84 132Q94 118 104 132M152 132Q162 118 172 132" fill="none" stroke="#2b2f36" stroke-width="6" stroke-linecap="round"/></g><path d="M116 190Q128 184 140 190 134 202 128 202 122 202 116 190Z" fill="#2b2f36"/><path d="M128 202V210M128 210Q118 218 110 212M128 210Q138 218 146 212" fill="none" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/></svg>
+            <div>
+              <h2 id="gg-chat-rules-title">Chatregels</h2>
+              <p>Lees even voor je meepraat.</p>
+            </div>
+          </div>
+          <ol class="gg-chat-rules-list" id="gg-chat-rules-copy"></ol>
+          <div class="gg-chat-rules-foot">
+            <div class="gg-chat-rules-countdown" id="gg-chat-rules-countdown" aria-live="polite"></div>
+            <button class="gg-chat-button" id="gg-chat-rules-accept" type="button" disabled>Ik accepteer de regels</button>
+          </div>
         </section>
       </div>
     `;
@@ -2970,9 +2992,24 @@
   }
 
   function showChatRules() {
-    document.getElementById("gg-chat-rules-copy").textContent =
+    const rulesText =
       chatRules.trim() ||
-      "Behandel anderen met respect. Deel geen persoonlijke gegevens en plaats geen ongepaste inhoud.";
+      "Behandel anderen met respect.\nDeel geen persoonlijke gegevens en plaats geen ongepaste inhoud.";
+    const rulesList = document.getElementById("gg-chat-rules-copy");
+    rulesList.replaceChildren();
+    rulesText
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^\s*(?:\d+[.)]|[-*\u2022])\s*/, "").trim())
+      .filter(Boolean)
+      .forEach((line, index) => {
+        const item = document.createElement("li");
+        const number = document.createElement("b");
+        number.textContent = String(index + 1);
+        const text = document.createElement("span");
+        text.textContent = line;
+        item.append(number, text);
+        rulesList.appendChild(item);
+      });
     const accept = document.getElementById("gg-chat-rules-accept");
     const countdown = document.getElementById("gg-chat-rules-countdown");
     accept.disabled = true;
@@ -2986,7 +3023,7 @@
         return;
       }
       accept.disabled = false;
-      countdown.textContent = "Je kunt nu accepteren en deelnemen.";
+      countdown.textContent = "Je kunt nu accepteren.";
       clearInterval(rulesReadyTimer);
       rulesReadyTimer = null;
     };
