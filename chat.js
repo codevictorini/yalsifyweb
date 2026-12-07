@@ -671,6 +671,15 @@
       .gg-chat-block-reason { margin-top:8px !important;padding-left:12px;border-left:3px solid #ff520e;text-align:left;color:#f4efe9 !important; }
       .gg-chat-block-reason[hidden] { display:none; }
       .gg-chat-block-screen .gg-chat-button { margin-top:18px; }
+      .gg-chat-auth .gg-chat-auth-provider { background:var(--chat-surface) !important;border-color:var(--chat-line) !important;color:var(--chat-ink) !important; }
+      .gg-chat-auth .gg-chat-auth-provider:hover:not(:disabled) { background:var(--chat-subtle) !important;border-color:#cbd3df !important; }
+      .gg-chat-auth .gg-chat-auth-provider--github { background:#24292f !important;border-color:#24292f !important;color:#fff !important; }
+      .gg-chat-auth .gg-chat-auth-provider--github:hover:not(:disabled) { background:#3b424a !important;border-color:#3b424a !important; }
+      .gg-chat-auth .gg-chat-auth-provider--discord { background:#5865f2 !important;border-color:#5865f2 !important;color:#fff !important; }
+      .gg-chat-auth .gg-chat-auth-provider--discord:hover:not(:disabled) { background:#4752c4 !important;border-color:#4752c4 !important; }
+      .gg-chat-close { padding:0 !important;font-size:0 !important; }
+      .gg-chat-close svg { display:block;pointer-events:none; }
+      .gg-chat-block-close { position:absolute;top:16px;right:16px;border-color:#4a5160 !important;background:#353a44 !important;color:#f4efe9 !important; }
       .gg-chat-restriction { padding:10px 12px;border:1px solid #e5b8b8;border-radius:6px;background:#fff5f5;color:#8a2730;font-size:.8rem;line-height:1.45;white-space:pre-wrap; }
       #${CHAT_MODAL_ID} * { box-sizing:border-box; }
       .gg-chat-card {
@@ -1444,7 +1453,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.7 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.7 8.92a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9.02 4a1.65 1.65 0 0 0 1-1.51V2.4a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           </button>
           <button class="gg-chat-fullscreen" type="button" aria-label="Volledig scherm inschakelen" title="Volledig scherm inschakelen" aria-pressed="false"></button>
-          <button class="gg-chat-close" type="button" aria-label="Sluiten">&times;</button>
+          <button class="gg-chat-close" type="button" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
           <section class="gg-chat-settings-panel" id="gg-chat-settings-panel" aria-label="Chatinstellingen" tabindex="-1" hidden>
             <strong>Chatinstellingen</strong>
             <button class="gg-chat-mod" id="gg-chat-open-my-profile" type="button">Mijn profiel</button>
@@ -1520,6 +1529,7 @@
             </div>
           </section>
           <div class="gg-chat-block-screen" id="gg-chat-block-screen" role="alert" hidden>
+            <button class="gg-chat-close gg-chat-block-close" type="button" aria-label="Sluiten"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
             <svg class="gg-chat-block-rossi" id="gg-chat-block-rossi" viewBox="0 0 256 256" aria-hidden="true"></svg>
             <h3 id="gg-chat-block-title"></h3>
             <p id="gg-chat-block-text"></p>
@@ -1769,7 +1779,7 @@
             <span class="gg-counting-score-label">TELLER</span>
             <span class="gg-counting-score-value" id="gg-counting-score">0</span>
           </div>
-          <button class="gg-chat-close" id="gg-counting-close" type="button" aria-label="Counting sluiten">&times;</button>
+          <button class="gg-chat-close" id="gg-counting-close" type="button" aria-label="Counting sluiten"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
         </header>
         <div class="gg-chat-body">
           <div class="gg-counting-status" id="gg-counting-status" role="status" aria-live="polite">Verbinden met Counting…</div>
@@ -1796,7 +1806,7 @@
             <span class="gg-counting-score-label">RONDE</span>
             <span class="gg-counting-score-value" id="gg-guess-number-round">1</span>
           </div>
-          <button class="gg-chat-close" id="gg-guess-number-close" type="button" aria-label="Raad het getal sluiten">&times;</button>
+          <button class="gg-chat-close" id="gg-guess-number-close" type="button" aria-label="Raad het getal sluiten"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
         </header>
         <div class="gg-chat-body">
           <div class="gg-counting-status" id="gg-guess-number-status" role="status" aria-live="polite">Verbinden met het spel…</div>
@@ -1823,7 +1833,7 @@
             <span class="gg-counting-score-label">WOORDEN</span>
             <span class="gg-counting-score-value" id="gg-word-snake-count">0</span>
           </div>
-          <button class="gg-chat-close" id="gg-word-snake-close" type="button" aria-label="Woordenslang sluiten">&times;</button>
+          <button class="gg-chat-close" id="gg-word-snake-close" type="button" aria-label="Woordenslang sluiten"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
         </header>
         <div class="gg-chat-body">
           <div class="gg-counting-status" id="gg-word-snake-status" role="status" aria-live="polite">Verbinden met het spel…</div>
