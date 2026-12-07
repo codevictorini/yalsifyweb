@@ -1334,6 +1334,13 @@
       .gg-chat-owner-head { display:flex;align-items:center;gap:12px;padding:11px 6px; }
       .gg-chat-owner-head .gg-chat-owner-account { flex:1;min-width:0; }
       .gg-chat-owner-head .gg-chat-owner-account { font-weight:650;font-size:.84rem; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] #gg-chat-owner-panel > .gg-chat-admin-header { display:none; }
+      .gg-chat-owner-head .gg-chat-owner-account { display:flex;flex-direction:column;gap:1px; }
+      .gg-chat-owner-head .gg-chat-owner-account small { order:-1;margin:0;color:var(--chat-ink);font-size:.86rem;font-weight:650; }
+      .gg-chat-owner-email { color:var(--chat-muted);font-size:.72rem;font-weight:400; }
+      .gg-chat-owner-row:hover { background:var(--chat-subtle); }
+      .gg-chat-owner-row.open { box-shadow:inset 3px 0 0 #ff520e; }
+      #${CHAT_MODAL_ID}[data-theme="dark"] .gg-chat-owner-pill--bad { background:#4a2327;color:#ffb4b4; }
       .gg-chat-owner-avatar { display:grid;flex:none;width:38px;height:38px;place-items:center;border-radius:50%;color:#fff;font-weight:700;font-size:.9rem; }
       .gg-chat-owner-pill { flex:none;padding:2px 9px;border-radius:6px;background:#6b7280;color:#fff;font-size:.62rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase; }
       .gg-chat-owner-pill--owner { background:#9a651c; }
@@ -6639,6 +6646,10 @@
           mute.addEventListener("click", () => ownerModerate(user, "mute"));
           actions.append(ban, mute);
         }
+        const emailLine = document.createElement("span");
+        emailLine.className = "gg-chat-owner-email";
+        emailLine.textContent = user.email || "Onbekend e-mailadres";
+        if (account.firstChild && account.firstChild.nodeType === 3) account.replaceChild(emailLine, account.firstChild);
         const roleNames = { owner: "Owner", admin: "Admin", moderator: "Mod", member: "Lid" };
         const rolePill = document.createElement("span");
         rolePill.className = `gg-chat-owner-pill gg-chat-owner-pill--${user.role}`;
