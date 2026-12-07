@@ -2343,7 +2343,7 @@
       let positions = {};
       try {
         const rows = await chatCall("role-positions");
-        (Array.isArray(rows) ? rows : []).forEach((row) => { positions[row.role_id] = Number(row.position); });
+        (Array.isArray(rows) ? rows : []).forEach((row) => { positions[row.role_id] = Number(row.role_position ?? row.position); });
       } catch (_error) {
         positions = {};
       }
