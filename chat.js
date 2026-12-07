@@ -1373,6 +1373,13 @@
       #${CHAT_MODAL_ID} .gg-chat-head { background:var(--chat-surface) !important; }
       #${CHAT_MODAL_ID} .gg-chat-settings-toggle { width:31px;height:31px;border-radius:6px; }
       #${CHAT_MODAL_ID} .gg-chat-settings-toggle svg { width:16px;height:16px; }
+      .gg-chat-word-popup { position:fixed;inset:0;z-index:100010;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(24,32,45,.55); }
+      .gg-chat-word-popup-card { width:min(360px,100%);padding:26px 24px 22px;border-radius:14px;background:#fbf8f4;text-align:center;box-shadow:0 18px 55px rgba(16,24,40,.35);color:#22252b; }
+      .gg-chat-word-popup-card svg { width:84px;height:auto;margin-bottom:10px; }
+      .gg-chat-word-popup-card h3 { margin:0 0 6px;font-size:1.1rem;font-weight:800; }
+      .gg-chat-word-popup-card h3 b { color:#e04500; }
+      .gg-chat-word-popup-card p { margin:0;color:#6f695f;font-size:.9rem; }
+      .gg-chat-word-popup-count { display:inline-grid;place-items:center;width:44px;height:44px;margin-top:14px;border-radius:50%;background:#ff520e;color:#fff;font-size:1.2rem;font-weight:800; }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
@@ -5674,8 +5681,43 @@
     panel.hidden = false;
   }
 
+  let blockedUntil = 0;
+  function showBlockedWordPopup(word) {
+    const host = document.getElementById(CHAT_MODAL_ID);
+    if (!host) return;
+    host.querySelector(".gg-chat-word-popup")?.remove();
+    blockedUntil = Date.now() + 3000;
+    const popup = document.createElement("div");
+    popup.className = "gg-chat-word-popup";
+    popup.innerHTML = `<div class="gg-chat-word-popup-card" role="alertdialog" aria-live="assertive"><svg viewBox="0 0 256 256" aria-hidden="true">${BLOCK_ROSSI}</svg><h3></h3><p>Je kan over <span class="gg-chat-word-popup-secs">3</span> s weer chatten.</p><div class="gg-chat-word-popup-count">3</div></div>`;
+    const title = popup.querySelector("h3");
+    if (word) {
+      title.append("Je woord ");
+      const b = document.createElement("b");
+      b.textContent = word;
+      title.append(b, " is geblokkeerd.");
+    } else {
+      title.textContent = "Je bericht bevat een geblokkeerd woord.";
+    }
+    host.appendChild(popup);
+    const send = document.getElementById("gg-chat-send");
+    const input = document.getElementById("gg-chat-content");
+    if (send) send.disabled = true;
+    if (input) input.disabled = true;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((blockedUntil - Date.now()) / 1000));
+      popup.querySelector(".gg-chat-word-popup-secs").textContent = left;
+      popup.querySelector(".gg-chat-word-popup-count").textContent = left;
+      if (left > 0) return setTimeout(tick, 200);
+      popup.remove();
+      if (input) { input.disabled = false; input.focus(); }
+      if (send) send.disabled = !connected || activeMute;
+    };
+    tick();
+  }
+
   async function sendMessage() {
-    if (!joined || !connected || busy || activeMute) return;
+    if (!joined || !connected || busy || activeMute || Date.now() < blockedUntil) return;
     const input = document.getElementById("gg-chat-content");
     const content = input.value.trim();
     if (!content) return;
@@ -5737,13 +5779,16 @@
       }
     } catch (error) {
       if (room === currentRoom) {
-        if (!error.message.startsWith("Bericht geblokkeerd:")) connected = false;
-        setStatus("gg-chat-status", error.message, true);
+        const isBlocked = error.message.startsWith("Bericht geblokkeerd:");
+        if (!isBlocked) connected = false;
+        const blockedWord = (/\|woord=(.*)$/.exec(error.message) || [])[1] || "";
+        setStatus("gg-chat-status", error.message.replace(/\|woord=.*$/, ""), true);
+        if (isBlocked) showBlockedWordPopup(blockedWord.trim());
       }
     } finally {
       busy = false;
-      document.getElementById("gg-chat-send").disabled = !connected || activeMute;
-      input.focus();
+      document.getElementById("gg-chat-send").disabled = !connected || activeMute || Date.now() < blockedUntil;
+      if (Date.now() >= blockedUntil) input.focus();
     }
   }
 

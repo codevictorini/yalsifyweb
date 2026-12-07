@@ -1786,7 +1786,7 @@ async function chatHandleRequest(message) {
     }
     if (typeof precheck === "string" && precheck) {
       throw new Error(
-        "Bericht geblokkeerd: het bevat een woord dat niet is toegestaan. Alleen moderators zien dit bericht."
+        "Bericht geblokkeerd: het bevat een woord dat niet is toegestaan. Alleen moderators zien dit bericht." + "|woord=" + precheck
       );
     }
     const sent = await chatFetch(
