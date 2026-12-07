@@ -1373,14 +1373,14 @@
       #${CHAT_MODAL_ID} .gg-chat-head { background:var(--chat-surface) !important; }
       #${CHAT_MODAL_ID} .gg-chat-settings-toggle { width:31px;height:31px;border-radius:6px; }
       #${CHAT_MODAL_ID} .gg-chat-settings-toggle svg { width:16px;height:16px; }
-      .gg-chat-word-popup { position:fixed;inset:0;z-index:100010;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(24,32,45,.55); }
-      .gg-chat-word-popup-card { width:min(360px,100%);padding:26px 24px 22px;border-radius:14px;background:#fbf8f4;text-align:center;box-shadow:0 18px 55px rgba(16,24,40,.35);color:#22252b; }
-      .gg-chat-word-popup-card svg { width:84px;height:auto;margin-bottom:10px; }
-      .gg-chat-word-popup-card h3 { margin:0 0 6px;font-size:1.1rem;font-weight:800; }
-      .gg-chat-word-popup-card h3 b { color:#e04500; }
-      .gg-chat-word-popup-card p { margin:0;color:#6f695f;font-size:.9rem; }
-      .gg-chat-word-popup-count { display:inline-grid;place-items:center;width:44px;height:44px;margin-top:14px;border-radius:50%;background:#ff520e;color:#fff;font-size:1.2rem;font-weight:800; }
-      .gg-chat-word-popup-actions { display:flex;justify-content:center;gap:8px;margin-top:16px; }
+      .gg-chat-word-popup { position:fixed;inset:0;z-index:100010;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(24,32,45,.35); }
+      .gg-chat-word-popup-card { display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 16px;width:min(380px,100%);padding:20px 22px;border:1px solid #e9e2d7;border-radius:12px;background:#fbf8f4;text-align:left;box-shadow:0 8px 28px rgba(16,24,40,.16);color:#22252b; }
+      .gg-chat-word-popup-card svg { grid-row:1 / span 2;width:54px;height:auto; }
+      .gg-chat-word-popup-card h3 { margin:0;font-size:.98rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere; }
+      .gg-chat-word-popup-card h3 b { font-weight:700;color:#22252b; }
+      .gg-chat-word-popup-card p { margin:0;color:#8b8479;font-size:.84rem; }
+      .gg-chat-word-popup-count { display:none; }
+      .gg-chat-word-popup-actions { grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;margin-top:10px; }
       .gg-chat-word-popup-actions button { min-height:36px;padding:0 16px;border:1px solid #ff520e;border-radius:6px;background:#ff520e;color:#fff;font:inherit;font-size:.84rem;font-weight:650;cursor:pointer; }
       .gg-chat-word-popup-actions button:hover:not(:disabled) { border-color:#e04500;background:#e04500; }
       .gg-chat-word-popup-actions button.secondary { border-color:#e4ddd2;background:transparent;color:#6f695f; }
