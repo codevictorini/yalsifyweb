@@ -5180,6 +5180,28 @@
         addReaction.setAttribute("aria-expanded", String(!picker.hidden));
       });
       body.append(content);
+      const forcedWord = forcedBlockedWords.get(String(message.id));
+      if (forcedWord && canManageBlockedWords) {
+        const allowWord = document.createElement("button");
+        allowWord.type = "button";
+        allowWord.className = "gg-chat-allow-blocked";
+        allowWord.textContent = `Woord toelaten`;
+        allowWord.title = `Haal ‘${forcedWord}’ uit het chatfilter`;
+        allowWord.addEventListener("click", async () => {
+          allowWord.disabled = true;
+          allowWord.textContent = "Bezig…";
+          try {
+            await chatCall("owner-remove-blocked-word", { word: forcedWord });
+            forcedBlockedWords.delete(String(message.id));
+            allowWord.textContent = `‘${forcedWord}’ toegelaten`;
+          } catch (error) {
+            allowWord.disabled = false;
+            allowWord.textContent = "Woord toelaten";
+            setStatus("gg-chat-status", error.message, true);
+          }
+        });
+        body.append(allowWord);
+      }
       if (reactionList.childElementCount) body.appendChild(reactionList);
       let messageActions = null;
       if (
@@ -5686,6 +5708,27 @@
     panel.hidden = false;
   }
 
+  const forcedBlockedWords = new Map();
+  async function forceSendBlocked(content, room, word) {
+    const list = await chatCall("list", { room });
+    const rows = Array.isArray(list) ? list : [];
+    const found =
+      rows.find((m) => m.attempt_id && (!m.user_id || m.user_id === currentUserId) && (m.content || "").trim() === content) ||
+      rows.find((m) => m.attempt_id && m.user_id === currentUserId);
+    if (!found) throw new Error("Het geblokkeerde bericht werd niet gevonden.");
+    const result = await chatCall("allow-blocked-message", { attemptId: found.attempt_id });
+    const newId = typeof result === "string" ? result : result?.id || (Array.isArray(result) ? result[0] : null);
+    if (newId) forcedBlockedWords.set(String(newId), found.matched_word || word || "");
+    const box = document.getElementById("gg-chat-content");
+    if (box && box.value.trim() === content) box.value = "";
+    setReplyTarget(null);
+    const messages = await chatCall("list", { room });
+    if (room === currentRoom) {
+      renderMessages(messages);
+      setStatus("gg-chat-status", `Verbonden met ${roomName(room)}.`);
+    }
+  }
+
   let blockedUntil = 0;
   function showBlockedWordPopup(word, sentContent, sentRoom) {
     const host = document.getElementById(CHAT_MODAL_ID);
@@ -5840,7 +5883,18 @@
         if (!isBlocked) connected = false;
         const blockedWord = (/\|woord=(.*)$/.exec(error.message) || [])[1] || "";
         setStatus("gg-chat-status", error.message.replace(/\|woord=.*$/, ""), true);
-        if (isBlocked) showBlockedWordPopup(blockedWord.trim(), content, room);
+        if (isBlocked) {
+          if (isOwner || isAdmin || isModerator) {
+            try {
+              await forceSendBlocked(content, room, blockedWord.trim());
+            } catch (forceError) {
+              setStatus("gg-chat-status", forceError.message, true);
+              showBlockedWordPopup(blockedWord.trim(), content, room);
+            }
+          } else {
+            showBlockedWordPopup(blockedWord.trim(), content, room);
+          }
+        }
       }
     } finally {
       busy = false;
