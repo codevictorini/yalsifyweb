@@ -989,13 +989,13 @@
       .gg-chat-reply-pending button { border:0;background:transparent;color:var(--chat-muted);font:inherit;cursor:pointer; }
       .gg-chat-msg-head { display:flex;align-items:center;gap:7px;margin-bottom:3px; }
       .gg-chat-msg-name { font-size:.77rem;font-weight:600;color:var(--chat-ink); }
-      .gg-chat-verified { display:inline-grid;width:15px;height:15px;place-items:center;border-radius:50%;background:#4389f5;color:#fff;font-size:10px;line-height:1; }
+      .gg-chat-verified { display:inline-grid;width:19px;height:19px;place-items:center;border-radius:50%;background:#4389f5;color:#fff;font-size:12px;line-height:1; }
       .gg-chat-avatar { width:38px;height:38px;flex:none;border-radius:50%;object-fit:cover;background:var(--chat-subtle); }
       .gg-chat-avatar-fallback { display:flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;border:0;border-radius:50%;background:linear-gradient(145deg,color-mix(in srgb,var(--avatar-color,#4267a8) 72%,#fff),var(--avatar-color,#4267a8));box-shadow:inset 0 0 0 1px rgba(20,35,60,.14);color:#fff;font-size:.75rem;font-weight:700;letter-spacing:.025em;line-height:1 !important;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.14); }
       .gg-chat-profile-photo { display:grid;gap:7px;padding:9px;border:1px solid var(--chat-line);border-radius:7px;background:var(--chat-subtle); }
       .gg-chat-name-save { justify-self:start; }
-      .gg-chat-admin { padding:2px 6px;border-radius:5px;background:#344256;color:#fff;font-size:.59rem;font-weight:650;letter-spacing:.035em; }
-      .gg-chat-role { padding:2px 6px;border-radius:5px;color:#fff;font-size:.59rem;font-weight:650;letter-spacing:.035em; }
+      .gg-chat-admin { padding:3px 8px;border-radius:6px;background:#344256;color:#fff;font-size:.7rem;font-weight:650;letter-spacing:.035em; }
+      .gg-chat-role { padding:3px 8px;border-radius:6px;color:#fff;font-size:.7rem;font-weight:650;letter-spacing:.035em; }
       .gg-chat-role-moderator { background:#267454; }
       .gg-chat-role-owner { background:#9a651c; }
       .gg-chat-time { color:#8791a0;font-size:.69rem; }
@@ -1094,7 +1094,7 @@
       .gg-chat-role-emoji-choice { display:grid;place-items:center;min-width:36px;height:36px;padding:4px;border:1px solid var(--chat-line);border-radius:6px;background:var(--chat-surface);color:var(--chat-ink);cursor:pointer;font:inherit;font-size:.68rem; }
       .gg-chat-role-emoji-choice[aria-pressed="true"] { outline:2px solid var(--chat-accent); }
       .gg-chat-role-emoji-choice img { width:24px;height:24px;object-fit:contain; }
-      .gg-chat-role-badge-emoji { display:inline-block;width:11px;height:11px;margin:0;vertical-align:middle;object-fit:contain; }
+      .gg-chat-role-badge-emoji { display:inline-block;width:17px;height:17px;margin:0;vertical-align:middle;object-fit:contain; }
       .gg-chat-emoji-only-badge { padding:0 !important;border:0 !important;background:transparent !important;color:inherit !important;box-shadow:none !important; }
       .gg-chat-name-effect-gradient { background:linear-gradient(90deg,var(--role-c1,#315fbd),var(--role-c2,#ec4899),var(--role-c1,#315fbd));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 2.8s linear infinite; }
       .gg-chat-name-effect-rainbow { background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#38bdf8,#6366f1,#ec4899,#ef4444);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:gg-chat-role-gradient 3.2s linear infinite; }
