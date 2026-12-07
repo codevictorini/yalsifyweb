@@ -1385,6 +1385,9 @@
       .gg-chat-word-popup-actions button:hover:not(:disabled) { border-color:#e04500;background:#e04500; }
       .gg-chat-word-popup-actions button.secondary { border-color:#e4ddd2;background:transparent;color:#6f695f; }
       .gg-chat-word-popup-actions button:disabled { opacity:.6;cursor:default; }
+      #${CHAT_MODAL_ID}[data-words-tab="whitelist"] .gg-chat-bw-section { display:none; }
+      #${CHAT_MODAL_ID}:not([data-words-tab="whitelist"]) .gg-chat-wl-section { display:none; }
+      .gg-chat-bw-section,.gg-chat-wl-section { display:grid;gap:8px; }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
@@ -1828,14 +1831,26 @@
             </section>
             <section class="gg-chat-owner-panel" id="gg-chat-blocked-words-panel" hidden>
               <div><button class="gg-chat-mod" id="gg-chat-blocked-words-back" type="button">Terug naar chat</button></div>
-              <strong>Geblokkeerde woorden</strong>
-              <div class="gg-chat-owner-status">Voeg woorden toe aan het chatfilter of deblokkeer een woord dat onterecht wordt tegengehouden.</div>
-              <form class="gg-chat-room-editor" id="gg-chat-blocked-word-form">
-                <label>Woord toevoegen<input id="gg-chat-blocked-word-input" type="text" maxlength="80" pattern="[A-Za-z0-9]+" required></label>
-                <button class="gg-chat-button" type="submit">Toevoegen</button>
-              </form>
-              <div class="gg-chat-owner-status" id="gg-chat-blocked-word-status" role="status" aria-live="polite"></div>
-              <div class="gg-chat-blocked-words" id="gg-chat-blocked-words"></div>
+              <div class="gg-chat-bw-section">
+                <strong>Geblokkeerde woorden</strong>
+                <div class="gg-chat-owner-status">Voeg woorden toe aan het chatfilter of deblokkeer een woord dat onterecht wordt tegengehouden.</div>
+                <form class="gg-chat-room-editor" id="gg-chat-blocked-word-form">
+                  <label>Woord toevoegen<input id="gg-chat-blocked-word-input" type="text" maxlength="80" pattern="[A-Za-z0-9]+" required></label>
+                  <button class="gg-chat-button" type="submit">Toevoegen</button>
+                </form>
+                <div class="gg-chat-owner-status" id="gg-chat-blocked-word-status" role="status" aria-live="polite"></div>
+                <div class="gg-chat-blocked-words" id="gg-chat-blocked-words"></div>
+              </div>
+              <div class="gg-chat-wl-section">
+                <strong>Whitelisted words</strong>
+                <div class="gg-chat-owner-status">Woorden die het filter nooit mag blokkeren, ook niet als ze een geblokkeerd woord bevatten.</div>
+                <form class="gg-chat-room-editor" id="gg-chat-whitelist-form">
+                  <label>Woord toevoegen<input id="gg-chat-whitelist-input" type="text" maxlength="80" pattern="[A-Za-z0-9]+" required></label>
+                  <button class="gg-chat-button" type="submit">Toevoegen</button>
+                </form>
+                <div class="gg-chat-owner-status" id="gg-chat-whitelist-status" role="status" aria-live="polite"></div>
+                <div class="gg-chat-blocked-words" id="gg-chat-whitelist"></div>
+              </div>
             </section>
             <section class="gg-chat-word-alerts" id="gg-chat-word-alerts" hidden>
               <strong>Geblokkeerde woorden</strong>
@@ -2048,6 +2063,7 @@
     modal.querySelector("#gg-chat-mutes-back").addEventListener("click", closeOwnerMutes);
     modal.querySelector("#gg-chat-mutes-search").addEventListener("input", filterOwnerMutes);
     modal.querySelector("#gg-chat-blocked-word-form").addEventListener("submit", addBlockedWord);
+    modal.querySelector("#gg-chat-whitelist-form").addEventListener("submit", addWhitelistWord);
     modal.querySelector("#gg-chat-blocked-words-back").addEventListener("click", closeChat);
     modal.querySelector("#gg-chat-open-roles").addEventListener("click", openOwnerRoles);
     modal.querySelector("#gg-chat-roles-back").addEventListener("click", closeOwnerRoles);
@@ -2395,7 +2411,7 @@
       if (profile.is_owner) {
         const role = document.createElement("span");
         role.className = "gg-chat-profile-role";
-        applyCustomRoleBadgeStyle(role, profile.owner_badge || { badge_label: "OWNER", badge_color: "#9a651c" });
+        applyCustomRoleBadgeStyle(role, profile.owner_badge || { badge_label: "OWNER", badge_color: "#9a651c" }, true);
         roleList.appendChild(role);
       }
       if (profile.is_admin) builtInRoles.push(["Admin", profile.admin_badge]);
@@ -2403,14 +2419,14 @@
       builtInRoles.forEach(([roleName, badge]) => {
         const role = document.createElement("span");
         role.className = "gg-chat-profile-role";
-        if (badge && badge.badge_label) applyCustomRoleBadgeStyle(role, badge);
+        if (badge && badge.badge_label) applyCustomRoleBadgeStyle(role, badge, true);
         else role.textContent = roleName;
         roleList.appendChild(role);
       });
       (Array.isArray(profile.roles) ? profile.roles : []).forEach((roleData) => {
         const role = document.createElement("span");
         role.className = "gg-chat-profile-role";
-        applyCustomRoleBadgeStyle(role, roleData);
+        applyCustomRoleBadgeStyle(role, roleData, true);
         roleList.appendChild(role);
       });
       rolesSection.append(rolesTitle, roleList);
@@ -4654,6 +4670,7 @@
         document.getElementById("gg-chat-roles-panel").hidden = true;
         document.getElementById("gg-chat-blocked-words-panel").hidden = false;
         await loadBlockedWords();
+        await loadWhitelist();
         return;
       }
       if (view === "logs") {
@@ -5309,7 +5326,7 @@
     return luminance > 0.179 ? "#202938" : "#fff";
   }
 
-  function applyCustomRoleBadgeStyle(element, roleData) {
+  function applyCustomRoleBadgeStyle(element, roleData, withLabel = false) {
     const permissions = roleData?.permissions && typeof roleData.permissions === "object" ? roleData.permissions : {};
     let emojiId = String(roleData?.badge_emoji || permissions.badge_emoji || "").trim();
     let label = String(roleData?.badge_label || roleData?.name || "Rol").trim();
@@ -5320,15 +5337,21 @@
     element.classList.remove("gg-chat-emoji-only-badge");
     const emoji = customEmojis.find((item) => item.emoji_id === emojiId);
     if (emoji) {
-      element.classList.add("gg-chat-emoji-only-badge");
+      if (!withLabel) element.classList.add("gg-chat-emoji-only-badge");
       const image = document.createElement("img");
       image.src = emoji.image_url;
       image.alt = "";
       image.className = "gg-chat-role-badge-emoji";
       element.appendChild(image);
+      if (withLabel) {
+        element.style.display = "inline-flex";
+        element.style.alignItems = "center";
+        element.style.gap = "5px";
+        element.appendChild(document.createTextNode(label));
+      }
     } else if (emojiId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(emojiId)) {
-      element.classList.add("gg-chat-emoji-only-badge");
-      element.appendChild(document.createTextNode(emojiId));
+      if (!withLabel) element.classList.add("gg-chat-emoji-only-badge");
+      element.appendChild(document.createTextNode(withLabel ? `${emojiId} ${label}` : emojiId));
     } else {
       element.appendChild(document.createTextNode(label));
     }
@@ -6457,7 +6480,35 @@
             status.textContent = `Rol verwijderen mislukt: ${error.message}`;
           }
         });
-        actions.append(edit, remove);
+        const roleIndex = roles.indexOf(role);
+        const moveRole = async (delta) => {
+          const ids = roles.map((entry) => entry.role_id);
+          const target = roleIndex + delta;
+          if (target < 0 || target >= ids.length) return;
+          [ids[roleIndex], ids[target]] = [ids[target], ids[roleIndex]];
+          try {
+            await chatCall("owner-set-role-order", { roleIds: ids });
+            await loadCustomRoles();
+            if (joined) await refreshMessages();
+          } catch (error) {
+            status.textContent = `Volgorde opslaan mislukt: ${error.message}`;
+          }
+        };
+        const up = document.createElement("button");
+        up.type = "button";
+        up.className = "gg-chat-mod";
+        up.textContent = "↑ Hoger";
+        up.disabled = roleIndex === 0;
+        up.hidden = !isOwner;
+        up.addEventListener("click", () => moveRole(-1));
+        const down = document.createElement("button");
+        down.type = "button";
+        down.className = "gg-chat-mod";
+        down.textContent = "↓ Lager";
+        down.disabled = roleIndex === roles.length - 1;
+        down.hidden = !isOwner;
+        down.addEventListener("click", () => moveRole(1));
+        actions.append(up, down, edit, remove);
         if (fixedRole) {
           const note = document.createElement("span");
           note.className = "gg-chat-owner-status";
@@ -6870,6 +6921,68 @@
       });
     } catch (error) {
       status.textContent = `Geblokkeerde woorden laden mislukt: ${error.message}`;
+    }
+  }
+
+  async function loadWhitelist() {
+    if (!canManageBlockedWords) return;
+    const status = document.getElementById("gg-chat-whitelist-status");
+    const list = document.getElementById("gg-chat-whitelist");
+    if (!status || !list) return;
+    status.textContent = "Whitelist laden…";
+    list.replaceChildren();
+    try {
+      const words = await chatCall("owner-list-whitelisted-words");
+      if (!Array.isArray(words) || !words.length) {
+        status.textContent = "Er staan nog geen woorden op de whitelist.";
+        return;
+      }
+      status.textContent = `${words.length} woorden op de whitelist.`;
+      words.forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "gg-chat-blocked-word";
+        const label = document.createElement("span");
+        label.textContent = entry.word;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "gg-chat-mod";
+        remove.textContent = "Verwijderen";
+        remove.setAttribute("aria-label", `Haal ${entry.word} van de whitelist`);
+        remove.addEventListener("click", async () => {
+          remove.disabled = true;
+          try {
+            await chatCall("owner-remove-whitelisted-word", { word: entry.word });
+            await loadWhitelist();
+          } catch (error) {
+            status.textContent = `Verwijderen mislukt: ${error.message}`;
+            remove.disabled = false;
+          }
+        });
+        row.append(label, remove);
+        list.appendChild(row);
+      });
+    } catch (error) {
+      status.textContent = `Whitelist laden mislukt: ${error.message}`;
+    }
+  }
+
+  async function addWhitelistWord(event) {
+    event.preventDefault();
+    if (!canManageBlockedWords) return;
+    const input = document.getElementById("gg-chat-whitelist-input");
+    const status = document.getElementById("gg-chat-whitelist-status");
+    const word = input.value.trim();
+    if (!/^[a-z0-9]{1,80}$/i.test(word)) {
+      status.textContent = "Gebruik alleen letters en cijfers (1 tot 80 tekens).";
+      return;
+    }
+    try {
+      await chatCall("owner-add-whitelisted-word", { word });
+      input.value = "";
+      await loadWhitelist();
+      status.textContent = `‘${word.toLowerCase()}’ staat nu op de whitelist.`;
+    } catch (error) {
+      status.textContent = `Woord toevoegen mislukt: ${error.message}`;
     }
   }
 
@@ -7650,7 +7763,8 @@
     { id: "mutes", label: "Dempen", route: "owner-mutes", visible: () => canModerate },
     { id: "bans", label: "Bans", route: "bans", visible: () => canManageBans },
     { id: "alerts", label: "Woordmeldingen", group: "Inhoud", route: "word-alerts", visible: () => canModerate },
-    { id: "words", label: "Woordfilter", route: "blocked-words", visible: () => canManageBlockedWords },
+    { id: "words", label: "Woordfilter", route: "blocked-words", words: "", visible: () => canManageBlockedWords },
+    { id: "whitelist", label: "Whitelisted words", route: "blocked-words", words: "whitelist", visible: () => canManageBlockedWords },
     { id: "rules", label: "Regels", kind: "tab", tab: "rules", visible: () => isOwner || canManageChatRules },
     { id: "emoji", label: "Emoji's", kind: "tab", tab: "emoji", visible: () => isOwner || canManageEmojis },
     { id: "bots", label: "Botprofielen", kind: "tab", tab: "bots", visible: () => isOwner },
@@ -7665,7 +7779,7 @@
     if (view === "logs") return "logs";
     if (view === "bans") return "bans";
     if (view === "word-alerts") return "alerts";
-    if (view === "blocked-words") return "words";
+    if (view === "blocked-words") return modal?.dataset.wordsTab === "whitelist" ? "whitelist" : "words";
     if (view === "owner-mutes") return "mutes";
     if (view === "owner-themes") return "themes";
     if (!document.getElementById("gg-chat-owner-themes-panel")?.hidden) return "themes";
@@ -7763,9 +7877,18 @@
     const item = ADMIN_NAV_ITEMS.find((entry) => entry.id === id);
     if (!item || !modal) return;
     if (item.route) {
+      modal.dataset.wordsTab = item.words || "";
       if (modal.dataset.view !== item.route) window.ggOpenGridGradesChat({ view: item.route });
+      else {
+        updateAdminNav();
+        if (item.route === "blocked-words") {
+          loadBlockedWords();
+          loadWhitelist();
+        }
+      }
       return;
     }
+    modal.dataset.wordsTab = "";
     adminPending = item;
     if (modal.dataset.view !== "owner-settings") {
       window.ggOpenGridGradesChat({ view: "owner-settings" });
@@ -7819,7 +7942,7 @@
         scheduled = false;
         updateAdminNav();
       });
-    }).observe(modal, { attributes: true, subtree: true, attributeFilter: ["hidden", "data-view", "data-admin-tab"] });
+    }).observe(modal, { attributes: true, subtree: true, attributeFilter: ["hidden", "data-view", "data-admin-tab", "data-words-tab"] });
     updateAdminNav();
   }
 

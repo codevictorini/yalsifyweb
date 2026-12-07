@@ -1391,6 +1391,21 @@ async function chatHandleRequest(message) {
     });
   }
 
+  if (message.action === "owner-list-whitelisted-words") {
+    return chatFetch("/rest/v1/rpc/chat_list_whitelisted_words", { method: "POST", session, body: {} });
+  }
+
+  if (message.action === "owner-add-whitelisted-word" || message.action === "owner-remove-whitelisted-word") {
+    const word = typeof message.word === "string" ? message.word.trim().toLowerCase() : "";
+    if (!/^[a-z0-9]{1,80}$/.test(word)) {
+      throw new Error("Gebruik alleen letters en cijfers (1 tot 80 tekens).");
+    }
+    return chatFetch(
+      `/rest/v1/rpc/${message.action === "owner-add-whitelisted-word" ? "chat_add_whitelisted_word" : "chat_remove_whitelisted_word"}`,
+      { method: "POST", session, body: { p_word: word } }
+    );
+  }
+
   if (message.action === "owner-list-blocked-words") {
     return chatFetch("/rest/v1/rpc/chat_list_blocked_words", {
       method: "POST",
@@ -1464,6 +1479,14 @@ async function chatHandleRequest(message) {
       session,
       body: { p_role: role },
     });
+  }
+
+  if (message.action === "owner-set-role-order") {
+    const ids = Array.isArray(message.roleIds) ? message.roleIds : [];
+    if (!ids.length || ids.some((id) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id)))) {
+      throw new Error("Ongeldige rolvolgorde.");
+    }
+    return chatFetch("/rest/v1/rpc/chat_set_role_order", { method: "POST", session, body: { p_role_ids: ids } });
   }
 
   if (message.action === "owner-custom-roles") {
