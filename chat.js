@@ -2994,10 +2994,39 @@
     rulesReadyTimer = setInterval(updateCountdown, 200);
   }
 
+  function rulesWeekKey() {
+    const now = new Date();
+    const day = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    const dayNumber = day.getUTCDay() || 7;
+    day.setUTCDate(day.getUTCDate() + 4 - dayNumber);
+    const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1));
+    const week = Math.ceil(((day - yearStart) / 86400000 + 1) / 7);
+    return `${day.getUTCFullYear()}-W${week}`;
+  }
+
+  function rulesAcceptedThisWeek() {
+    if (!currentUserId) return false;
+    try {
+      return localStorage.getItem(`yalsify_rules_accepted_${currentUserId}`) === rulesWeekKey();
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function rememberRulesAccepted() {
+    if (!currentUserId) return;
+    try {
+      localStorage.setItem(`yalsify_rules_accepted_${currentUserId}`, rulesWeekKey());
+    } catch (error) {
+      /* opslag niet beschikbaar */
+    }
+  }
+
   async function acceptChatRules() {
     const button = document.getElementById("gg-chat-rules-accept");
     if (button.disabled || Date.now() - rulesShownAt < 5000) return;
     rulesAcceptedForOpening = true;
+    rememberRulesAccepted();
     await enterChatAfterRules();
   }
 
@@ -4452,6 +4481,9 @@
       if (
         view === "chat" &&
         !rulesAcceptedForOpening &&
+        !activeMute &&
+        !isBanned &&
+        !rulesAcceptedThisWeek() &&
         !(hideRulesForMe && (isOwner || isAdmin))
       ) {
         showChatRulesGate();
