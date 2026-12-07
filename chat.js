@@ -5944,7 +5944,7 @@
         edit.className = "gg-chat-mod";
         edit.textContent = "Bewerken";
         const fixedRole = String(role.name || "").trim().toLowerCase() === "member";
-        edit.hidden = !isOwner || fixedRole;
+        edit.hidden = !isOwner;
         edit.addEventListener("click", () => {
           document.getElementById("gg-chat-role-id").value = role.role_id;
           document.getElementById("gg-chat-role-name").value = role.name;
@@ -5983,7 +5983,7 @@
         if (fixedRole) {
           const note = document.createElement("span");
           note.className = "gg-chat-owner-status";
-          note.textContent = "Vaste rol voor iedereen. Kan niet worden aangepast of verwijderd.";
+          note.textContent = "Vaste rol voor iedereen. De naam blijft Member en de rol kan niet worden verwijderd.";
           actions.append(note);
         }
         item.append(head, userSelect, actions);
