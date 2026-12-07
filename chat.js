@@ -5764,7 +5764,6 @@
     document.getElementById("gg-chat-open-roles").hidden = !canAssignRoles && !canManageRooms;
     renderRoleEmojiPickers();
     if (isOwner) await loadOwnerRoleBadge();
-    await renderStaffBadgeForms();
     await loadCustomRoles();
   }
 
@@ -6008,7 +6007,7 @@
         const userSelect = document.createElement("select");
         userSelect.className = "gg-chat-role-users";
         userSelect.multiple = true;
-        userSelect.hidden = !canAssignRoles;
+        userSelect.hidden = !canAssignRoles || ["admin", "moderator"].includes(String(role.name || "").trim().toLowerCase());
         userSelect.setAttribute("aria-label", `Gebruikers met de rol ${role.name}`);
         users.forEach((user) => {
           const option = document.createElement("option");
@@ -6040,7 +6039,9 @@
         edit.type = "button";
         edit.className = "gg-chat-mod";
         edit.textContent = "Bewerken";
-        const fixedRole = String(role.name || "").trim().toLowerCase() === "member";
+        const roleKey = String(role.name || "").trim().toLowerCase();
+        const fixedRole = ["member", "admin", "moderator"].includes(roleKey);
+        const followsStaff = roleKey === "admin" || roleKey === "moderator";
         edit.hidden = !isOwner;
         edit.addEventListener("click", () => {
           document.getElementById("gg-chat-role-id").value = role.role_id;
@@ -6080,7 +6081,9 @@
         if (fixedRole) {
           const note = document.createElement("span");
           note.className = "gg-chat-owner-status";
-          note.textContent = "Vaste rol voor iedereen. Alleen de owner kan hem aanpassen, niemand kan hem verwijderen.";
+          note.textContent = followsStaff
+            ? "Vaste rol: volgt automatisch wie admin of moderator is. Alleen de owner kan hem aanpassen."
+            : "Vaste rol voor iedereen. Alleen de owner kan hem aanpassen, niemand kan hem verwijderen.";
           actions.append(note);
         }
         item.append(head, userSelect, actions);
