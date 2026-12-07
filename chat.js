@@ -1395,6 +1395,7 @@
       #gg-chat-role-order-list li.over { border-color:#ff520e;background:#fff1e8; }
       #gg-chat-role-order-list .grip { color:var(--chat-muted);font-size:1rem;line-height:1; }
       #gg-chat-role-order-list .pos { margin-left:auto;color:var(--chat-muted);font-size:.72rem; }
+      .gg-chat-msg-pending { opacity:.6;pointer-events:none; }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
@@ -5114,6 +5115,7 @@
       row.className = "gg-chat-msg-row";
       const item = document.createElement("article");
       item.className = "gg-chat-msg";
+      item.classList.toggle("gg-chat-msg-pending", Boolean(message.pending_local));
       item.classList.toggle("gg-chat-msg-pinned", Boolean(message.pinned_at));
       const head = document.createElement("div");
       head.className = "gg-chat-msg-head";
@@ -5913,6 +5915,21 @@
     // Normale berichten
     busy = true;
     document.getElementById("gg-chat-send").disabled = true;
+    const sentText = input.value;
+    const pendingId = `pending-${Date.now()}`;
+    input.value = "";
+    renderMessages([
+      ...currentMessages,
+      {
+        id: pendingId,
+        room,
+        nickname,
+        content,
+        created_at: new Date().toISOString(),
+        user_id: currentUserId,
+        pending_local: true,
+      },
+    ]);
     try {
       await chatCall("send", {
         nickname,
@@ -5920,7 +5937,6 @@
         content,
         replyToMessageId: replyTarget?.id || null,
       });
-      input.value = "";
       setReplyTarget(null);
       const messages = await chatCall("list", { room });
       if (room === currentRoom) {
@@ -5928,6 +5944,8 @@
         setStatus("gg-chat-status", `Verbonden met ${roomName(room)}.`);
       }
     } catch (error) {
+      if (!input.value) input.value = sentText;
+      if (room === currentRoom) renderMessages(currentMessages.filter((m) => m.id !== pendingId));
       if (room === currentRoom) {
         const isBlocked = error.message.startsWith("Bericht geblokkeerd:");
         if (!isBlocked) connected = false;

@@ -1782,35 +1782,36 @@ async function chatHandleRequest(message) {
       throw new Error("Het bericht waarop je wilt antwoorden is ongeldig.");
     }
     await chatValidateNickname(nickname);
-    const validNickname = await chatFetch("/rest/v1/rpc/chat_validate_nickname", {
+    if (!content || content.length > 1000)
+      throw new Error("Een bericht moet 1 tot 1000 tekens lang zijn.");
+    // Parallel: naamcontrole en woordfilter tegelijk (sneller verzenden).
+    const validNicknamePromise = chatFetch("/rest/v1/rpc/chat_validate_nickname", {
       method: "POST",
       session,
       body: { p_nickname: nickname, p_room: room },
     });
+    const precheckPromise = chatFetch("/rest/v1/rpc/chat_precheck_message", {
+      method: "POST",
+      session,
+      body: {
+        p_room: room,
+        p_nickname: nickname,
+        p_content: content,
+        p_reply_to_message_id: replyToMessageId,
+        p_record: true,
+      },
+    }).catch((error) => {
+      if (error.status !== 404 && error.status !== 400) throw error;
+      return null;
+    });
+    const validNickname = await validNicknamePromise;
     if (validNickname !== true) {
+      precheckPromise.catch(() => {});
       throw new Error(
         "Je chatnaam bevat een geblokkeerd woord. Er is een melding naar de moderators gestuurd."
       );
     }
-    if (!content || content.length > 1000)
-      throw new Error("Een bericht moet 1 tot 1000 tekens lang zijn.");
-    // Sterker filter voor verhulde woorden (k4nk3r, k.a.n.k.e.r, ...). Zonder het SQL-script gaat het bericht door.
-    let precheck = null;
-    try {
-      precheck = await chatFetch("/rest/v1/rpc/chat_precheck_message", {
-        method: "POST",
-        session,
-        body: {
-          p_room: room,
-          p_nickname: nickname,
-          p_content: content,
-          p_reply_to_message_id: replyToMessageId,
-          p_record: true,
-        },
-      });
-    } catch (error) {
-      if (error.status !== 404 && error.status !== 400) throw error;
-    }
+    const precheck = await precheckPromise;
     if (typeof precheck === "string" && precheck) {
       throw new Error(
         "Bericht geblokkeerd: het bevat een woord dat niet is toegestaan. Alleen moderators zien dit bericht." + "|woord=" + precheck
