@@ -1380,6 +1380,11 @@
       .gg-chat-word-popup-card h3 b { color:#e04500; }
       .gg-chat-word-popup-card p { margin:0;color:#6f695f;font-size:.9rem; }
       .gg-chat-word-popup-count { display:inline-grid;place-items:center;width:44px;height:44px;margin-top:14px;border-radius:50%;background:#ff520e;color:#fff;font-size:1.2rem;font-weight:800; }
+      .gg-chat-word-popup-actions { display:flex;justify-content:center;gap:8px;margin-top:16px; }
+      .gg-chat-word-popup-actions button { min-height:36px;padding:0 16px;border:1px solid #ff520e;border-radius:6px;background:#ff520e;color:#fff;font:inherit;font-size:.84rem;font-weight:650;cursor:pointer; }
+      .gg-chat-word-popup-actions button:hover:not(:disabled) { border-color:#e04500;background:#e04500; }
+      .gg-chat-word-popup-actions button.secondary { border-color:#e4ddd2;background:transparent;color:#6f695f; }
+      .gg-chat-word-popup-actions button:disabled { opacity:.6;cursor:default; }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
@@ -5682,7 +5687,7 @@
   }
 
   let blockedUntil = 0;
-  function showBlockedWordPopup(word) {
+  function showBlockedWordPopup(word, sentContent, sentRoom) {
     const host = document.getElementById(CHAT_MODAL_ID);
     if (!host) return;
     host.querySelector(".gg-chat-word-popup")?.remove();
@@ -5699,6 +5704,52 @@
     } else {
       title.textContent = "Je bericht bevat een geblokkeerd woord.";
     }
+    const canForce = Boolean(sentContent) && (isOwner || isAdmin || isModerator);
+    let forceActions = null;
+    if (canForce) {
+      forceActions = document.createElement("div");
+      forceActions.className = "gg-chat-word-popup-actions";
+      const force = document.createElement("button");
+      force.type = "button";
+      force.textContent = "Bericht toch versturen";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "secondary";
+      close.textContent = "Sluiten";
+      forceActions.append(force, close);
+      popup.querySelector(".gg-chat-word-popup-card").appendChild(forceActions);
+      const finish = () => {
+        blockedUntil = 0;
+        popup.remove();
+        const input2 = document.getElementById("gg-chat-content");
+        const send2 = document.getElementById("gg-chat-send");
+        if (input2) { input2.disabled = false; input2.focus(); }
+        if (send2) send2.disabled = !connected || activeMute;
+      };
+      close.addEventListener("click", finish);
+      force.addEventListener("click", async () => {
+        force.disabled = true;
+        force.textContent = "Bezig…";
+        try {
+          const list = await chatCall("list", { room: sentRoom });
+          const found = (Array.isArray(list) ? list : []).find(
+            (m) => m.attempt_id && (!m.user_id || m.user_id === currentUserId) && (m.content || "").trim() === sentContent
+          ) || (Array.isArray(list) ? list : []).find((m) => m.attempt_id && m.user_id === currentUserId);
+          if (!found) throw new Error("Het geblokkeerde bericht werd niet gevonden.");
+          await chatCall("allow-blocked-message", { attemptId: found.attempt_id });
+          const messages = await chatCall("list", { room: sentRoom });
+          if (sentRoom === currentRoom) renderMessages(messages);
+          const box = document.getElementById("gg-chat-content");
+          if (box && box.value.trim() === sentContent) box.value = "";
+          setStatus("gg-chat-status", `Verbonden met ${roomName(sentRoom)}.`);
+          finish();
+        } catch (error) {
+          force.disabled = false;
+          force.textContent = "Bericht toch versturen";
+          setStatus("gg-chat-status", error.message, true);
+        }
+      });
+    }
     host.appendChild(popup);
     const send = document.getElementById("gg-chat-send");
     const input = document.getElementById("gg-chat-content");
@@ -5709,6 +5760,12 @@
       popup.querySelector(".gg-chat-word-popup-secs").textContent = left;
       popup.querySelector(".gg-chat-word-popup-count").textContent = left;
       if (left > 0) return setTimeout(tick, 200);
+      if (canForce) {
+        popup.querySelector(".gg-chat-word-popup-count").textContent = "0";
+        if (input) input.disabled = false;
+        if (send) send.disabled = !connected || activeMute;
+        return;
+      }
       popup.remove();
       if (input) { input.disabled = false; input.focus(); }
       if (send) send.disabled = !connected || activeMute;
@@ -5783,7 +5840,7 @@
         if (!isBlocked) connected = false;
         const blockedWord = (/\|woord=(.*)$/.exec(error.message) || [])[1] || "";
         setStatus("gg-chat-status", error.message.replace(/\|woord=.*$/, ""), true);
-        if (isBlocked) showBlockedWordPopup(blockedWord.trim());
+        if (isBlocked) showBlockedWordPopup(blockedWord.trim(), content, room);
       }
     } finally {
       busy = false;
