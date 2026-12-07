@@ -5983,7 +5983,7 @@
         if (fixedRole) {
           const note = document.createElement("span");
           note.className = "gg-chat-owner-status";
-          note.textContent = "Vaste rol voor iedereen. De naam blijft Member en de rol kan niet worden verwijderd.";
+          note.textContent = "Vaste rol voor iedereen. Alleen de owner kan hem aanpassen, niemand kan hem verwijderen.";
           actions.append(note);
         }
         item.append(head, userSelect, actions);
