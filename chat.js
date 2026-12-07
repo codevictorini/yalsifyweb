@@ -1385,6 +1385,7 @@
       .gg-chat-word-popup-actions button:hover:not(:disabled) { border-color:#e04500;background:#e04500; }
       .gg-chat-word-popup-actions button.secondary { border-color:#e4ddd2;background:transparent;color:#6f695f; }
       .gg-chat-word-popup-actions button:disabled { opacity:.6;cursor:default; }
+      .gg-chat-word-popup-actions button.secondary:hover:not(:disabled) { border-color:#e4ddd2;background:#fff;color:#22252b; }
       #${CHAT_MODAL_ID}[data-words-tab="whitelist"] .gg-chat-bw-section { display:none; }
       #${CHAT_MODAL_ID}:not([data-words-tab="whitelist"]) .gg-chat-wl-section { display:none; }
       .gg-chat-bw-section,.gg-chat-wl-section { display:grid;gap:8px; }
