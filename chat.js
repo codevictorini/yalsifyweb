@@ -742,7 +742,13 @@
       .gg-chat-close:hover { background:var(--chat-subtle);border-color:#cbd3df;color:var(--chat-ink); }
       .gg-chat-body { display:flex;flex:1;min-height:0;flex-direction:column;gap:7px;overflow:auto;padding:10px 12px; }
       .gg-chat-auth { display:grid;flex:1;align-content:center;justify-items:center;gap:14px; }
-      .gg-chat-auth-card { display:grid;width:min(420px,100%);gap:16px;padding:clamp(20px,5vw,32px);border:1px solid var(--chat-line);border-radius:14px;background:var(--chat-surface);box-shadow:0 10px 32px rgba(16,24,40,.08);text-align:center; }
+      .gg-chat-auth-card { display:grid;grid-template-columns:1fr 1fr;width:min(780px,100%);overflow:hidden;border:1px solid var(--chat-line);border-radius:16px;background:var(--chat-surface);box-shadow:0 10px 32px rgba(16,24,40,.12); }
+      .gg-chat-auth-side { display:flex;flex-direction:column;justify-content:center;gap:6px;padding:clamp(22px,5vw,44px);background:#2b2f36;color:#f4efe9; }
+      .gg-chat-auth-rossi { width:clamp(90px,14vw,130px);height:auto;margin-bottom:14px;filter:drop-shadow(0 5px 0 rgba(0,0,0,.25)); }
+      .gg-chat-auth-side strong { font-size:1.5rem;font-weight:800;letter-spacing:-.02em; }
+      .gg-chat-auth-side span { color:#c9c3ba;font-size:.88rem; }
+      .gg-chat-auth-main { display:grid;align-content:center;gap:16px;padding:clamp(22px,5vw,44px);text-align:left; }
+      @media (max-width:620px) { .gg-chat-auth-card { grid-template-columns:1fr; } .gg-chat-auth-side { flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 14px; } .gg-chat-auth-rossi { width:64px;margin:0; } .gg-chat-auth-side span { flex-basis:100%; } }
       .gg-chat-auth-intro { display:grid;gap:7px; }
       .gg-chat-auth-intro h2 { margin:0;color:var(--chat-ink);font-size:1.35rem;font-weight:700;letter-spacing:-.025em; }
       .gg-chat-auth-intro p { margin:0;color:var(--chat-muted);font-size:.84rem;line-height:1.5; }
@@ -1486,9 +1492,14 @@
         <div class="gg-chat-body">
           <section class="gg-chat-auth" id="gg-chat-auth" aria-labelledby="gg-chat-auth-title">
             <div class="gg-chat-auth-card">
+              <div class="gg-chat-auth-side">
+                <svg class="gg-chat-auth-rossi" viewBox="0 0 256 256" aria-hidden="true"><path d="M40 24 L108 82 L52 126 Z" fill="#ff520e"/><path d="M216 24 L148 82 L204 126 Z" fill="#ff520e"/><path d="M54 52 L90 82 L62 104 Z" fill="#2b2f36"/><path d="M202 52 L166 82 L194 104 Z" fill="#2b2f36"/><path d="M128 70C176 70 214 92 222 128 214 176 176 220 128 236 80 220 42 176 34 128 42 92 80 70 128 70Z" fill="#ff520e"/><path d="M34 128C50 132 86 140 106 168 112 176 118 182 128 182 138 182 144 176 150 168 170 140 206 132 222 128 214 176 176 220 128 236 80 220 42 176 34 128Z" fill="#fff6ee"/><g class="eo"><ellipse cx="94" cy="128" rx="9" ry="11" fill="#2b2f36"/><ellipse cx="162" cy="128" rx="9" ry="11" fill="#2b2f36"/><circle cx="97" cy="124" r="3" fill="#fff"/><circle cx="165" cy="124" r="3" fill="#fff"/></g><g class="eh" display="none"><path d="M84 132Q94 118 104 132M152 132Q162 118 172 132" fill="none" stroke="#2b2f36" stroke-width="6" stroke-linecap="round"/></g><path d="M116 190Q128 184 140 190 134 202 128 202 122 202 116 190Z" fill="#2b2f36"/><path d="M128 202V210M128 210Q118 218 110 212M128 210Q138 218 146 212" fill="none" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/></svg>
+                <strong>Yalsify chat</strong>
+                <span>Meld je aan om mee te praten.</span>
+              </div>
+              <div class="gg-chat-auth-main">
               <div class="gg-chat-auth-intro">
-                <h2 id="gg-chat-auth-title">Welkom bij de chat</h2>
-                <p>Meld je aan om berichten te lezen en mee te praten.</p>
+                <h2 id="gg-chat-auth-title">Aanmelden</h2>
               </div>
               <div class="gg-chat-auth-provider-list">
                 <button class="gg-chat-button gg-chat-auth-provider" data-auth-provider="google" type="button">
@@ -1504,8 +1515,8 @@
                   <span>Doorgaan met Discord</span>
                 </button>
               </div>
-              <p class="gg-chat-auth-note">Je wordt veilig doorgestuurd naar de gekozen aanbieder.</p>
               <div class="gg-chat-message-status" id="gg-chat-auth-status" role="status" aria-live="polite"></div>
+              </div>
             </div>
           </section>
           <div class="gg-chat-block-screen" id="gg-chat-block-screen" role="alert" hidden>
