@@ -1368,6 +1368,10 @@
       #gg-chat-owner-menu .gg-chat-topbar-menu-panel .gg-chat-mod:focus-visible { outline:2px solid #ff520e;outline-offset:-2px; }
       #gg-chat-owner-menu #gg-chat-open-admin { margin-bottom:5px;padding-bottom:0;border-radius:7px 7px 0 0;border-bottom:1px solid var(--chat-line);font-weight:700; }
       #gg-chat-owner-menu #gg-chat-open-admin::after { content:"›";margin-left:auto;color:#ff520e;font-size:1.1rem; }
+      #gg-chat-owner-menu .gg-chat-topbar-menu-panel { display:none !important; }
+      #gg-chat-owner-menu > .gg-chat-topbar-menu-toggle::after { display:none; }
+      #gg-chat-owner-menu > .gg-chat-topbar-menu-toggle { border-color:#ff520e;background:#ff520e;color:#fff;font-weight:650;cursor:pointer; }
+      #gg-chat-owner-menu > .gg-chat-topbar-menu-toggle:hover,#gg-chat-owner-menu[open] > .gg-chat-topbar-menu-toggle { border-color:#e04500;background:#e04500;color:#fff; }
       #${CHAT_MODAL_ID} [hidden] { display:none !important; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-main > :not(.gg-chat-admin-tools) { display:none; }
       #${CHAT_MODAL_ID}[data-view="logs"] #gg-chat-owner-panel { display:none; }
@@ -7651,6 +7655,15 @@
     if (!modal || modal.dataset.adminNavReady) return;
     modal.dataset.adminNavReady = "1";
     modal.addEventListener("click", (event) => {
+      const ownerButton = event.target.closest("#gg-chat-owner-menu > summary");
+      if (ownerButton) {
+        event.preventDefault();
+        const menu = document.getElementById("gg-chat-owner-menu");
+        if (menu) menu.open = false;
+        const first = ADMIN_NAV_ITEMS.find((entry) => entry.visible());
+        if (first) goAdminItem(first.id);
+        return;
+      }
       const item = event.target.closest("[data-admin-item]");
       if (item) goAdminItem(item.dataset.adminItem);
       const filter = event.target.closest(".gg-chat-owner-filter");
