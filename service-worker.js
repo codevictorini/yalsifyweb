@@ -1474,6 +1474,41 @@ async function chatHandleRequest(message) {
     });
   }
 
+  if (message.action === "owner-staff-badges") {
+    return chatFetch("/rest/v1/rpc/chat_staff_badge_get", {
+      method: "POST",
+      session,
+      body: {},
+    });
+  }
+
+  if (message.action === "owner-save-staff-badge") {
+    const badgeLabel = typeof message.badgeLabel === "string" ? message.badgeLabel.trim() : "";
+    if (
+      !["admin", "moderator"].includes(message.role) ||
+      !badgeLabel ||
+      badgeLabel.length > 16 ||
+      typeof message.badgeColor !== "string" ||
+      !/^#[0-9a-f]{6}$/i.test(message.badgeColor) ||
+      typeof message.badgeColor2 !== "string" ||
+      !/^#[0-9a-f]{6}$/i.test(message.badgeColor2) ||
+      !["solid", "gradient", "rainbow"].includes(message.badgeEffect)
+    ) {
+      throw new Error("Ongeldige badge-instellingen.");
+    }
+    return chatFetch("/rest/v1/rpc/chat_staff_badge_save", {
+      method: "POST",
+      session,
+      body: {
+        p_role: message.role,
+        p_badge_label: badgeLabel,
+        p_badge_color: message.badgeColor,
+        p_badge_color_2: message.badgeColor2,
+        p_badge_effect: message.badgeEffect,
+      },
+    });
+  }
+
   if (message.action === "owner-role-badge") {
     return chatFetch("/rest/v1/rpc/chat_owner_role_badge_get", {
       method: "POST",

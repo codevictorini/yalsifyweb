@@ -2244,12 +2244,13 @@
         applyCustomRoleBadgeStyle(role, profile.owner_badge || { badge_label: "OWNER", badge_color: "#9a651c" });
         roleList.appendChild(role);
       }
-      if (profile.is_admin) builtInRoles.push("Admin");
-      if (profile.is_moderator) builtInRoles.push("Moderator");
-      builtInRoles.forEach((roleName) => {
+      if (profile.is_admin) builtInRoles.push(["Admin", profile.admin_badge]);
+      if (profile.is_moderator) builtInRoles.push(["Moderator", profile.moderator_badge]);
+      builtInRoles.forEach(([roleName, badge]) => {
         const role = document.createElement("span");
         role.className = "gg-chat-profile-role";
-        role.textContent = roleName;
+        if (badge && badge.badge_label) applyCustomRoleBadgeStyle(role, badge);
+        else role.textContent = roleName;
         roleList.appendChild(role);
       });
       (Array.isArray(profile.roles) ? profile.roles : []).forEach((roleData) => {
@@ -5763,6 +5764,7 @@
     document.getElementById("gg-chat-open-roles").hidden = !canAssignRoles && !canManageRooms;
     renderRoleEmojiPickers();
     if (isOwner) await loadOwnerRoleBadge();
+    await renderStaffBadgeForms();
     await loadCustomRoles();
   }
 
@@ -5781,6 +5783,101 @@
     document.getElementById("gg-chat-role-effect").value = "solid";
     document.getElementById("gg-chat-role-emoji").value = "";
     renderRoleEmojiPickers();
+  }
+
+  // Admin- en Mod-badge: alleen de owner kan ze aanpassen.
+  async function renderStaffBadgeForms() {
+    const ownerForm = document.getElementById("gg-chat-owner-role-form");
+    if (!ownerForm) return;
+    let box = document.getElementById("gg-chat-staff-badges");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "gg-chat-staff-badges";
+      ownerForm.after(box);
+    }
+    box.hidden = !isOwner;
+    box.replaceChildren();
+    if (!isOwner) return;
+    let settings;
+    try {
+      settings = await chatCall("owner-staff-badges");
+    } catch (error) {
+      const failed = document.createElement("div");
+      failed.className = "gg-chat-owner-status";
+      failed.textContent = `Admin- en Mod-badge laden mislukt: ${error.message}`;
+      box.appendChild(failed);
+      return;
+    }
+    [
+      ["admin", "Admin-badge", "ADMIN", "#344256"],
+      ["moderator", "Mod-badge", "MOD", "#267454"],
+    ].forEach(([role, title, defaultLabel, defaultColor]) => {
+      const current = settings?.[role] || {};
+      const form = document.createElement("form");
+      form.className = "gg-chat-role-editor";
+      const heading = document.createElement("strong");
+      heading.textContent = title;
+      const fields = document.createElement("div");
+      fields.className = "gg-chat-role-editor-fields";
+      const label = document.createElement("input");
+      label.type = "text";
+      label.maxLength = 16;
+      label.required = true;
+      label.placeholder = defaultLabel;
+      label.value = current.badge_label || defaultLabel;
+      label.setAttribute("aria-label", `${title}tekst`);
+      const color = document.createElement("input");
+      color.type = "color";
+      color.value = current.badge_color || defaultColor;
+      color.setAttribute("aria-label", `${title}kleur`);
+      const color2 = document.createElement("input");
+      color2.type = "color";
+      color2.value = current.badge_color_2 || defaultColor;
+      color2.setAttribute("aria-label", `Tweede ${title.toLowerCase()}kleur`);
+      const effect = document.createElement("select");
+      effect.setAttribute("aria-label", `${title}effect`);
+      [["solid", "Effen"], ["gradient", "Naamverloop"], ["rainbow", "Regenboognaam"]].forEach(([value, text]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = text;
+        effect.appendChild(option);
+      });
+      effect.value = current.badge_effect || "solid";
+      fields.append(label, color, color2, effect);
+      const status = document.createElement("div");
+      status.className = "gg-chat-owner-status";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      const actions = document.createElement("div");
+      actions.className = "gg-chat-custom-role-actions";
+      const save = document.createElement("button");
+      save.className = "gg-chat-button";
+      save.type = "submit";
+      save.textContent = `${title} opslaan`;
+      actions.appendChild(save);
+      form.append(heading, fields, status, actions);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        save.disabled = true;
+        status.textContent = `${title} opslaan…`;
+        try {
+          await chatCall("owner-save-staff-badge", {
+            role,
+            badgeLabel: label.value.trim(),
+            badgeColor: color.value,
+            badgeColor2: color2.value,
+            badgeEffect: effect.value,
+          });
+          status.textContent = `${title} opgeslagen.`;
+          if (joined) await refreshMessages();
+        } catch (error) {
+          status.textContent = `Opslaan mislukt: ${error.message}`;
+        } finally {
+          save.disabled = false;
+        }
+      });
+      box.appendChild(form);
+    });
   }
 
   async function loadOwnerRoleBadge() {
