@@ -2718,7 +2718,7 @@
       event.preventDefault();
       const saveButton = form.querySelector('[type="submit"]');
       const message = form.querySelector(".gg-chat-profile-message");
-      const newName = nameInput.value.trim();
+      const newName = canChangeNickname ? nameInput.value.replace(/\s+/g, "") : nameInput.value.trim();
       const savedName =
         accountNickname || (profile.nickname === "Gebruiker" ? "" : profile.nickname || "");
       if (!newName || newName.length > 24) {
@@ -3025,9 +3025,9 @@
     const input = document.getElementById("gg-chat-first-name");
     const status = document.getElementById("gg-chat-name-status");
     const button = document.getElementById("gg-chat-name-save");
-    const name = input.value.trim();
+    const name = input.value.replace(/\s+/g, "");
     if (!name || name.length > 24) {
-      status.textContent = "Je chatnaam moet 1 tot 24 tekens lang zijn.";
+      status.textContent = "Je chatnaam moet 1 tot 24 tekens lang zijn, zonder spaties.";
       input.focus();
       return;
     }
@@ -6443,7 +6443,7 @@
         saveName.type = "button";
         saveName.textContent = "Naam opslaan";
         saveName.addEventListener("click", async () => {
-          const newName = nameInput.value.trim();
+          const newName = nameInput.value.replace(/\s+/g, "");
           saveName.disabled = true;
           nameInput.disabled = true;
           canChangeName.disabled = true;
@@ -7649,7 +7649,20 @@
     runAdminPending();
   }
 
+  function installNoSpaceNames() {
+    if (window.__yalsifyNoSpaceNames) return;
+    window.__yalsifyNoSpaceNames = true;
+    document.addEventListener("input", (event) => {
+      const el = event.target;
+      if (!el || el.tagName !== "INPUT") return;
+      const label = el.getAttribute("aria-label") || "";
+      if (el.id !== "gg-chat-first-name" && el.id !== "gg-chat-profile-name-input" && !label.startsWith("Chatnaam voor")) return;
+      if (/\s/.test(el.value)) el.value = el.value.replace(/\s+/g, "");
+    }, true);
+  }
+
   function initAdminNav(modal) {
+    installNoSpaceNames();
     if (!modal || modal.dataset.adminNavReady) return;
     modal.dataset.adminNavReady = "1";
     modal.addEventListener("click", (event) => {
