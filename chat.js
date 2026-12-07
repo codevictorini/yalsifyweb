@@ -5943,7 +5943,8 @@
         edit.type = "button";
         edit.className = "gg-chat-mod";
         edit.textContent = "Bewerken";
-        edit.hidden = !isOwner;
+        const fixedRole = String(role.name || "").trim().toLowerCase() === "member";
+        edit.hidden = !isOwner || fixedRole;
         edit.addEventListener("click", () => {
           document.getElementById("gg-chat-role-id").value = role.role_id;
           document.getElementById("gg-chat-role-name").value = role.name;
@@ -5963,7 +5964,7 @@
         remove.type = "button";
         remove.className = "gg-chat-mod";
         remove.textContent = "Verwijderen";
-        remove.hidden = !isOwner;
+        remove.hidden = !isOwner || fixedRole;
         remove.addEventListener("click", async () => {
           if (!confirm(`De rol ‘${role.name}’ en alle toewijzingen verwijderen?`)) return;
           try {
@@ -5979,6 +5980,12 @@
           }
         });
         actions.append(edit, remove);
+        if (fixedRole) {
+          const note = document.createElement("span");
+          note.className = "gg-chat-owner-status";
+          note.textContent = "Vaste rol voor iedereen. Kan niet worden aangepast of verwijderd.";
+          actions.append(note);
+        }
         item.append(head, userSelect, actions);
         list.appendChild(item);
       });
