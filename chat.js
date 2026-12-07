@@ -2034,9 +2034,33 @@
         if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
         else if (!response || response.error)
           reject(new Error(response?.error || "Geen antwoord van de chatserver."));
-        else resolve(response.data);
+        else resolve(rossifyBots(action, response.data));
       });
     });
+  }
+
+  // Alle bots heten Rossi en hebben zijn profielfoto en banner.
+  function rossifyBots(action, data) {
+    if (action === "owner-bot-profiles" || action === "owner-save-bot-profile") return data;
+    const avatar = chrome.runtime.getURL("rossi-avatar.png");
+    const banner = chrome.runtime.getURL("rossi-banner.png");
+    if (action === "bot-profile-get" && data && typeof data === "object") {
+      return { ...data, nickname: "Rossi", avatar_url: avatar, banner_url: banner };
+    }
+    const walk = (value, depth) => {
+      if (!value || typeof value !== "object" || depth > 6) return;
+      if (Array.isArray(value)) {
+        value.forEach((item) => walk(item, depth + 1));
+        return;
+      }
+      if (typeof value.bot_key === "string" && value.bot_key) {
+        value.nickname = "Rossi";
+        value.avatar_url = avatar;
+      }
+      Object.values(value).forEach((item) => walk(item, depth + 1));
+    };
+    walk(data, 0);
+    return data;
   }
 
   function ensureProfileModal() {
