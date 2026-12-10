@@ -2808,46 +2808,64 @@ function gpInjectStyle() {
     .gp-leaderboard-score { color:#303943;font-weight:650;font-variant-numeric:tabular-nums; }
     .gp-leaderboard-empty { margin:0;padding:8px 2px;color:#76808b;font-size:.72rem; }
     .gp-game-owner-check { margin:10px 0 0;color:#9b3232;font-size:.74rem; }
-    .gp-game-admin { width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 40px);margin:auto;padding:20px;border:1px solid #d9d4c9;border-radius:8px;background:#fffdf8;box-shadow:0 12px 36px rgba(20,30,44,.22);overflow:auto; }
+    .gp-game-admin { width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 36px);margin:auto;padding:22px;border:1px solid #ddd6c9;border-radius:12px;background:#f8f6f1;color:#303943;box-shadow:0 18px 52px rgba(20,30,44,.24);overflow:auto; }
     .gp-game-admin[hidden],.gp-game-owner-check[hidden] { display:none; }
-    .gp-game-admin::backdrop { background:rgba(22,30,42,.52); }
-    .gp-game-admin-head { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px; }
-    .gp-game-admin h3 { margin:0;color:#263246;font-size:1.08rem;font-weight:700; }
-    .gp-game-admin-close { width:34px;height:34px;border:1px solid #d7dde5;border-radius:8px;background:#fff;color:#5c6673;font:inherit;font-size:1.2rem;line-height:1;cursor:pointer; }
-    .gp-game-admin-close:hover { background:#f0f3f6;color:#222; }
+    .gp-game-admin::backdrop { background:rgba(22,30,42,.58); }
+    .gp-game-admin-head { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px; }
+    .gp-game-admin-title-wrap { display:grid;gap:3px; }
+    .gp-game-admin-kicker { color:#9a4d37;font-size:.66rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase; }
+    .gp-game-admin h3 { margin:0;color:#263246;font-size:1.25rem;font-weight:700; }
+    .gp-game-admin-close { flex:0 0 auto;width:36px;height:36px;border:1px solid #d7d1c6;border-radius:7px;background:#fff;color:#5c6673;font:inherit;font-size:1.2rem;line-height:1;cursor:pointer; }
+    .gp-game-admin-close:hover { background:#f0ece4;color:#222; }
+    .gp-game-admin-intro { margin:0 0 16px!important;color:#68717c!important;font-size:.84rem!important; }
+    .gp-game-admin-card { min-width:0;padding:15px;border:1px solid #e5dfd4;border-radius:9px;background:#fff; }
+    .gp-game-admin-score-card { margin-bottom:12px; }
+    .gp-game-admin-section-head { display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:7px; }
+    .gp-game-admin-section-head>div:first-child { display:grid;gap:3px; }
+    .gp-game-admin h4 { margin:0 0 10px;color:#343a40;font-size:.94rem;font-weight:700; }
+    .gp-game-admin-section-head h4 { margin:0; }
+    .gp-game-admin-columns { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start; }
     .gp-game-admin-player-label { display:block;margin:10px 0 6px;color:#404a54;font-size:.84rem;font-weight:600; }
-    .gp-game-admin h4 { margin:22px 0 9px;padding-top:16px;border-top:1px solid #e4dfd5;color:#343a40;font-size:.92rem;font-weight:650; }
-    .gp-game-admin p { margin:0 0 10px;color:#596575;font-size:.84rem;line-height:1.55; }
-    .gp-game-admin-field { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px; }
+    .gp-game-admin p { color:#596575;font-size:.84rem;line-height:1.5; }
+    .gp-game-admin-field { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px; }
     .gp-game-admin-score-field { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; }
-    .gp-game-admin-field input { width:100%;min-width:0;box-sizing:border-box;height:44px;padding:0 12px;border:1px solid #c6ced8;border-radius:7px;background:#fff;color:#343a40;font:inherit;font-size:.88rem; }
-    .gp-game-admin-field button,.gp-game-admin-ban button { min-height:44px;padding:0 14px;border:1px solid #9a4d37;border-radius:6px;background:#9a4d37;color:#fff;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer; }
+    .gp-game-admin-field input { width:100%;min-width:0;box-sizing:border-box;height:42px;padding:0 10px;border:1px solid #d4d0c8;border-radius:6px;background:#fff;color:#343a40;font:inherit;font-size:.85rem; }
+    .gp-game-admin-field input:focus,.gp-game-admin-toolbar select:focus,.gp-game-admin-filter input:focus { outline:2px solid rgba(154,77,55,.24);border-color:#9a4d37; }
+    .gp-game-admin-field button,.gp-game-admin-ban button { min-height:42px;padding:0 12px;border:1px solid #9a4d37;border-radius:6px;background:#9a4d37;color:#fff;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer; }
     .gp-game-admin-field button:hover,.gp-game-admin-ban button:hover { background:#7f3e2d;border-color:#7f3e2d; }
     .gp-game-admin-field button:disabled,.gp-game-admin-ban button:disabled { cursor:wait;opacity:.55; }
-    .gp-game-admin-status { min-height:1.2em;margin:12px 0 0!important;color:#596575!important;font-size:.82rem!important; }
-    .gp-game-admin-toolbar { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 10px; }
-    .gp-game-admin-toolbar select,.gp-game-admin-filter input { min-width:0;height:40px;padding:0 10px;border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#343a40;font:inherit;font-size:.85rem; }
-    .gp-game-admin-toolbar button { min-height:40px;padding:0 12px;border:1px solid #d2cabc;border-radius:6px;background:#f4f0e8;color:#343a40;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer; }
-    .gp-game-admin-scores { display:grid;gap:4px;margin:0;padding:0;list-style:none; }
-    .gp-game-admin-score-row { display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eee9df;font-size:.82rem; }
+    .gp-game-admin-status { min-height:1.2em;margin:9px 0 0!important;color:#596575!important;font-size:.78rem!important; }
+    .gp-game-admin-toolbar { display:grid;grid-template-columns:minmax(130px,1fr) auto;gap:7px; }
+    .gp-game-admin-toolbar select,.gp-game-admin-filter input { min-width:0;height:38px;padding:0 10px;border:1px solid #d4d0c8;border-radius:6px;background:#fff;color:#343a40;font:inherit;font-size:.84rem; }
+    .gp-game-admin-toolbar button { min-height:38px;padding:0 12px;border:1px solid #d2cabc;border-radius:6px;background:#f4f0e8;color:#343a40;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer; }
+    .gp-game-admin-scores { display:grid;max-height:270px;gap:2px;margin:0;padding:0;overflow:auto;list-style:none; }
+    .gp-game-admin-score-row { display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:7px 2px;border-bottom:1px solid #eee9df;font-size:.82rem; }
     .gp-game-admin-score-rank { color:#7a746a;font-variant-numeric:tabular-nums; }
     .gp-game-admin-score-name { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
     .gp-game-admin-score-value { color:#404a54;font-weight:650;font-variant-numeric:tabular-nums; }
-    .gp-game-admin-score-row button { min-height:32px;padding:0 9px;border:1px solid #d2cabc;border-radius:5px;background:#fff;color:#74402f;font:inherit;font-size:.76rem;font-weight:600;cursor:pointer; }
-    .gp-game-admin-note { margin:0 0 8px!important;font-size:.8rem!important; }
-    .gp-game-admin-filter { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:9px; }
-    .gp-game-admin-filter span { color:#6d665c;font-size:.76rem;white-space:nowrap; }
+    .gp-game-admin-score-row button { min-height:30px;padding:0 9px;border:1px solid #d2cabc;border-radius:5px;background:#fff;color:#74402f;font:inherit;font-size:.75rem;font-weight:600;cursor:pointer; }
+    .gp-game-admin-note { margin:0 0 7px!important;font-size:.78rem!important; }
+    .gp-game-admin-filter { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;margin:0 0 9px; }
+    .gp-game-admin-filter span { color:#6d665c;font-size:.73rem;white-space:nowrap; }
     .gp-game-admin-sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
-    .gp-game-admin-bans { display:grid;gap:6px;margin:10px 0 0;padding:0;list-style:none; }
-    .gp-game-admin-ban { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e2e6eb;color:#404a54;font-size:.84rem; }
-    .gp-game-admin-ban button { min-height:36px; }
+    .gp-game-admin-bans { display:grid;max-height:180px;gap:4px;margin:9px 0 0;padding:0;overflow:auto;list-style:none; }
+    .gp-game-admin-ban { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eee9df;color:#404a54;font-size:.8rem; }
+    .gp-game-admin-ban button { min-height:30px;padding:0 9px;font-size:.76rem; }
+    @media(max-width:700px) {
+      .gp-game-admin-columns { grid-template-columns:1fr; }
+      .gp-game-admin-score-field { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; }
+    }
     @media(max-width:520px) {
       .gp-game-player-field,.gp-game-admin-field { grid-template-columns:1fr; }
       .gp-game-player-field button { min-height:36px; }
-      .gp-game-admin { width:calc(100vw - 20px);max-height:calc(100vh - 20px);padding:16px; }
-      .gp-game-admin-score-field,.gp-game-admin-toolbar { grid-template-columns:1fr; }
-      .gp-game-admin-toolbar button,.gp-game-admin-field button { justify-self:stretch; }
+      .gp-game-admin { width:calc(100vw - 20px);max-height:calc(100vh - 20px);padding:14px; }
+      .gp-game-admin-card { padding:12px; }
+      .gp-game-admin-section-head { align-items:start;flex-direction:column;gap:9px; }
+      .gp-game-admin-toolbar,.gp-game-admin-score-field { grid-template-columns:1fr; }
+      .gp-game-admin-toolbar select,.gp-game-admin-toolbar button,.gp-game-admin-field button { width:100%; }
       .gp-game-admin-field button { justify-self:start; }
+      .gp-game-admin-score-row { grid-template-columns:22px minmax(0,1fr) auto;gap:6px; }
+      .gp-game-admin-score-row button { grid-column:2 / -1;justify-self:start; }
     }
     .gp-theme-library { margin:14px 0 5px;padding:14px;border:1px solid #ded8cb;border-radius:8px;background:#fffdf8; }
     .gp-theme-library-title { margin:0 0 10px;color:#263246;font-size:.84rem;font-weight:700; }
@@ -3334,45 +3352,63 @@ function gpBuild() {
         </section>
         <p class="gp-game-owner-check" id="gp-game-owner-check" role="status" aria-live="polite" hidden></p>
         <button class="gp-game-btn gp-game-admin-open" id="gp-game-admin-open" type="button" hidden>Beheer</button>
-        <dialog class="gp-game-admin" id="gp-game-admin" aria-labelledby="gp-game-admin-title" hidden>
+        <dialog class="gp-game-admin" id="gp-game-admin" aria-labelledby="gp-game-admin-title">
           <header class="gp-game-admin-head">
-            <h3 id="gp-game-admin-title">Minigames beheren</h3>
+            <div class="gp-game-admin-title-wrap">
+              <span class="gp-game-admin-kicker">Ownerpanel</span>
+              <h3 id="gp-game-admin-title">Minigamebeheer</h3>
+            </div>
             <button class="gp-game-admin-close" id="gp-game-admin-close" type="button" aria-label="Beheer sluiten">&times;</button>
           </header>
-          <p>Bekijk de topscores en pas ze meteen aan. Blokkeren geldt voor alle minigames.</p>
-          <h4>Scorebord</h4>
-          <div class="gp-game-admin-toolbar">
-            <label class="gp-game-admin-sr-only" for="gp-game-admin-game-select">Minigame kiezen</label>
-            <select id="gp-game-admin-game-select">
-              <option value="snake">Snake</option>
-              <option value="flappy-bird">Flappy Bird</option>
-              <option value="tetris">Tetris</option>
-              <option value="2048">2048</option>
-              <option value="memory">Memory</option>
-            </select>
-            <button id="gp-game-admin-refresh" type="button">Vernieuwen</button>
+          <p class="gp-game-admin-intro">Bekijk scores, pas resultaten aan en beheer spelersblokkades.</p>
+          <section class="gp-game-admin-card gp-game-admin-score-card" aria-labelledby="gp-game-admin-scoreboard-title">
+            <div class="gp-game-admin-section-head">
+              <div>
+                <span class="gp-game-admin-kicker">Overzicht</span>
+                <h4 id="gp-game-admin-scoreboard-title">Scorebord</h4>
+              </div>
+              <div class="gp-game-admin-toolbar">
+                <label class="gp-game-admin-sr-only" for="gp-game-admin-game-select">Minigame kiezen</label>
+                <select id="gp-game-admin-game-select">
+                  <option value="snake">Snake</option>
+                  <option value="flappy-bird">Flappy Bird</option>
+                  <option value="tetris">Tetris</option>
+                  <option value="2048">2048</option>
+                  <option value="memory">Memory</option>
+                </select>
+                <button id="gp-game-admin-refresh" type="button">Vernieuwen</button>
+              </div>
+            </div>
+            <ol class="gp-game-admin-scores" id="gp-game-admin-scores" aria-label="Scores van de gekozen minigame"></ol>
+          </section>
+          <div class="gp-game-admin-columns">
+            <section class="gp-game-admin-card" aria-labelledby="gp-game-admin-edit-title">
+              <span class="gp-game-admin-kicker">Aanpassen</span>
+              <h4 id="gp-game-admin-edit-title">Score wijzigen</h4>
+              <p class="gp-game-admin-note">Voor: <strong id="gp-game-admin-game">Snake</strong>. Laad eerst de huidige score met Enter.</p>
+              <label class="gp-game-admin-player-label" for="gp-game-admin-target-name">Spelersnaam</label>
+              <div class="gp-game-admin-field gp-game-admin-score-field">
+                <input id="gp-game-admin-target-name" type="text" maxlength="20" placeholder="Spelersnaam" aria-label="Spelersnaam waarvan je de score aanpast">
+                <input id="gp-game-admin-score" type="number" min="0" max="1000000000" step="1" aria-label="Nieuwe score">
+                <button id="gp-game-admin-score-save" type="button">Opslaan</button>
+              </div>
+              <p class="gp-game-admin-status" id="gp-game-admin-status" role="status" aria-live="polite"></p>
+            </section>
+            <section class="gp-game-admin-card" aria-labelledby="gp-game-admin-bans-title">
+              <span class="gp-game-admin-kicker">Toegang</span>
+              <h4 id="gp-game-admin-bans-title">Geblokkeerde spelers</h4>
+              <div class="gp-game-admin-filter">
+                <label class="gp-game-admin-sr-only" for="gp-game-admin-ban-filter">Geblokkeerde spelers zoeken</label>
+                <input id="gp-game-admin-ban-filter" type="search" placeholder="Zoek een naam" autocomplete="off">
+                <span id="gp-game-admin-ban-count" aria-live="polite"></span>
+              </div>
+              <div class="gp-game-admin-field">
+                <input id="gp-game-admin-ban-name" type="text" maxlength="20" placeholder="Spelersnaam" aria-label="Spelersnaam blokkeren">
+                <button id="gp-game-admin-ban" type="button">Blokkeren</button>
+              </div>
+              <ul class="gp-game-admin-bans" id="gp-game-admin-bans" aria-label="Geblokkeerde spelers"></ul>
+            </section>
           </div>
-          <ol class="gp-game-admin-scores" id="gp-game-admin-scores" aria-label="Scores van de gekozen minigame"></ol>
-          <h4>Score aanpassen</h4>
-          <p class="gp-game-admin-note">Voor: <strong id="gp-game-admin-game">Snake</strong>. Vul een naam in en druk op Enter om de huidige score op te halen.</p>
-          <label class="gp-game-admin-player-label" for="gp-game-admin-target-name">Spelersnaam</label>
-          <div class="gp-game-admin-field gp-game-admin-score-field">
-            <input id="gp-game-admin-target-name" type="text" maxlength="20" placeholder="Spelersnaam" aria-label="Spelersnaam waarvan je de score aanpast">
-            <input id="gp-game-admin-score" type="number" min="0" max="1000000000" step="1" aria-label="Nieuwe score">
-            <button id="gp-game-admin-score-save" type="button">Score opslaan</button>
-          </div>
-          <p class="gp-game-admin-status" id="gp-game-admin-status" role="status" aria-live="polite"></p>
-          <h4>Geblokkeerde spelers</h4>
-          <div class="gp-game-admin-filter">
-            <label class="gp-game-admin-sr-only" for="gp-game-admin-ban-filter">Geblokkeerde spelers zoeken</label>
-            <input id="gp-game-admin-ban-filter" type="search" placeholder="Zoek een naam" autocomplete="off">
-            <span id="gp-game-admin-ban-count" aria-live="polite"></span>
-          </div>
-          <div class="gp-game-admin-field">
-            <input id="gp-game-admin-ban-name" type="text" maxlength="20" placeholder="Spelersnaam" aria-label="Spelersnaam blokkeren">
-            <button id="gp-game-admin-ban" type="button">Blokkeren</button>
-          </div>
-          <ul class="gp-game-admin-bans" id="gp-game-admin-bans" aria-label="Geblokkeerde spelers"></ul>
         </dialog>
       </div>
 
@@ -6565,7 +6601,7 @@ async function gpLoadGameOwnerTools(game = gpActiveGame, modal = document.getEle
   } catch (error) {
     if (
       status &&
-      game === gpActiveGame &&
+      game === gpCurrentOwnerGame(modal) &&
       gpNormalizeGamePlayerName(targetNameInput?.value) === targetName
     ) {
       status.textContent = error.message || "Minigamebeheer laden is niet gelukt.";
@@ -6707,7 +6743,7 @@ async function gpBanGamePlayer(modal = document.getElementById(GP_MOD_ID)) {
   try {
     await gpGameLeaderboardRequest("minigame-owner-ban-player", { name });
     if (input) input.value = "";
-    gpLoadGameLeaderboard(gpActiveGame, modal);
+    gpLoadGameLeaderboard(gpCurrentOwnerGame(modal), modal);
     if (await gpLoadGameOwnerTools(gpCurrentOwnerGame(modal), modal) && status)
       status.textContent = `${name} is geblokkeerd voor alle minigames.`;
   } catch (error) {
@@ -6720,7 +6756,7 @@ async function gpUnbanGamePlayer(name, modal = document.getElementById(GP_MOD_ID
   if (status) status.textContent = "Speler deblokkeren…";
   try {
     await gpGameLeaderboardRequest("minigame-owner-unban-player", { name });
-    if (await gpLoadGameOwnerTools(gpActiveGame, modal) && status)
+    if (await gpLoadGameOwnerTools(gpCurrentOwnerGame(modal), modal) && status)
       status.textContent = `${name} is gedeblokkeerd.`;
   } catch (error) {
     if (status) status.textContent = error.message || "Speler deblokkeren is niet gelukt.";
