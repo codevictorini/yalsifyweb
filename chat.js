@@ -28,6 +28,8 @@
   let typingTimer = null;
   let lastTypingSent = 0;
   let typingUnavailable = false;
+  let countingPollTimer = null;
+  let countingRefreshBusy = false;
   let wordSnakePollTimer = null;
   let wordSnakeRefreshBusy = false;
   let presenceTimer = null;
@@ -66,6 +68,7 @@
   let isBanned = false;
   let isOwner = false;
   let currentRoom = CHAT_ROOM;
+  let countingSubmitting = false;
   let wordSnakeSubmitting = false;
   let logsRequested = false;
   let chatTheme = "light";
