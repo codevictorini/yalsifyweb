@@ -14,7 +14,6 @@
   const MOD_ROOM = "mod";
   const CHAT_MODAL_ID = "gg-gridgrades-chat";
   const COUNTING_MODAL_ID = "gg-gridgrades-counting";
-  const GUESS_NUMBER_MODAL_ID = "gg-gridgrades-guess-number";
   const WORD_SNAKE_MODAL_ID = "gg-gridgrades-word-snake";
   const NAME_MODAL_ID = "gg-gridgrades-name";
   const PROFILE_FONT_FAMILIES = {
@@ -31,8 +30,6 @@
   let typingUnavailable = false;
   let countingPollTimer = null;
   let countingRefreshBusy = false;
-  let guessNumberPollTimer = null;
-  let guessNumberRefreshBusy = false;
   let wordSnakePollTimer = null;
   let wordSnakeRefreshBusy = false;
   let presenceTimer = null;
@@ -72,7 +69,6 @@
   let isOwner = false;
   let currentRoom = CHAT_ROOM;
   let countingSubmitting = false;
-  let guessNumberSubmitting = false;
   let wordSnakeSubmitting = false;
   let logsRequested = false;
   let chatTheme = "light";
@@ -853,44 +849,6 @@
       #${COUNTING_MODAL_ID}[data-theme="dark"] .gg-chat-report-status.error { color:#ff9b9b; }
       #${COUNTING_MODAL_ID}[data-theme="dark"] .gg-chat-report-action:hover,
       #${COUNTING_MODAL_ID}[data-theme="dark"] .gg-chat-report-action:focus-visible { border-color:#633a40;background:#302428;color:#ff999f; }
-      #${GUESS_NUMBER_MODAL_ID} {
-        --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e9e2d7;--chat-surface:#fbf8f4;
-        --chat-subtle:#f4efe8;--chat-accent:#ff520e;--chat-accent-hover:#e04500;
-        position:fixed;inset:0;z-index:100003;display:none;align-items:center;justify-content:center;
-        padding:16px;background:rgba(24,32,45,.58);
-        font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--chat-ink);
-      }
-      #${GUESS_NUMBER_MODAL_ID}.open { display:flex; }
-      #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] {
-        --chat-ink:#edf1f7;--chat-muted:#a3adbc;--chat-line:#36404e;--chat-surface:#202833;
-        --chat-subtle:#171e27;--chat-accent:#ff7a3d;--chat-accent-hover:#ff9461;
-      }
-      #${GUESS_NUMBER_MODAL_ID} .gg-chat-card { width:min(760px,100%);height:min(720px,calc(100vh - 32px)); }
-      #${GUESS_NUMBER_MODAL_ID} .gg-chat-body { min-height:0; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-counting-score { display:grid;justify-items:center;gap:2px;padding:8px 12px;border:1px solid var(--chat-line);border-radius:9px;background:var(--chat-subtle); }
-      #${GUESS_NUMBER_MODAL_ID} .gg-counting-score-label { color:var(--chat-muted);font-size:.65rem;font-weight:600; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-counting-score-value { color:var(--chat-ink);font-size:1.35rem;font-weight:750;font-variant-numeric:tabular-nums;line-height:1; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-counting-status { min-height:1em;color:var(--chat-muted);font-size:.72rem; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-counting-status.error { color:#a52d38; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-counting-input-row { display:flex;align-items:center;gap:8px; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-counting-input-row .gg-chat-input { min-width:0;flex:1; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-counting-reactions { display:flex;gap:4px;margin-top:7px; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-counting-reaction { display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid var(--chat-line);border-radius:12px;background:var(--chat-subtle);font-size:.75rem; }
-      #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-card { border-color:#37414f;background:var(--chat-surface);box-shadow:0 24px 70px rgba(0,0,0,.48); }
-      #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-head { border-color:var(--chat-line); }
-      #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-messages { border-color:var(--chat-line);background:var(--chat-subtle); }
-      #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-msg { border-color:#394453;background:#222b36;box-shadow:none; }
-      #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-content { color:#d2d9e3; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-chat-message-controls { flex:0 0 auto;flex-direction:row;gap:2px; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-chat-icon-action { width:29px;height:29px;border-radius:6px; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-chat-report-action:hover,
-      #${GUESS_NUMBER_MODAL_ID} .gg-chat-report-action:focus-visible { border-color:#e6c4c4;background:#fbf1f1;color:#a52d38; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-chat-report-action:disabled { cursor:default;opacity:.58; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-chat-report-status { display:block;margin-top:5px;color:var(--chat-muted);font-size:.7rem; }
-      #${GUESS_NUMBER_MODAL_ID} .gg-chat-report-status.error { color:#a52d38; }
-      #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-report-status.error { color:#ff9b9b; }
-      #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-report-action:hover,
-      #${GUESS_NUMBER_MODAL_ID}[data-theme="dark"] .gg-chat-report-action:focus-visible { border-color:#633a40;background:#302428;color:#ff999f; }
       #${WORD_SNAKE_MODAL_ID} {
         --chat-ink:#202938;--chat-muted:#697586;--chat-line:#e9e2d7;--chat-surface:#fbf8f4;
         --chat-subtle:#f4efe8;--chat-accent:#ff520e;--chat-accent-hover:#e04500;
@@ -930,8 +888,6 @@
       @media(max-width:500px) {
         #${COUNTING_MODAL_ID} { padding:8px; }
         #${COUNTING_MODAL_ID} .gg-chat-card { width:100%;height:calc(100vh - 16px);border-radius:7px; }
-        #${GUESS_NUMBER_MODAL_ID} { padding:8px; }
-        #${GUESS_NUMBER_MODAL_ID} .gg-chat-card { width:100%;height:calc(100vh - 16px);border-radius:7px; }
         #${WORD_SNAKE_MODAL_ID} { padding:8px; }
         #${WORD_SNAKE_MODAL_ID} .gg-chat-card { width:100%;height:calc(100vh - 16px);border-radius:7px; }
       }
@@ -1548,7 +1504,6 @@
             </summary>
             <div class="gg-chat-topbar-menu-panel" aria-label="Spelletjes">
               <button class="gg-chat-mod" id="gg-chat-counting-open" type="button">🔢 Counting</button>
-              <button class="gg-chat-mod" id="gg-chat-guess-number-open" type="button">🎯 Raad het getal</button>
               <button class="gg-chat-mod" id="gg-chat-word-snake-open" type="button">🔤 Woordenslang</button>
             </div>
           </details>
@@ -1948,33 +1903,6 @@
         </div>
       </section>
     `;
-    const guessNumberModal = document.createElement("div");
-    guessNumberModal.id = GUESS_NUMBER_MODAL_ID;
-    guessNumberModal.setAttribute("role", "dialog");
-    guessNumberModal.setAttribute("aria-modal", "true");
-    guessNumberModal.setAttribute("aria-label", "Raad het getal");
-    guessNumberModal.innerHTML = `
-      <section class="gg-chat-card">
-        <header class="gg-chat-head">
-          <strong class="gg-chat-title">Raad het getal · Chat</strong>
-          <div class="gg-counting-score" aria-label="Huidige ronde">
-            <span class="gg-counting-score-label">RONDE</span>
-            <span class="gg-counting-score-value" id="gg-guess-number-round">1</span>
-          </div>
-          <button class="gg-chat-close" id="gg-guess-number-close" type="button" aria-label="Raad het getal sluiten"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
-        </header>
-        <div class="gg-chat-body">
-          <div class="gg-counting-status" id="gg-guess-number-status" role="status" aria-live="polite">Verbinden met het spel…</div>
-          <div class="gg-chat-messages" id="gg-guess-number-messages" aria-live="polite"><div class="gg-chat-empty">Gokken laden…</div></div>
-          <form class="gg-chat-compose" id="gg-guess-number-form">
-            <div class="gg-counting-input-row">
-              <input class="gg-chat-input" id="gg-guess-number-input" type="number" min="1" max="100" step="1" inputmode="numeric" autocomplete="off" placeholder="Raad een getal van 1 tot 100…" aria-label="Raad een getal van 1 tot 100" required>
-              <button class="gg-chat-button" id="gg-guess-number-send" type="submit">Raad</button>
-            </div>
-          </form>
-        </div>
-      </section>
-    `;
     const wordSnakeModal = document.createElement("div");
     wordSnakeModal.id = WORD_SNAKE_MODAL_ID;
     wordSnakeModal.setAttribute("role", "dialog");
@@ -2008,10 +1936,6 @@
     countingModal.addEventListener("click", (event) => {
       if (event.target === countingModal || event.target.closest("#gg-counting-close"))
         closeCounting();
-    });
-    guessNumberModal.addEventListener("click", (event) => {
-      if (event.target === guessNumberModal || event.target.closest("#gg-guess-number-close"))
-        closeGuessNumber();
     });
     wordSnakeModal.addEventListener("click", (event) => {
       if (event.target === wordSnakeModal || event.target.closest("#gg-word-snake-close"))
@@ -2056,10 +1980,6 @@
     modal.querySelector("#gg-chat-block-logout").addEventListener("click", logout);
     modal.querySelector("#gg-chat-counting-open").addEventListener("click", openCounting);
     countingModal.querySelector("#gg-counting-form").addEventListener("submit", submitCounting);
-    modal.querySelector("#gg-chat-guess-number-open").addEventListener("click", openGuessNumber);
-    guessNumberModal
-      .querySelector("#gg-guess-number-form")
-      .addEventListener("submit", submitGuessNumber);
     modal.querySelector("#gg-chat-word-snake-open").addEventListener("click", openWordSnake);
     wordSnakeModal.querySelector("#gg-word-snake-form").addEventListener("submit", submitWordSnake);
     modal.querySelector("#gg-chat-open-my-profile").addEventListener("click", () => {
@@ -2216,7 +2136,6 @@
     document.body.appendChild(modal);
     document.body.appendChild(nameModal);
     document.body.appendChild(countingModal);
-    document.body.appendChild(guessNumberModal);
     document.body.appendChild(wordSnakeModal);
     const presence = modal.querySelector("#gg-chat-presence");
     presence.addEventListener("mouseenter", () => void refreshPresenceUsers());
@@ -3982,7 +3901,6 @@
     document.getElementById("gg-chat-main").hidden = !signedIn || isBanned || activeMute;
     document.getElementById("gg-chat-area").hidden = !signedIn || isBanned;
     if (!signedIn || isBanned) closeCounting();
-    if (!signedIn || isBanned) closeGuessNumber();
     if (!signedIn || isBanned) closeWordSnake();
     const restriction = document.getElementById("gg-chat-restriction");
     restriction.hidden = true;
@@ -4045,8 +3963,6 @@
     if (gamesMenu) gamesMenu.hidden = !currentUserId || isBanned;
     const countingButton = document.getElementById("gg-chat-counting-open");
     if (countingButton) countingButton.hidden = !currentUserId || isBanned;
-    const guessNumberButton = document.getElementById("gg-chat-guess-number-open");
-    if (guessNumberButton) guessNumberButton.hidden = !currentUserId || isBanned;
     // Counting room is read-only via de chat — berichten stuur je via de Counting-modal
     const isCountingRoom = currentRoom === COUNTING_ROOM;
     const input = document.getElementById("gg-chat-content");
@@ -4076,7 +3992,6 @@
       );
       return;
     }
-    closeGuessNumber();
     closeWordSnake();
     const modal = document.getElementById(COUNTING_MODAL_ID);
     modal.dataset.theme = chatTheme;
@@ -4092,12 +4007,9 @@
     countingPollTimer = null;
     document.getElementById(COUNTING_MODAL_ID)?.classList.remove("open");
     const chatOpen = document.getElementById(CHAT_MODAL_ID)?.classList.contains("open");
-    const guessNumberOpen = document
-      .getElementById(GUESS_NUMBER_MODAL_ID)
-      ?.classList.contains("open");
     const wordSnakeOpen = document.getElementById(WORD_SNAKE_MODAL_ID)?.classList.contains("open");
     const yalsifyOpen = document.getElementById("gg-yalsify-modal")?.classList.contains("gp-open");
-    if (!chatOpen && !guessNumberOpen && !wordSnakeOpen)
+    if (!chatOpen && !wordSnakeOpen)
       document.body.style.overflow = yalsifyOpen ? "hidden" : "";
   }
 
@@ -4229,9 +4141,7 @@
     button.disabled = true;
     const statusId = listId === "gg-counting-messages"
       ? "gg-counting-status"
-      : listId === "gg-guess-number-messages"
-        ? "gg-guess-number-status"
-        : "gg-word-snake-status";
+      : "gg-word-snake-status";
     try {
       await chatCall("delete", { messageId: message.id });
     } catch (error) {
@@ -4242,9 +4152,7 @@
     try {
       const messages = listId === "gg-counting-messages"
         ? await chatCall("list", { room: COUNTING_ROOM })
-        : listId === "gg-guess-number-messages"
-          ? await chatCall("guess-number-messages")
-          : await chatCall("word-snake-messages");
+        : await chatCall("word-snake-messages");
       renderCountingMessages(messages, listId);
       setStatus(statusId, "Bericht verwijderd.");
     } catch (error) {
@@ -4304,115 +4212,6 @@
     }
   }
 
-  async function openGuessNumber() {
-    if (!currentUserId || isBanned) {
-      setStatus(
-        "gg-chat-auth-status",
-        "Meld je aan met je chataccount om Raad het getal te spelen.",
-        true
-      );
-      return;
-    }
-    closeCounting();
-    closeWordSnake();
-    const modal = document.getElementById(GUESS_NUMBER_MODAL_ID);
-    modal.dataset.theme = chatTheme;
-    modal.classList.add("open");
-    document.body.style.overflow = "hidden";
-    await refreshGuessNumberWindow();
-    if (!guessNumberPollTimer) guessNumberPollTimer = setInterval(refreshGuessNumberWindow, 4000);
-    document.getElementById("gg-guess-number-input").focus();
-  }
-
-  function closeGuessNumber() {
-    if (guessNumberPollTimer) clearInterval(guessNumberPollTimer);
-    guessNumberPollTimer = null;
-    document.getElementById(GUESS_NUMBER_MODAL_ID)?.classList.remove("open");
-    const chatOpen = document.getElementById(CHAT_MODAL_ID)?.classList.contains("open");
-    const countingOpen = document.getElementById(COUNTING_MODAL_ID)?.classList.contains("open");
-    const wordSnakeOpen = document.getElementById(WORD_SNAKE_MODAL_ID)?.classList.contains("open");
-    const yalsifyOpen = document.getElementById("gg-yalsify-modal")?.classList.contains("gp-open");
-    if (!chatOpen && !countingOpen && !wordSnakeOpen)
-      document.body.style.overflow = yalsifyOpen ? "hidden" : "";
-  }
-
-  function renderGuessNumberState(state, result = "") {
-    if (
-      !state ||
-      !Number.isSafeInteger(Number(state.round_number)) ||
-      Number(state.round_number) < 1 ||
-      !Number.isSafeInteger(Number(state.guess_count)) ||
-      Number(state.guess_count) < 0
-    ) {
-      throw new Error("De spelstatus van de server is ongeldig.");
-    }
-    document.getElementById("gg-guess-number-round").textContent = String(state.round_number);
-    const status = document.getElementById("gg-guess-number-status");
-    status.classList.remove("error");
-    const actor = typeof state.last_actor_nickname === "string" ? state.last_actor_nickname : "";
-    const action = result || state.last_action;
-    if (action === "higher") {
-      status.textContent = `${actor} gokte ${state.last_guess}: te laag. Raad hoger! Ronde ${state.round_number} · ${state.guess_count} pogingen.`;
-    } else if (action === "lower") {
-      status.textContent = `${actor} gokte ${state.last_guess}: te hoog. Raad lager! Ronde ${state.round_number} · ${state.guess_count} pogingen.`;
-    } else if (action === "correct") {
-      status.textContent = `${actor} raadde ${state.last_guess} goed! Nieuwe ronde ${state.round_number} is gestart.`;
-    } else {
-      status.textContent = `Ronde ${state.round_number}: raad het getal van 1 tot 100. Pogingen: ${state.guess_count}.`;
-    }
-  }
-
-  async function refreshGuessNumberWindow() {
-    if (
-      guessNumberRefreshBusy ||
-      !document.getElementById(GUESS_NUMBER_MODAL_ID)?.classList.contains("open")
-    )
-      return;
-    guessNumberRefreshBusy = true;
-    try {
-      const [state, messages] = await Promise.all([
-        chatCall("guess-number-state"),
-        chatCall("guess-number-messages"),
-      ]);
-      renderGuessNumberState(state);
-      renderCountingMessages(
-        messages,
-        "gg-guess-number-messages",
-        "Nog geen gokken. Raad een getal van 1 tot 100!"
-      );
-    } catch (error) {
-      setStatus("gg-guess-number-status", `Raad het getal laden mislukt: ${error.message}`, true);
-    } finally {
-      guessNumberRefreshBusy = false;
-    }
-  }
-
-  async function submitGuessNumber(event) {
-    event.preventDefault();
-    if (!currentUserId || isBanned || guessNumberSubmitting) return;
-    const input = document.getElementById("gg-guess-number-input");
-    const number = Number(input.value);
-    if (!Number.isSafeInteger(number) || number < 1 || number > 100) {
-      setStatus("gg-guess-number-status", "Vul een heel getal van 1 tot 100 in.", true);
-      return;
-    }
-    guessNumberSubmitting = true;
-    const button = document.getElementById("gg-guess-number-send");
-    button.disabled = true;
-    try {
-      const result = await chatCall("guess-number-submit", { number });
-      renderGuessNumberState(result, result.result);
-      input.value = "";
-      await refreshGuessNumberWindow();
-    } catch (error) {
-      setStatus("gg-guess-number-status", `Gokken mislukt: ${error.message}`, true);
-    } finally {
-      guessNumberSubmitting = false;
-      button.disabled = false;
-      input.focus();
-    }
-  }
-
   async function openWordSnake() {
     if (!currentUserId || isBanned) {
       setStatus(
@@ -4423,7 +4222,6 @@
       return;
     }
     closeCounting();
-    closeGuessNumber();
     const modal = document.getElementById(WORD_SNAKE_MODAL_ID);
     modal.dataset.theme = chatTheme;
     modal.classList.add("open");
@@ -4439,11 +4237,8 @@
     document.getElementById(WORD_SNAKE_MODAL_ID)?.classList.remove("open");
     const chatOpen = document.getElementById(CHAT_MODAL_ID)?.classList.contains("open");
     const countingOpen = document.getElementById(COUNTING_MODAL_ID)?.classList.contains("open");
-    const guessNumberOpen = document
-      .getElementById(GUESS_NUMBER_MODAL_ID)
-      ?.classList.contains("open");
     const yalsifyOpen = document.getElementById("gg-yalsify-modal")?.classList.contains("gp-open");
-    if (!chatOpen && !countingOpen && !guessNumberOpen)
+    if (!chatOpen && !countingOpen)
       document.body.style.overflow = yalsifyOpen ? "hidden" : "";
   }
 
@@ -4887,7 +4682,6 @@
   async function connect() {
     stopPolling();
     closeCounting();
-    closeGuessNumber();
     closeWordSnake();
     joined = false;
     connected = false;
@@ -4967,8 +4761,7 @@
     } catch (error) {
       connected = false;
       closeCounting();
-      closeGuessNumber();
-      closeWordSnake();
+        closeWordSnake();
       if (room === currentRoom) setStatus("gg-chat-status", error.message, true);
       document.getElementById("gg-chat-send").disabled = true;
     } finally {
@@ -7784,7 +7577,6 @@
   function closeChat() {
     stopPolling();
     closeCounting();
-    closeGuessNumber();
     closeWordSnake();
     setReplyTarget(null);
     joined = false;
@@ -8227,7 +8019,7 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     const vars = `--chat-ink:${t.text};--chat-muted:color-mix(in srgb,${t.text} 62%,${t.base01});--chat-line:${t.base02};--chat-surface:${t.base01};--chat-subtle:${t.base00};--chat-accent:${t.accent};--chat-accent-hover:color-mix(in srgb,${t.accent} 82%,#000);`;
-    const ids = ["chat", "name", "counting", "guess-number", "word-snake"].map((n) => `gg-gridgrades-${n}`);
+    const ids = ["chat", "name", "counting", "word-snake"].map((n) => `gg-gridgrades-${n}`);
     ids.push("gg-chat-profile");
     const root = ids.map((id) => `html #${id},html #${id}[data-theme="dark"]`).join(",");
     const fields = ids.map((id) => `html #${id} input,html #${id} select,html #${id} textarea`).join(",");
