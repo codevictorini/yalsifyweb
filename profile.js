@@ -2825,6 +2825,19 @@ function gpInjectStyle() {
     .gp-game-admin-field button:hover,.gp-game-admin-ban button:hover { background:#7f3e2d;border-color:#7f3e2d; }
     .gp-game-admin-field button:disabled,.gp-game-admin-ban button:disabled { cursor:wait;opacity:.55; }
     .gp-game-admin-status { min-height:1.2em;margin:12px 0 0!important;color:#596575!important;font-size:.82rem!important; }
+    .gp-game-admin-toolbar { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 10px; }
+    .gp-game-admin-toolbar select,.gp-game-admin-filter input { min-width:0;height:40px;padding:0 10px;border:1px solid #c6ced8;border-radius:6px;background:#fff;color:#343a40;font:inherit;font-size:.85rem; }
+    .gp-game-admin-toolbar button { min-height:40px;padding:0 12px;border:1px solid #d2cabc;border-radius:6px;background:#f4f0e8;color:#343a40;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer; }
+    .gp-game-admin-scores { display:grid;gap:4px;margin:0;padding:0;list-style:none; }
+    .gp-game-admin-score-row { display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eee9df;font-size:.82rem; }
+    .gp-game-admin-score-rank { color:#7a746a;font-variant-numeric:tabular-nums; }
+    .gp-game-admin-score-name { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    .gp-game-admin-score-value { color:#404a54;font-weight:650;font-variant-numeric:tabular-nums; }
+    .gp-game-admin-score-row button { min-height:32px;padding:0 9px;border:1px solid #d2cabc;border-radius:5px;background:#fff;color:#74402f;font:inherit;font-size:.76rem;font-weight:600;cursor:pointer; }
+    .gp-game-admin-note { margin:0 0 8px!important;font-size:.8rem!important; }
+    .gp-game-admin-filter { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:9px; }
+    .gp-game-admin-filter span { color:#6d665c;font-size:.76rem;white-space:nowrap; }
+    .gp-game-admin-sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
     .gp-game-admin-bans { display:grid;gap:6px;margin:10px 0 0;padding:0;list-style:none; }
     .gp-game-admin-ban { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e2e6eb;color:#404a54;font-size:.84rem; }
     .gp-game-admin-ban button { min-height:36px; }
@@ -2832,7 +2845,8 @@ function gpInjectStyle() {
       .gp-game-player-field,.gp-game-admin-field { grid-template-columns:1fr; }
       .gp-game-player-field button { min-height:36px; }
       .gp-game-admin { width:calc(100vw - 20px);max-height:calc(100vh - 20px);padding:16px; }
-      .gp-game-admin-score-field { grid-template-columns:1fr; }
+      .gp-game-admin-score-field,.gp-game-admin-toolbar { grid-template-columns:1fr; }
+      .gp-game-admin-toolbar button,.gp-game-admin-field button { justify-self:stretch; }
       .gp-game-admin-field button { justify-self:start; }
     }
     .gp-theme-library { margin:14px 0 5px;padding:14px;border:1px solid #ded8cb;border-radius:8px;background:#fffdf8; }
@@ -3325,15 +3339,35 @@ function gpBuild() {
             <h3 id="gp-game-admin-title">Minigames beheren</h3>
             <button class="gp-game-admin-close" id="gp-game-admin-close" type="button" aria-label="Beheer sluiten">&times;</button>
           </header>
-          <p>Kies een speler om de score aan te passen. Typ de naam en druk op Enter om de huidige score op te halen.</p>
-          <h4>Score aanpassen</h4>\n          <label class="gp-game-admin-player-label" for="gp-game-admin-target-name">Speler · <strong id="gp-game-admin-game">Snake</strong></label>
+          <p>Bekijk de topscores en pas ze meteen aan. Blokkeren geldt voor alle minigames.</p>
+          <h4>Scorebord</h4>
+          <div class="gp-game-admin-toolbar">
+            <label class="gp-game-admin-sr-only" for="gp-game-admin-game-select">Minigame kiezen</label>
+            <select id="gp-game-admin-game-select">
+              <option value="snake">Snake</option>
+              <option value="flappy-bird">Flappy Bird</option>
+              <option value="tetris">Tetris</option>
+              <option value="2048">2048</option>
+              <option value="memory">Memory</option>
+            </select>
+            <button id="gp-game-admin-refresh" type="button">Vernieuwen</button>
+          </div>
+          <ol class="gp-game-admin-scores" id="gp-game-admin-scores" aria-label="Scores van de gekozen minigame"></ol>
+          <h4>Score aanpassen</h4>
+          <p class="gp-game-admin-note">Voor: <strong id="gp-game-admin-game">Snake</strong>. Vul een naam in en druk op Enter om de huidige score op te halen.</p>
+          <label class="gp-game-admin-player-label" for="gp-game-admin-target-name">Spelersnaam</label>
           <div class="gp-game-admin-field gp-game-admin-score-field">
             <input id="gp-game-admin-target-name" type="text" maxlength="20" placeholder="Spelersnaam" aria-label="Spelersnaam waarvan je de score aanpast">
             <input id="gp-game-admin-score" type="number" min="0" max="1000000000" step="1" aria-label="Nieuwe score">
             <button id="gp-game-admin-score-save" type="button">Score opslaan</button>
           </div>
           <p class="gp-game-admin-status" id="gp-game-admin-status" role="status" aria-live="polite"></p>
-          <h4>Speler blokkeren</h4>
+          <h4>Geblokkeerde spelers</h4>
+          <div class="gp-game-admin-filter">
+            <label class="gp-game-admin-sr-only" for="gp-game-admin-ban-filter">Geblokkeerde spelers zoeken</label>
+            <input id="gp-game-admin-ban-filter" type="search" placeholder="Zoek een naam" autocomplete="off">
+            <span id="gp-game-admin-ban-count" aria-live="polite"></span>
+          </div>
           <div class="gp-game-admin-field">
             <input id="gp-game-admin-ban-name" type="text" maxlength="20" placeholder="Spelersnaam" aria-label="Spelersnaam blokkeren">
             <button id="gp-game-admin-ban" type="button">Blokkeren</button>
@@ -6084,10 +6118,24 @@ function gpBuildGames(m) {
   m.querySelector("#gp-game-offline").addEventListener("click", () => gpGameStartOffline(m));
   m.querySelector("#gp-game-player-edit").addEventListener("click", () => gpOpenGamePlayerPopup(m));
   m.querySelector("#gp-game-admin-score-save").addEventListener("click", () => gpSaveGameOwnerScore(m));
+  const ownerGameSelect = m.querySelector("#gp-game-admin-game-select");
+  ownerGameSelect.value = gpActiveGame;
+  ownerGameSelect.addEventListener("change", () => {
+    const game = gpCurrentOwnerGame(m);
+    m.querySelector("#gp-game-admin-game").textContent =
+      ownerGameSelect.options[ownerGameSelect.selectedIndex]?.textContent || game;
+    gpRenderGameAdminScores(game, m);
+    void gpRefreshGameAdmin(m);
+  });
+  m.querySelector("#gp-game-admin-refresh").addEventListener("click", () => gpRefreshGameAdmin(m));
+  m.querySelector("#gp-game-admin-ban-filter").addEventListener("input", () => gpRenderGameAdminBans(m));
   const gameAdminDialog = m.querySelector("#gp-game-admin");
   m.querySelector("#gp-game-admin-open").addEventListener("click", () => {
     if (!gpGameOwnerEnabled || gameAdminDialog.open) return;
+    ownerGameSelect.value = gpActiveGame;
+    m.querySelector("#gp-game-admin-game").textContent = ownerGameSelect.options[ownerGameSelect.selectedIndex]?.textContent || "Snake";
     gameAdminDialog.showModal();
+    void gpRefreshGameAdmin(m);
     m.querySelector("#gp-game-admin-target-name").focus();
   });
   m.querySelector("#gp-game-admin-close").addEventListener("click", () => gameAdminDialog.close());
@@ -6097,7 +6145,7 @@ function gpBuildGames(m) {
   m.querySelector("#gp-game-admin-target-name").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      gpLoadGameOwnerTools(gpActiveGame, m);
+      gpLoadGameOwnerTools(gpCurrentOwnerGame(m), m);
     }
   });
   m.querySelector("#gp-game-admin-target-name").addEventListener("input", () => {
@@ -6138,7 +6186,7 @@ function gpBuildGames(m) {
         panel.classList.toggle("active", panel.dataset.gpGamePanel === gpActiveGame);
       });
       gpLoadGameLeaderboard(gpActiveGame, m);
-      if (gpGameOwnerEnabled) gpLoadGameOwnerTools(gpActiveGame, m);
+      if (gpGameOwnerEnabled) gpLoadGameOwnerTools(gpCurrentOwnerGame(m), m);
     });
   });
 
@@ -6207,6 +6255,7 @@ let gpGameLeaderboards = { snake: [], "flappy-bird": [], tetris: [], "2048": [],
 let gpGameLeaderboardErrors = {};
 let gpGameOwnerEnabled = false;
 let gpGameOwnerScoreTarget = null;
+let gpGameOwnerBans = [];
 
 function gpNormalizeGameRecords(value) {
   const readScore = (key) => {
@@ -6306,6 +6355,99 @@ function gpNormalizeGameLeaderboards(value) {
   return leaderboards;
 }
 
+function gpCurrentOwnerGame(modal) {
+  return modal?.querySelector("#gp-game-admin-game-select")?.value || gpActiveGame;
+}
+
+function gpRenderGameAdminScores(game, modal) {
+  const list = modal?.querySelector("#gp-game-admin-scores");
+  if (!list) return;
+  list.replaceChildren();
+  const error = gpGameLeaderboardErrors[game];
+  if (error) {
+    const row = document.createElement("li");
+    row.className = "gp-leaderboard-empty";
+    row.textContent = error;
+    list.appendChild(row);
+    return;
+  }
+  const entries = gpGameLeaderboards[game] || [];
+  if (!entries.length) {
+    const row = document.createElement("li");
+    row.className = "gp-leaderboard-empty";
+    row.textContent = "Nog geen scores voor deze minigame.";
+    list.appendChild(row);
+    return;
+  }
+  entries.forEach((entry, index) => {
+    const row = document.createElement("li");
+    row.className = "gp-game-admin-score-row";
+    const rank = document.createElement("span");
+    rank.className = "gp-game-admin-score-rank";
+    rank.textContent = `${index + 1}.`;
+    const player = document.createElement("span");
+    player.className = "gp-game-admin-score-name";
+    player.textContent = entry.name;
+    const score = document.createElement("span");
+    score.className = "gp-game-admin-score-value";
+    score.textContent = `${entry.score} ${game === "memory" ? "pogingen" : "pt"}`;
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "Bewerk";
+    edit.setAttribute("aria-label", `Score van ${entry.name} aanpassen`);
+    edit.addEventListener("click", async () => {
+      const input = modal.querySelector("#gp-game-admin-target-name");
+      const scoreInput = modal.querySelector("#gp-game-admin-score");
+      if (input) input.value = entry.name;
+      if (scoreInput) scoreInput.value = "";
+      await gpLoadGameOwnerTools(game, modal);
+      scoreInput?.focus();
+    });
+    row.append(rank, player, score);
+    row.appendChild(edit);
+    list.appendChild(row);
+  });
+}
+
+function gpRenderGameAdminBans(modal) {
+  const list = modal?.querySelector("#gp-game-admin-bans");
+  if (!list) return;
+  const filter = String(modal.querySelector("#gp-game-admin-ban-filter")?.value || "").trim().toLocaleLowerCase("nl");
+  const count = modal.querySelector("#gp-game-admin-ban-count");
+  if (count) count.textContent = `${gpGameOwnerBans.length} geblokkeerd`;
+  list.replaceChildren();
+  const visible = gpGameOwnerBans.filter((ban) => ban.name.toLocaleLowerCase("nl").includes(filter));
+  if (!visible.length) {
+    const empty = document.createElement("li");
+    empty.className = "gp-leaderboard-empty";
+    empty.textContent = filter ? "Geen namen gevonden." : "Geen spelers geblokkeerd.";
+    list.appendChild(empty);
+    return;
+  }
+  visible.forEach(({ name }) => {
+    const row = document.createElement("li");
+    row.className = "gp-game-admin-ban";
+    const label = document.createElement("span");
+    label.textContent = name;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Deblokkeren";
+    button.dataset.gpUnbanPlayer = name;
+    row.append(label, button);
+    list.appendChild(row);
+  });
+}
+
+async function gpRefreshGameAdmin(modal) {
+  const game = gpCurrentOwnerGame(modal);
+  const label = modal?.querySelector("#gp-game-admin-game");
+  const select = modal?.querySelector("#gp-game-admin-game-select");
+  if (label && select) label.textContent = select.options[select.selectedIndex]?.textContent || "Minigame";
+  gpRenderGameAdminScores(game, modal);
+  gpLoadGameLeaderboard(game, modal);
+  await gpLoadGameOwnerTools(game, modal);
+}
+
 function gpGameLeaderboardRequest(action, values = {}) {
   return new Promise((resolve, reject) => {
     chrome.runtime.sendMessage({ target: "yalsify-chat", action, ...values }, (response) => {
@@ -6339,10 +6481,12 @@ function gpLoadGameLeaderboard(game = gpActiveGame, modal = document.getElementB
       gpGameLeaderboards = gpNormalizeGameLeaderboards({ ...gpGameLeaderboards, [game]: entries });
       gpGameLeaderboardErrors[game] = "";
       gpRenderGameLeaderboard(game, modal);
+      gpRenderGameAdminScores(game, modal);
     })
     .catch((error) => {
       gpGameLeaderboardErrors[game] = gpGameLeaderboardFailure(game, error);
       gpRenderGameLeaderboard(game, modal);
+      gpRenderGameAdminScores(game, modal);
     });
 }
 
@@ -6393,7 +6537,7 @@ async function gpLoadGameOwnerTools(game = gpActiveGame, modal = document.getEle
       name: targetName,
     });
     if (
-      game !== gpActiveGame ||
+      game !== gpCurrentOwnerGame(modal) ||
       gpNormalizeGamePlayerName(targetNameInput?.value) !== targetName
     ) {
       return false;
@@ -6406,31 +6550,12 @@ async function gpLoadGameOwnerTools(game = gpActiveGame, modal = document.getEle
     }
     gpGameOwnerScoreTarget = targetName ? `${game}:${targetName.toLowerCase()}` : null;
     if (scoreSave) scoreSave.disabled = !targetName;
-    if (bansList) {
-      bansList.replaceChildren();
-      const bans = Array.isArray(data?.bans) ? data.bans : [];
-      if (!bans.length) {
-        const empty = document.createElement("li");
-        empty.className = "gp-leaderboard-empty";
-        empty.textContent = "Geen spelers geblokkeerd.";
-        bansList.appendChild(empty);
-      } else {
-        bans.forEach((ban) => {
-          const name = gpNormalizeGamePlayerName(ban?.name);
-          if (!name) return;
-          const row = document.createElement("li");
-          row.className = "gp-game-admin-ban";
-          const label = document.createElement("span");
-          label.textContent = name;
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = "Deblokkeren";
-          button.dataset.gpUnbanPlayer = name;
-          row.append(label, button);
-          bansList.appendChild(row);
-        });
-      }
-    }
+    gpGameOwnerBans = (Array.isArray(data?.bans) ? data.bans : [])
+      .map((ban) => ({ name: gpNormalizeGamePlayerName(ban?.name) }))
+      .filter((ban) => ban.name)
+      .sort((a, b) => a.name.localeCompare(b.name, "nl"));
+    gpRenderGameAdminBans(modal);
+    gpRenderGameAdminScores(game, modal);
     if (status) {
       status.textContent = targetName
         ? `Score van ${targetName} klaar om aan te passen.`
@@ -6535,7 +6660,7 @@ async function gpSaveGameOwnerScore(modal = document.getElementById(GP_MOD_ID)) 
     nameInput?.focus();
     return;
   }
-  if (gpGameOwnerScoreTarget !== `${gpActiveGame}:${name.toLowerCase()}`) {
+  if (gpGameOwnerScoreTarget !== `${gpCurrentOwnerGame(modal)}:${name.toLowerCase()}`) {
     if (status) status.textContent = "Druk op Enter om eerst de score van deze speler te laden.";
     nameInput?.focus();
     return;
@@ -6549,7 +6674,7 @@ async function gpSaveGameOwnerScore(modal = document.getElementById(GP_MOD_ID)) 
     !Number.isSafeInteger(score) ||
     score < 0 ||
     score > 1000000000 ||
-    (gpActiveGame === "memory" && score === 0)
+    (gpCurrentOwnerGame(modal) === "memory" && score === 0)
   ) {
     if (status) status.textContent = "De score is ongeldig.";
     return;
@@ -6557,12 +6682,12 @@ async function gpSaveGameOwnerScore(modal = document.getElementById(GP_MOD_ID)) 
   if (status) status.textContent = "Score opslaan…";
   try {
     await gpGameLeaderboardRequest("minigame-owner-score-set", {
-      game: gpActiveGame,
+      game: gpCurrentOwnerGame(modal),
       name,
       score,
     });
-    gpLoadGameLeaderboard(gpActiveGame, modal);
-    if (await gpLoadGameOwnerTools(gpActiveGame, modal) && status)
+    gpLoadGameLeaderboard(gpCurrentOwnerGame(modal), modal);
+    if (await gpLoadGameOwnerTools(gpCurrentOwnerGame(modal), modal) && status)
       status.textContent = `De score van ${name} is bijgewerkt.`;
   } catch (error) {
     if (status) status.textContent = error.message || "Je score aanpassen is niet gelukt.";
@@ -6583,7 +6708,7 @@ async function gpBanGamePlayer(modal = document.getElementById(GP_MOD_ID)) {
     await gpGameLeaderboardRequest("minigame-owner-ban-player", { name });
     if (input) input.value = "";
     gpLoadGameLeaderboard(gpActiveGame, modal);
-    if (await gpLoadGameOwnerTools(gpActiveGame, modal) && status)
+    if (await gpLoadGameOwnerTools(gpCurrentOwnerGame(modal), modal) && status)
       status.textContent = `${name} is geblokkeerd voor alle minigames.`;
   } catch (error) {
     if (status) status.textContent = error.message || "Speler blokkeren is niet gelukt.";
