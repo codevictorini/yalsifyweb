@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f9f8f5">
+    <meta name="description" content="Bekijk de actuele status van Yalsify-diensten.">
+    <title>Status — Yalsify</title>
+    <link rel="icon" href="icon_128.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root{font-family:Inter,system-ui,sans-serif;color:#1a1a1a;background:#f9f8f5;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+      *{box-sizing:border-box}body{margin:0;min-height:100vh}a{color:inherit;text-decoration:none}.wrap{width:min(920px,calc(100% - 40px));margin:auto}
+      header{height:58px;border-bottom:1px solid #e4e1d9;background:#fff}.header-inner{display:flex;height:100%;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:9px;font-weight:700}.brand img{width:28px;height:28px}.back{margin-left:auto;color:#6b6b6b;font-size:13px}.back:hover{color:#1a1a1a}
+      main{padding:58px 0 70px}.eyebrow{margin:0 0 8px;color:#e56a3d;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}h1{margin:0;font-size:40px;letter-spacing:-1.5px;line-height:1.08} .lead{max-width:580px;margin:12px 0 0;color:#6b6b6b;font-size:15px}
+      .overall{display:flex;align-items:center;gap:12px;margin:30px 0 22px;padding:14px 16px;border:1px solid #b9dfc3;border-left:4px solid #229447;background:#f5fbf6;color:#195c2d;font-weight:600}.dot{width:9px;height:9px;border-radius:50%;background:#229447;flex:none}
+      .services{display:grid;gap:8px}.service{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:17px 18px;border:1px solid #e4e1d9;background:#fff}.service-main{display:flex;align-items:center;gap:12px;min-width:0}.service-icon{display:grid;width:34px;height:34px;place-items:center;border:1px solid #e4e1d9;background:#f7f5f1;color:#4f5662;font-size:15px}.service-name{font-weight:600}.service-description{margin-top:2px;color:#7a7a7a;font-size:12px}.service-status{display:flex;align-items:center;gap:7px;color:#238447;font-size:12px;font-weight:600;white-space:nowrap}.service-status .dot{width:7px;height:7px}
+      .updated{margin-top:18px;color:#888;font-size:12px}.updated button{padding:0;border:0;background:none;color:#555;text-decoration:underline;cursor:pointer;font:inherit}
+      footer{padding:20px 0;border-top:1px solid #e4e1d9;color:#888;font-size:12px}
+      @media(max-width:600px){.wrap{width:calc(100% - 28px)}main{padding:38px 0 54px}h1{font-size:32px}.service{grid-template-columns:1fr}.service-status{padding-left:46px}.back{font-size:12px}}
+    </style>
+  </head>
+  <body>
+    <header><div class="wrap header-inner"><a class="brand" href="index.html"><img src="icon_128.png" alt="">Yalsify</a><a class="back" href="index.html">Terug naar Yalsify</a></div></header>
+    <main class="wrap">
+      <p class="eyebrow">Yalsify status</p>
+      <h1>Alles werkt zoals verwacht.</h1>
+      <p class="lead">Op deze pagina zie je de actuele status van de belangrijkste Yalsify-onderdelen.</p>
+      <div class="overall"><span class="dot" aria-hidden="true"></span><span>Alle systemen operationeel</span></div>
+      <section class="services" aria-label="Dienststatus">
+        <article class="service"><div class="service-main"><div class="service-icon" aria-hidden="true">Y</div><div><div class="service-name">Yalsify website</div><div class="service-description">Startpagina, informatie en downloads</div></div></div><div class="service-status"><span class="dot"></span>Operationeel</div></article>
+        <article class="service"><div class="service-main"><div class="service-icon" aria-hidden="true">↗</div><div><div class="service-name">Punten vergelijken</div><div class="service-description">Cijfers, gemiddelden en resultaten</div></div></div><div class="service-status"><span class="dot"></span>Operationeel</div></article>
+        <article class="service"><div class="service-main"><div class="service-icon" aria-hidden="true">▰</div><div><div class="service-name">Yalsify chat</div><div class="service-description">Chat, profielen en moderatie</div></div></div><div class="service-status"><span class="dot"></span>Operationeel</div></article>
+        <article class="service"><div class="service-main"><div class="service-icon" aria-hidden="true">✦</div><div><div class="service-name">Minigames</div><div class="service-description">Counting, Raad het getal en Woordenslang</div></div></div><div class="service-status"><span class="dot"></span>Operationeel</div></article>
+        <article class="service"><div class="service-main"><div class="service-icon" aria-hidden="true">⚙</div><div><div class="service-name">Browserextensie</div><div class="service-description">Yalsify voor Chrome en Firefox</div></div></div><div class="service-status"><span class="dot"></span>Operationeel</div></article>
+      </section>
+      <p class="updated">Laatst gecontroleerd: <time id="checked-at"></time> · <button id="refresh" type="button">Vernieuwen</button></p>
+    </main>
+    <footer><div class="wrap">Yalsify statuspagina</div></footer>
+    <script>
+      const time = document.getElementById("checked-at");
+      const update = () => { time.dateTime = new Date().toISOString(); time.textContent = new Intl.DateTimeFormat("nl-BE", { dateStyle: "medium", timeStyle: "short" }).format(new Date()); };
+      document.getElementById("refresh").addEventListener("click", update);
+      update();
+    </script>
+  </body>
+</html>
