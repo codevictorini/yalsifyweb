@@ -148,35 +148,9 @@
     <script>if (window.parent !== window) document.documentElement.classList.add("framed");</script>
   </head>
   <body>
-    <main class="chat-bootstrap" id="chat-bootstrap">
-      <img src="icon_128.png" width="44" height="44" alt="">
-      <h1>Yalsify-chat</h1>
-      <p id="chat-bootstrap-status" role="status">Chat laden…</p>
-      <button id="chat-bootstrap-retry" type="button" hidden>Open chat</button>
+    <main class="maintenance" aria-labelledby="maintenance-title">
+      <section class="maintenance-card"><div class="maintenance-art"><img src="rossi-avatar.png" alt="Rossi"></div><div class="maintenance-copy"><p class="eyebrow">Tijdelijk onderhoud</p><h1 id="maintenance-title">De chat is even offline</h1><p>Victorini, ook bekend als Victor, werkt momenteel aan de chat om bugs op te lossen en de ervaring te verbeteren.</p><p>Kom later opnieuw terug. Rossi houdt hier ondertussen de wacht.</p><p class="maintenance-note">Bedankt voor je geduld.</p></div></section>
     </main>
     <script>if (!/^#(chat|view-[a-z-]+)$/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#chat");</script>
-    <script src="extension-runtime.js" defer></script>
-    <script src="emoji-data.js" defer></script>
-    <script src="service-worker.js" defer></script>
-    <script src="chat.js?v=20261211a" defer></script>
-    <script src="chat-launcher.js" defer></script>
-    <script>
-      (() => {
-        const button = document.getElementById("chat-bootstrap-retry");
-        const status = document.getElementById("chat-bootstrap-status");
-        button.addEventListener("click", () => window.ggOpenGridGradesChat?.({ view: "chat" }));
-        let wasOpen = false;
-        setInterval(() => {
-          const modal = document.getElementById("gg-gridgrades-chat");
-          const gate = document.getElementById("gg-gridgrades-name");
-          const visible = (el) => Boolean(el) && getComputedStyle(el).display !== "none";
-          const open = visible(modal) || visible(gate);
-          button.hidden = open;
-          status.textContent = open ? "" : "De chat is gesloten.";
-          if (wasOpen && !open && history.length > 1) history.back();
-          wasOpen = open;
-        }, 300);
-      })();
-    </script>
   </body>
 </html>
