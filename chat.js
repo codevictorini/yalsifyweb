@@ -13,7 +13,7 @@
   const CHAT_ROOM = "algemeen";
   const MOD_ROOM = "mod";
   const CHAT_MODAL_ID = "gg-gridgrades-chat";
-  const CHAT_MAINTENANCE_MODE = false;
+  const CHAT_MAINTENANCE_MODE = true;
   const COUNTING_MODAL_ID = "gg-gridgrades-counting";
   const WORD_SNAKE_MODAL_ID = "gg-gridgrades-word-snake";
   const NAME_MODAL_ID = "gg-gridgrades-name";
@@ -7984,7 +7984,7 @@
       const style = document.createElement("style");
       style.id = styleId;
       style.textContent = `
-        #${id}{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:24px;background:#f8f6f2;color:#202938;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+        #${id}{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:100vh;padding:24px;background:#f8f6f2;color:#202938;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
         #${id} .gg-maintenance-card{display:grid;width:min(760px,100%);grid-template-columns:220px minmax(0,1fr);align-items:center;gap:32px;padding:34px;border:1px solid #e4ddd2;background:#fff;box-shadow:0 12px 36px rgba(32,41,56,.14)}
         #${id} .gg-maintenance-art{display:grid;place-items:center;min-height:220px;background:#2b3038}
         #${id} img{width:175px;height:175px;object-fit:contain}
@@ -8008,6 +8008,8 @@
 
   window.ggOpenGridGradesChat = (options = {}) => {
     if (CHAT_MAINTENANCE_MODE) {
+      document.getElementById(CHAT_MODAL_ID)?.remove();
+      document.getElementById(NAME_MODAL_ID)?.remove();
       showChatMaintenance();
       return;
     }
