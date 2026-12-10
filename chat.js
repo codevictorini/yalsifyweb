@@ -1476,6 +1476,54 @@
       .gg-chat-typing-dots i:nth-child(3) { animation-delay:.3s; }
       @keyframes gg-typing-bounce { 0%,60%,100% { opacity:.3; } 30% { opacity:1; } }
       @media (prefers-reduced-motion:reduce) { .gg-chat-typing-dots i { animation:none;opacity:.7; } }
+
+      /* Ownerbeheer: rustige, zakelijke dashboardindeling. */
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-card { border:1px solid #dfe3e8;border-radius:8px;box-shadow:0 12px 36px rgba(16,24,40,.18); }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-head { border-bottom:1px solid #dfe3e8;background:#fff; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-nav { gap:3px;padding:18px 12px;background:#f7f8fa;border-right:1px solid #e1e5ea; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-brand { padding:2px 10px 20px;font-size:.88rem;letter-spacing:.01em; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-brand svg { width:24px; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-group { padding:18px 10px 6px;color:#7a8492;font-size:.61rem; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-nav-item { min-height:34px;padding:0 10px;border-radius:5px;color:#4b5563;font-size:.78rem; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-nav-item:hover { background:#e9edf2;color:#1f2937; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-nav-item.on { background:#e8f0ff;color:#2457a6;box-shadow:inset 3px 0 #3478d4;font-weight:700; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-nav-back .gg-chat-admin-nav-item { color:#697586; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-body { padding:24px 28px 30px;background:#fbfcfd; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-panel { gap:18px;max-width:880px;margin:0 auto; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-actions { grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;padding:0;border:0;background:transparent; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-actions .gg-chat-mod { min-height:36px;border:1px solid #d7dde5;background:#fff;color:#344054;box-shadow:0 1px 2px rgba(16,24,40,.04); }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-actions .gg-chat-mod:hover { border-color:#9bb7dc;background:#f5f8fc; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-section,
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-user-directory { padding:18px;background:#fff;border:1px solid #e0e5eb;border-radius:7px; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-user-directory-head { display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:4px; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-user-directory h3 { font-size:.94rem;letter-spacing:-.01em; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-summary { gap:8px; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-summary div { padding:12px 13px;border-radius:6px;background:#f8fafc; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-summary b { font-size:1.25rem; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-filters { gap:5px; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-filter { height:30px;padding:0 10px;border-width:1px;border-radius:5px;color:#667085;font-size:.73rem; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-filter.on { border-color:#3478d4;background:#eef5ff;color:#2457a6; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-row { border-bottom:1px solid #edf0f3; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-row:hover,
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-row.open { background:#f8fafc; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-row.open { box-shadow:inset 3px 0 #3478d4; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-row .gg-chat-owner-actions { padding:8px 8px 14px 56px; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-owner-search { border-radius:5px;border-color:#d5dbe3; }
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-head { background:#202833;border-color:#3a4655; }
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-body { background:#171e27; }
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-admin-nav { background:#202833;border-color:#3a4655; }
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-admin-nav-item { color:#c5ceda; }
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-admin-nav-item:hover { background:#2b3542; }
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-admin-nav-item.on { background:#263c59;color:#b9d5ff; }
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-admin-section,
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-user-directory,
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-admin-actions .gg-chat-mod { border-color:#3a4655;background:#202833;color:#d7dee8; }
+      #${CHAT_MODAL_ID}[data-theme="dark"][data-admin-nav="1"] .gg-chat-owner-summary div { background:#1b2530; }
+      @media(max-width:700px) {
+        #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-body { padding:14px; }
+        #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-nav { padding:7px 8px; }
+        #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      }
     `;
     document.head.appendChild(style);
 
