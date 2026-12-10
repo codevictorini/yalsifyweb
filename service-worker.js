@@ -735,67 +735,6 @@ async function chatHandleRequest(message) {
       body: { p_number: message.number },
     });
   }
-  if (message.action === "guess-number-state") {
-    return chatFetch("/rest/v1/rpc/chat_guess_number_state", {
-      method: "POST",
-      session,
-      body: {},
-    });
-  }
-  if (message.action === "guess-number-submit") {
-    if (!Number.isSafeInteger(message.number) || message.number < 1 || message.number > 100) {
-      throw new Error("Vul een geldig heel getal van 1 tot 100 in.");
-    }
-    return chatFetch("/rest/v1/rpc/chat_guess_number_submit", {
-      method: "POST",
-      session,
-      body: { p_number: message.number },
-    });
-  }
-  if (message.action === "guess-number-messages") {
-    const rows = await chatFetch("/rest/v1/rpc/chat_guess_number_messages", {
-      method: "POST",
-      session,
-      body: {},
-    });
-    const listed = Array.isArray(rows)
-      ? rows.reverse().map((row) => ({
-          ...row,
-          avatar_url:
-            typeof row.avatar_path === "string" && row.avatar_path
-              ? chatPublicStorageUrl("yalsify-chat-avatars", row.avatar_path)
-              : "",
-        }))
-      : [];
-    // Geblokkeerde berichten zijn alleen voor moderators zichtbaar; anderen krijgen een fout (genegeerd).
-    try {
-      const pending = await chatFetch("/rest/v1/rpc/chat_list_pending_blocked_messages", {
-        method: "POST",
-        session,
-        body: { p_room: room },
-      });
-      if (Array.isArray(pending) && pending.length) {
-        pending.forEach((item) => {
-          listed.push({
-            id: `blocked-${item.id}`,
-            blocked_pending: true,
-            attempt_id: item.id,
-            room: item.room,
-            nickname: item.nickname,
-            content: item.content,
-            matched_word: item.matched_word,
-            user_id: item.user_id,
-            created_at: item.created_at,
-          });
-        });
-        listed.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-      }
-    } catch (_error) {
-      /* geen moderator */
-    }
-    return listed;
-  }
-
   if (message.action === "allow-blocked-message") {
     const attemptId = Number(message.attemptId);
     if (!Number.isInteger(attemptId) || attemptId <= 0) {
