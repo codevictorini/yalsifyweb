@@ -1263,7 +1263,7 @@
       #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-admin-nav { display:flex;grid-column:1;grid-row:2;flex-direction:column;gap:2px;min-height:0;overflow:auto;padding:14px 12px;border-right:1px solid var(--chat-line);background:var(--chat-surface); }
       #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-body { grid-column:2;grid-row:2;min-height:0;overflow:auto; }
       #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-card { width:min(1120px,calc(100vw - 40px)) !important;height:min(820px,calc(100vh - 40px)) !important;max-height:none !important; }
-      #${CHAT_MODAL_ID}[data-admin-nav="1"] :is(#gg-chat-owner-back,#gg-chat-logs-back,#gg-chat-bans-back,#gg-chat-blocked-words-back,#gg-chat-roles-back,#gg-chat-mutes-back,#gg-chat-owner-themes-back,.gg-chat-admin-actions) { display:none !important; }
+      #${CHAT_MODAL_ID}[data-admin-nav="1"] :is(#gg-chat-owner-back,#gg-chat-logs-back,#gg-chat-bans-back,#gg-chat-blocked-words-back,#gg-chat-roles-back,#gg-chat-mutes-back,#gg-chat-owner-themes-back) { display:none !important; }
       #${CHAT_MODAL_ID}[data-admin-nav="1"] #gg-chat-userbar { display:none !important; }
       #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-body .gg-chat-button { border-color:#ff520e;background:#ff520e; }
       #${CHAT_MODAL_ID}[data-admin-nav="1"] .gg-chat-body .gg-chat-button:hover:not(:disabled) { border-color:#e04500;background:#e04500; }
@@ -1665,6 +1665,8 @@
                 <button class="gg-chat-mod" id="gg-chat-owner-back" type="button">Terug naar chat</button>
               </div>
               <nav class="gg-chat-admin-actions" aria-label="Beheertools">
+                <button class="gg-chat-mod" id="gg-chat-owner-refresh" type="button">Vernieuwen</button>
+                <button class="gg-chat-mod" id="gg-chat-owner-export" type="button">Gebruikers exporteren</button>
                 <button class="gg-chat-mod" id="gg-chat-open-roles" type="button">Rollen beheren</button>
                 <button class="gg-chat-mod" id="gg-chat-open-mutes" type="button">Gebruikers dempen</button>
                 <button class="gg-chat-mod" id="gg-chat-open-themes" type="button">Thema-bibliotheek</button>
@@ -2002,6 +2004,19 @@
       modal.querySelector("#gg-chat-theme-reset").addEventListener("click", resetOwnerThemeForm);
       modal.querySelector("#gg-chat-theme-list").addEventListener("click", handleOwnerThemeAction);
     modal.querySelector("#gg-chat-owner-search").addEventListener("input", filterOwnerUsers);
+    modal.querySelector("#gg-chat-owner-refresh").addEventListener("click", async () => {
+      const button = modal.querySelector("#gg-chat-owner-refresh");
+      button.disabled = true;
+      try {
+        await loadOwnerUsers();
+        if (document.getElementById("gg-chat-owner-panel")?.dataset.adminTab === "day") {
+          await loadDayOverview();
+        }
+      } finally {
+        button.disabled = false;
+      }
+    });
+    modal.querySelector("#gg-chat-owner-export").addEventListener("click", exportOwnerUsers);
     modal.querySelector("#gg-chat-bot-profile-list").addEventListener("submit", saveBotProfile);
     modal.querySelector("#gg-chat-open-mutes").addEventListener("click", openOwnerMutes);
     modal.querySelector("#gg-chat-mutes-back").addEventListener("click", closeOwnerMutes);
@@ -7058,6 +7073,31 @@
       document.getElementById("gg-chat-owner-status").textContent =
         `${visibleCount} van ${rows.length} gebruikers weergegeven.`;
     }
+  }
+
+  function exportOwnerUsers() {
+    if (!ownerUsers.length) return;
+    const escape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const rows = [
+      ["E-mailadres", "Chatnaam", "Rol", "Geband", "Naam wijzigen", "Status wijzigen", "Avatar wijzigen"],
+      ...ownerUsers.map((user) => [
+        user.email,
+        user.nickname === "—" ? "" : user.nickname,
+        user.role,
+        user.is_banned ? "Ja" : "Nee",
+        user.can_change_name === false ? "Nee" : "Ja",
+        user.can_set_status === false ? "Nee" : "Ja",
+        user.can_set_avatar === false ? "Nee" : "Ja",
+      ]),
+    ];
+    const blob = new Blob(["\\ufeff" + rows.map((row) => row.map(escape).join(";")).join("\\r\\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `yalsify-gebruikers-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setStatus("gg-chat-owner-status", `${ownerUsers.length} gebruikers geëxporteerd.`);
   }
 
   function renderOwnerRoomTools(roles) {
