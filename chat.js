@@ -28,8 +28,6 @@
   let typingTimer = null;
   let lastTypingSent = 0;
   let typingUnavailable = false;
-  let countingPollTimer = null;
-  let countingRefreshBusy = false;
   let wordSnakePollTimer = null;
   let wordSnakeRefreshBusy = false;
   let presenceTimer = null;
@@ -68,7 +66,6 @@
   let isBanned = false;
   let isOwner = false;
   let currentRoom = CHAT_ROOM;
-  let countingSubmitting = false;
   let wordSnakeSubmitting = false;
   let logsRequested = false;
   let chatTheme = "light";
@@ -1503,7 +1500,6 @@
               <span>Spelletjes</span>
             </summary>
             <div class="gg-chat-topbar-menu-panel" aria-label="Spelletjes">
-              <button class="gg-chat-mod" id="gg-chat-counting-open" type="button">🔢 Counting</button>
               <button class="gg-chat-mod" id="gg-chat-word-snake-open" type="button">🔤 Woordenslang</button>
             </div>
           </details>
@@ -1978,8 +1974,6 @@
     });
     modal.querySelector("#gg-chat-logout").addEventListener("click", logout);
     modal.querySelector("#gg-chat-block-logout").addEventListener("click", logout);
-    modal.querySelector("#gg-chat-counting-open").addEventListener("click", openCounting);
-    countingModal.querySelector("#gg-counting-form").addEventListener("submit", submitCounting);
     modal.querySelector("#gg-chat-word-snake-open").addEventListener("click", openWordSnake);
     wordSnakeModal.querySelector("#gg-word-snake-form").addEventListener("submit", submitWordSnake);
     modal.querySelector("#gg-chat-open-my-profile").addEventListener("click", () => {
@@ -1995,8 +1989,6 @@
       updateConnectionControls();
       if (joined) {
         connect();
-        // Als naar counting-ruimte geswitcht, open meteen de counting-modal
-        if (currentRoom === COUNTING_ROOM) openCounting();
       }
     });
     modal.querySelector("#gg-chat-owner-back").addEventListener("click", closeOwnerSettings);
@@ -2135,7 +2127,6 @@
     });
     document.body.appendChild(modal);
     document.body.appendChild(nameModal);
-    document.body.appendChild(countingModal);
     document.body.appendChild(wordSnakeModal);
     const presence = modal.querySelector("#gg-chat-presence");
     presence.addEventListener("mouseenter", () => void refreshPresenceUsers());
@@ -3754,10 +3745,6 @@
     // Zorg altijd dat 'Algemeen' bovenaan staat
     const hasAlgemeen = base.some((r) => r.room_id === CHAT_ROOM);
     chatRooms = hasAlgemeen ? base : [{ room_id: CHAT_ROOM, name: "Algemeen" }, ...base];
-    // Voeg Counting toe als aparte chatruimte (altijd zichtbaar voor ingelogden)
-    if (!chatRooms.some((r) => r.room_id === COUNTING_ROOM)) {
-      chatRooms.push({ room_id: COUNTING_ROOM, name: "🔢 Counting" });
-    }
     const select = document.getElementById("gg-chat-room");
     if (!select) return;
     select.replaceChildren();

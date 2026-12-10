@@ -1781,7 +1781,11 @@ async function chatHandleRequest(message) {
         await chatFetch("/rest/v1/rpc/chat_save_blocked_message", {
           method: "POST",
           session,
-          body: { p_room: room, p_content: content, p_reply_to_message_id: replyToMessageId },
+          body: {
+            p_room: room,
+            p_content: content,
+            p_reply_to_message_id: replyToMessageId,
+          },
         });
       } catch (_error) {
         /* melding blijft zonder tekst */
