@@ -13,7 +13,7 @@
   const CHAT_ROOM = "algemeen";
   const MOD_ROOM = "mod";
   const CHAT_MODAL_ID = "gg-gridgrades-chat";
-  let chatMaintenanceEnabled = true;
+  let chatMaintenanceEnabled = false;
   const COUNTING_MODAL_ID = "gg-gridgrades-counting";
   const WORD_SNAKE_MODAL_ID = "gg-gridgrades-word-snake";
   const NAME_MODAL_ID = "gg-gridgrades-name";
