@@ -13,7 +13,7 @@
   const CHAT_ROOM = "algemeen";
   const MOD_ROOM = "mod";
   const CHAT_MODAL_ID = "gg-gridgrades-chat";
-  const CHAT_MAINTENANCE_MODE = true;
+  let chatMaintenanceEnabled = true;
   const COUNTING_MODAL_ID = "gg-gridgrades-counting";
   const WORD_SNAKE_MODAL_ID = "gg-gridgrades-word-snake";
   const NAME_MODAL_ID = "gg-gridgrades-name";
@@ -7993,6 +7993,10 @@
         #${id} h1{margin:0 0 12px;font-size:clamp(28px,4vw,40px);line-height:1.08}
         #${id} p{margin:0 0 12px;color:#687386;font-size:14px;line-height:1.65}
         #${id} .gg-maintenance-note{margin-top:20px;padding-top:13px;border-top:1px solid #e4ddd2;font-size:12px}
+        #${id} .gg-maintenance-countdown{display:flex;gap:8px;margin-top:18px}
+        #${id} .gg-maintenance-time{min-width:62px;padding:9px 10px;border:1px solid #e4ddd2;background:#faf9f7;text-align:center}
+        #${id} .gg-maintenance-time strong{display:block;color:#202938;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+        #${id} .gg-maintenance-time span{color:#687386;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
         @media(max-width:640px){#${id}{padding:16px}#${id} .gg-maintenance-card{grid-template-columns:1fr;gap:20px;padding:22px}#${id} .gg-maintenance-art{min-height:170px}#${id} img{width:140px;height:140px}}
       `;
       document.head.appendChild(style);
@@ -8002,12 +8006,30 @@
     const avatar = globalThis.chrome?.runtime?.getURL
       ? chrome.runtime.getURL("rossi-avatar.png")
       : "rossi-avatar.png";
-    overlay.innerHTML = `<section class="gg-maintenance-card" role="status" aria-live="polite"><div class="gg-maintenance-art"><img src="${avatar}" alt="Rossi"></div><div class="gg-maintenance-copy"><p class="gg-maintenance-eyebrow">Tijdelijk onderhoud</p><h1>De chat is even offline</h1><p>Victorini, ook bekend als Victor, werkt momenteel aan de chat om bugs op te lossen en de ervaring te verbeteren.</p><p>Kom later opnieuw terug. Rossi houdt hier ondertussen de wacht.</p><p class="gg-maintenance-note">Bedankt voor je geduld.</p></div></section>`;
+    overlay.innerHTML = `<section class="gg-maintenance-card" role="status" aria-live="polite"><div class="gg-maintenance-art"><img src="${avatar}" alt="Rossi"></div><div class="gg-maintenance-copy"><p class="gg-maintenance-eyebrow">Tijdelijk onderhoud</p><h1>De chat is even offline</h1><p>Victorini, ook bekend als Victor, werkt momenteel aan de chat om bugs op te lossen en de ervaring te verbeteren.</p><p>Kom later opnieuw terug. Rossi houdt hier ondertussen de wacht.</p><div class="gg-maintenance-countdown" aria-label="Tijd tot de chat opnieuw opent"><div class="gg-maintenance-time"><strong data-countdown="hours">00</strong><span>uur</span></div><div class="gg-maintenance-time"><strong data-countdown="minutes">00</strong><span>min</span></div><div class="gg-maintenance-time"><strong data-countdown="seconds">00</strong><span>sec</span></div></div><p class="gg-maintenance-note">Chat opent automatisch om 14:00.</p></div></section>`;
     document.body.appendChild(overlay);
+    const target = new Date();
+    target.setHours(14, 0, 0, 0);
+    if (target <= new Date()) target.setDate(target.getDate() + 1);
+    const timer = setInterval(() => {
+      const remaining = target.getTime() - Date.now();
+      if (remaining <= 0) {
+        clearInterval(timer);
+        chatMaintenanceEnabled = false;
+        overlay.remove();
+        window.ggOpenGridGradesChat({ view: "chat" });
+        return;
+      }
+      const total = Math.floor(remaining / 1000);
+      overlay.querySelector('[data-countdown="hours"]').textContent = String(Math.floor(total / 3600)).padStart(2, "0");
+      overlay.querySelector('[data-countdown="minutes"]').textContent = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+      overlay.querySelector('[data-countdown="seconds"]').textContent = String(total % 60).padStart(2, "0");
+    }, 1000);
+    timer.unref?.();
   }
 
   window.ggOpenGridGradesChat = (options = {}) => {
-    if (CHAT_MAINTENANCE_MODE) {
+    if (chatMaintenanceEnabled) {
       document.getElementById(CHAT_MODAL_ID)?.remove();
       document.getElementById(NAME_MODAL_ID)?.remove();
       showChatMaintenance();
