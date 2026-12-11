@@ -7632,8 +7632,10 @@
     joined = false;
     connected = false;
     const modal = document.getElementById(CHAT_MODAL_ID);
-    modal?.classList.remove("open", "fullscreen");
-    document.getElementById(NAME_MODAL_ID)?.classList.remove("open");
+    modal?.remove();
+    document.getElementById(NAME_MODAL_ID)?.remove();
+    document.getElementById(COUNTING_MODAL_ID)?.remove();
+    document.getElementById(WORD_SNAKE_MODAL_ID)?.remove();
     updateConnectionControls();
     setChatSettingsOpen(false);
     updateFullscreenButton();
