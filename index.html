@@ -3,107 +3,72 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f9f8f5">
-    <meta name="description" content="Yalsify — tools voor Smartschool.">
+    <meta name="theme-color" content="#f6f3eb">
+    <meta name="description" content="Yalsify — tools voor Smartschool. Punten, planning, studiehulp en meer, rechtstreeks in je browser.">
     <title>Yalsify</title>
     <link rel="icon" href="icon_128.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
       :root {
-        --bg:      #f9f8f5;
-        --surface: #ffffff;
-        --border:  #e4e1d9;
-        --text:    #1a1a1a;
-        --muted:   #6b6b6b;
-        --accent:  #2563eb;
-        --accent-h:#1d4ed8;
-        --red:     #dc2626;
-        --green:   #16a34a;
-        font-family: "Inter", system-ui, sans-serif;
-        color: var(--text);
-        background: var(--bg);
+        color-scheme: light;
+        --page:   #f6f3eb;
+        --panel:  #fffdf8;
+        --line:   #ded8cb;
+        --ink:    #263246;
+        --muted:  #6e6c63;
+        --blue:   #315fbd;
+        --blue-d: #274e9e;
+        --orange: #d9684a;
+        --orange-d:#c25a3e;
+        --green:  #3f7d54;
+        --red:    #c24437;
+        font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--page);
         font-size: 14px;
-        line-height: 1.5;
+        line-height: 1.55;
         -webkit-font-smoothing: antialiased;
       }
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-      body { min-height: 100vh; background: var(--bg); }
+      body { min-height: 100vh; background: var(--page); }
       a { color: inherit; text-decoration: none; }
       button { font: inherit; cursor: pointer; }
-      button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      button:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
       [hidden] { display: none !important; }
 
-      /* ── LAYOUT ── */
-      .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+      .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
 
-      /* ── HEADER ── */
-      #yalsify-header {
-        border-bottom: 1px solid #e4e1d9;
-        background: #ffffff;
-        position: sticky;
-        top: 0;
-        z-index: 10;
+      /* ── HERO ── */
+      .hero { padding: 56px 0 8px; }
+      .hero .eyebrow {
+        margin-bottom: 10px;
+        color: var(--orange);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
       }
-      #yalsify-header .header-inner {
-        display: flex;
-        align-items: center;
-        height: 56px;
-        gap: 24px;
-      }
-      #yalsify-header .logo {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        font-weight: 600;
-        font-size: 15px;
-        letter-spacing: -.2px;
-        color: #1a1a1a;
-        flex-shrink: 0;
-        text-decoration: none;
-        border: none;
-        background: none;
-      }
-      #yalsify-header .logo img { width: 28px; height: 28px; }
-      #yalsify-header nav {
-        display: flex;
-        align-items: center;
-        gap: 2px;
-        margin-left: auto;
-      }
-      #yalsify-header nav a,
-      #yalsify-header nav button {
-        all: unset;
-        display: inline-flex;
-        align-items: center;
-        height: 34px;
-        padding: 0 10px;
-        border-radius: 6px;
-        background: #ffffff;
-        color: #6b6b6b;
-        font-size: 13px;
+      .hero h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 46px;
         font-weight: 500;
-        font-family: "Inter", system-ui, sans-serif;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: background .12s, color .12s;
-        box-sizing: border-box;
+        letter-spacing: -.03em;
+        line-height: 1.08;
+        max-width: 640px;
       }
-      #yalsify-header nav a:hover,
-      #yalsify-header nav button:hover {
-        background: #f0ede8;
-        color: #1a1a1a;
+      .hero .intro {
+        max-width: 620px;
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.7;
       }
-      #yalsify-header nav .btn-chat {
-        background: #2563eb;
-        color: #ffffff;
-        font-weight: 600;
-        margin-left: 6px;
-      }
-      #yalsify-header nav .btn-chat:hover {
-        background: #1d4ed8;
-        color: #ffffff;
+      .hero-rule {
+        margin: 30px 0 26px;
+        border: 0;
+        border-top: 1px solid var(--line);
       }
 
       /* ── PUNTEN BALK ── */
@@ -111,78 +76,83 @@
         display: flex;
         align-items: center;
         gap: 20px;
-        padding: 12px 16px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        margin: 24px 0 20px;
+        padding: 18px 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--orange);
+        border-radius: 3px;
+        margin-bottom: 34px;
       }
       .grade-bar-info { flex: 1; min-width: 0; }
-      .grade-bar-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+      .grade-bar-label { font-size: 10px; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 3px; }
       .grade-bar-status { font-size: 13px; color: var(--muted); }
-      .grade-bar-score { font-size: 28px; font-weight: 600; letter-spacing: -.5px; color: var(--text); min-width: 60px; text-align: right; }
-      .grade-bar-score small { font-size: 13px; font-weight: 400; color: var(--muted); display: block; text-align: right; }
+      .grade-bar-score { font-family: Georgia, serif; font-size: 34px; font-weight: 500; letter-spacing: -.02em; color: var(--ink); min-width: 64px; text-align: right; line-height: 1; }
+      .grade-bar-score small { font-family: "Inter", system-ui, sans-serif; font-size: 12px; font-weight: 400; color: var(--muted); display: block; text-align: right; margin-top: 4px; }
       .btn {
         display: inline-flex;
         align-items: center;
-        height: 34px;
+        min-height: 40px;
         padding: 0 14px;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--text);
-        font-size: 13px;
-        font-weight: 500;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
         white-space: nowrap;
-        transition: border-color .12s, background .12s;
+        transition: border-color .14s, background .14s, color .14s;
         flex-shrink: 0;
       }
-      .btn:hover { border-color: #c8c4bc; background: #f5f3ef; }
-      .btn-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
-      .btn-primary:hover { border-color: var(--accent-h); background: var(--accent-h); }
+      .btn:hover { border-color: #c8c0b0; background: #f4f0e6; }
+      .btn-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+      .btn-primary:hover { border-color: var(--blue-d); background: var(--blue-d); }
+
+      /* ── SECTIES ── */
+      .section-title {
+        font-family: Georgia, serif;
+        font-size: 22px;
+        font-weight: 500;
+        letter-spacing: -.02em;
+        margin-bottom: 4px;
+      }
+      .section-sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
 
       /* ── TOOLS GRID ── */
-      .section-title {
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: .05em;
-        margin-bottom: 10px;
-      }
       .tools {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        margin-bottom: 32px;
+        gap: 12px;
+        margin-bottom: 40px;
       }
       .tool {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 14px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        color: var(--text);
+        gap: 7px;
+        padding: 18px 16px 16px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        color: var(--ink);
         text-align: left;
-        transition: border-color .12s, box-shadow .12s;
+        transition: border-color .14s, box-shadow .14s, transform .14s;
       }
-      .tool:hover { border-color: #bbb8b0; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+      .tool:hover { border-color: #b9b19e; box-shadow: 0 2px 8px rgba(38,50,70,.07); transform: translateY(-1px); }
       .tool-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 7px;
-        background: #f0ede8;
+        width: 34px;
+        height: 34px;
+        border-radius: 3px;
+        border: 1px solid var(--line);
+        background: #f4f0e6;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--text);
+        color: var(--orange);
         flex-shrink: 0;
+        margin-bottom: 4px;
       }
-      .tool-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-      .tool-name { font-size: 13px; font-weight: 600; }
-      .tool-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+      .tool-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .tool-name { font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+      .tool-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
 
       /* ── SMARTSCHOOL BALK ── */
       .smartschool-bar {
@@ -190,20 +160,21 @@
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        padding: 14px 16px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        margin-bottom: 32px;
+        padding: 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--blue);
+        border-radius: 3px;
+        margin-bottom: 40px;
       }
-      .smartschool-bar p { color: var(--muted); font-size: 13px; margin-top: 2px; }
-      .smartschool-bar h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+      .smartschool-bar h3 { font-family: Georgia, serif; font-size: 18px; font-weight: 500; letter-spacing: -.02em; margin-bottom: 3px; }
+      .smartschool-bar p { color: var(--muted); font-size: 13px; }
       .smartschool-bar-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
       /* ── FOOTER ── */
       footer {
-        border-top: 1px solid var(--border);
-        padding: 20px 0;
+        border-top: 1px solid var(--line);
+        padding: 22px 0;
         margin-top: 8px;
       }
       footer .wrap {
@@ -213,21 +184,29 @@
         font-size: 12px;
         color: var(--muted);
       }
-      footer a:hover { color: var(--text); }
+      footer a:hover { color: var(--orange); text-decoration: underline; }
 
       /* ── RESPONSIVE ── */
-      @media (max-width: 860px) {
+      @media (max-width: 900px) {
         .tools { grid-template-columns: repeat(2, 1fr); }
+        .hero h1 { font-size: 38px; }
       }
       @media (max-width: 600px) {
-        nav a:not(.btn-chat), nav button:not(.btn-chat) { display: none; }
-        .grade-bar { flex-wrap: wrap; }
-        .grade-bar-score { min-width: auto; }
+        .wrap { width: calc(100% - 28px); }
+        .hero { padding-top: 36px; }
+        .hero h1 { font-size: 32px; }
+        .grade-bar { flex-wrap: wrap; gap: 12px; }
+        .grade-bar-score { min-width: auto; text-align: left; }
+        .grade-bar-score small { text-align: left; }
         .smartschool-bar { flex-direction: column; align-items: flex-start; }
         footer .wrap { flex-direction: column; gap: 4px; }
       }
       @media (max-width: 420px) {
-        .tools { grid-template-columns: 1fr 1fr; }
+        .tools { grid-template-columns: 1fr 1fr; gap: 8px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tool, .btn { transition: none; }
+        .tool:hover { transform: none; }
       }
     </style>
     <link rel="stylesheet" href="topbar.css">
@@ -257,23 +236,32 @@
 
     <main class="wrap" style="padding-bottom: 8px;">
 
+      <!-- Hero -->
+      <section class="hero">
+        <p class="eyebrow">Yalsify voor Smartschool</p>
+        <h1>Je schoolwerk, alles op &eacute;&eacute;n plek.</h1>
+        <p class="intro">Yalsify breidt Smartschool uit met automatisch bijgehouden punten, een planning, studiehulp en een paar handige tools &mdash; zonder dat je er iets voor hoeft te installeren buiten de extensie.</p>
+        <hr class="hero-rule">
+      </section>
+
       <!-- Punten balk -->
       <div class="grade-bar" aria-labelledby="grade-heading">
         <div class="grade-bar-info">
-          <div class="grade-bar-label">Gemiddelde</div>
+          <div class="grade-bar-label" id="grade-heading">Gemiddelde</div>
           <div class="grade-bar-status" id="home-grade-status" role="status" aria-live="polite">
             Open Smartschool met de extensie om je punten te zien.
           </div>
         </div>
         <div class="grade-bar-score">
-          <span id="home-grade-average">—</span>
+          <span id="home-grade-average">&mdash;</span>
           <small id="home-grade-count"></small>
         </div>
         <a class="btn" href="results.html">Alle punten</a>
       </div>
 
       <!-- Tools -->
-      <div class="section-title">Tools</div>
+      <h2 class="section-title">Tools</h2>
+      <p class="section-sub">Klik op een tool om hem direct te openen.</p>
       <div class="tools">
 
         <button class="tool" type="button" data-yalsify-feature="calc" data-dashboard-feature="calc">
@@ -357,7 +345,7 @@
     <script src="home-grades.js" defer></script>
     <script src="emoji-data.js" defer></script>
     <script src="service-worker.js" defer></script>
-    <script src="chat-loader.js" defer></script>
+    <script src="chat.js?v=20261227" defer></script>
     <script src="profile.js?v=20261210-ownerpanel" defer></script>
     <script src="dashboard.js" defer></script>
     <script src="chat-launcher.js" defer></script>
