@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f8fa">
+    <meta name="theme-color" content="#f6f3eb">
     <meta name="description" content="Beheer je eigen studietaken en bewaarde links met Yalsify.">
     <title>Yalsify · Planning & favorieten</title>
     <link rel="icon" href="icon_128.png">
@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
-      :root { color-scheme:light;--page:#f6f8fa;--panel:#fff;--ink:#1e2735;--muted:#647083;--line:#dce2eb;--blue:#073797;--blue-dark:#062d7c;--blue-pale:#e8eefb;--accent-line:#afc5ed;--focus-outline:#91a9df;--orange:#f16643;--orange-pale:#fff0eb;--bad:#b8423c;font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility; }
+      :root { color-scheme:light;--page:#f6f3eb;--panel:#fffdf8;--ink:#263246;--muted:#6e6c63;--line:#ded8cb;--blue:#315fbd;--blue-dark:#274e9e;--blue-pale:#edf1f8;--accent-line:#b7c5df;--focus-outline:#91a9df;--orange:#d9684a;--orange-pale:#f8ebe4;--bad:#c24437;font-family:"DM Sans",sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility; }
       * { box-sizing:border-box; }
       body { min-width:320px;min-height:100vh;margin:0;background:radial-gradient(ellipse at 82% 5%,#fff 0,transparent 34%),var(--page); }
       button,input { font:inherit; }
@@ -41,7 +41,7 @@
       .form button:hover { background:var(--blue-dark); }
       .list { display:grid;gap:6px;margin:15px 0 0;padding:0;list-style:none; }
       .list:empty::after { padding:12px 0;color:var(--muted);font-size:11px;content:"Nog niets toegevoegd."; }
-      .list-item { display:flex;min-width:0;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #edf0f5; }
+      .list-item { display:flex;min-width:0;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #e7e2d6; }
       .list-item:last-child { border-bottom:0; }
       .list-item input[type="checkbox"] { width:16px;height:16px;flex:none;accent-color:var(--blue); }
       .item-copy { display:grid;min-width:0;flex:1;gap:3px; }
@@ -51,7 +51,7 @@
       .item-copy small { color:var(--muted);font-size:9px; }
       .is-done .item-copy strong { color:var(--muted);text-decoration:line-through; }
       .remove { min-height:28px;padding:0 8px;border-color:var(--line);background:#fff;color:var(--muted);font-weight:500; }
-      .remove:hover { border-color:#d6aaa6;color:var(--bad); }
+      .remove:hover { border-color:#cf9e97;color:var(--bad); }
       .status { min-height:1.3em;margin:10px 0 0;color:var(--muted);font-size:10px; }
       .status.error { color:var(--bad); }
       .notice { margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--muted);font-size:10px;line-height:1.6; }

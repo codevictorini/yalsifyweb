@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f9f8f5">
+    <meta name="theme-color" content="#f6f3eb">
     <title>Privacy — Yalsify</title>
     <link rel="icon" href="icon_128.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,13 +11,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
       :root {
-        --bg:      #f9f8f5;
-        --surface: #ffffff;
-        --border:  #e4e1d9;
-        --text:    #1a1a1a;
-        --muted:   #6b6b6b;
-        --accent:  #2563eb;
-        --accent-h:#1d4ed8;
+        --bg:      #f6f3eb;
+        --surface: #fffdf8;
+        --border:  #ded8cb;
+        --text:    #263246;
+        --muted:   #6e6c63;
+        --accent:  #315fbd;
+        --accent-h:#274e9e;
         font-family: "Inter", system-ui, sans-serif;
         color: var(--text);
         background: var(--bg);
@@ -34,14 +34,14 @@
       .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
 
       /* header */
-      header { border-bottom: 1px solid #e4e1d9; background: #ffffff; position: sticky; top: 0; z-index: 10; }
+      header { border-bottom: 1px solid #ded8cb; background: #fffdf8; position: sticky; top: 0; z-index: 10; }
       .header-inner { display: flex; align-items: center; height: 56px; gap: 24px; }
-      .logo { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; letter-spacing: -.2px; color: #1a1a1a; flex-shrink: 0; text-decoration: none; }
+      .logo { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; letter-spacing: -.2px; color: #263246; flex-shrink: 0; text-decoration: none; }
       .logo:hover { text-decoration: none; }
       .logo img { width: 28px; height: 28px; }
       nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
-      nav a { display: inline-flex; align-items: center; height: 34px; padding: 0 10px; border-radius: 6px; background: #ffffff; color: #6b6b6b; font-size: 13px; font-weight: 500; transition: background .12s, color .12s; text-decoration: none; }
-      nav a:hover { background: #f0ede8; color: #1a1a1a; text-decoration: none; }
+      nav a { display: inline-flex; align-items: center; height: 34px; padding: 0 10px; border-radius: 6px; background: #fffdf8; color: #6e6c63; font-size: 13px; font-weight: 500; transition: background .12s, color .12s; text-decoration: none; }
+      nav a:hover { background: #efeadd; color: #263246; text-decoration: none; }
 
       /* content */
       .page { max-width: 780px; padding: 44px 0 72px; }
@@ -53,7 +53,7 @@
       .page p  { font-size: 14px; color: #3e4148; line-height: 1.75; margin-bottom: 13px; }
       .page ul { padding-left: 20px; margin-bottom: 14px; }
       .page li { font-size: 14px; color: #3e4148; line-height: 1.75; margin-bottom: 5px; }
-      .page code { padding: 2px 5px; border-radius: 4px; background: #f0efeb; color: #394150; font-size: .9em; }
+      .page code { padding: 2px 5px; border-radius: 4px; background: #efeadd; color: #394150; font-size: .9em; }
       .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 20px 0 26px; }
       .summary-card { min-height: 112px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
       .summary-card strong { display: block; margin-bottom: 6px; color: var(--text); font-size: 13px; }
@@ -62,7 +62,7 @@
       .data-table-wrap { overflow-x: auto; margin: 22px 0 28px; border: 1px solid var(--border); background: var(--surface); }
       .data-table { width: 100%; border-collapse: collapse; min-width: 650px; }
       .data-table th, .data-table td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; font-size: 12px; line-height: 1.55; }
-      .data-table th { background: #f7f6f2; color: var(--text); font-size: 11px; font-weight: 600; }
+      .data-table th { background: #efeadd; color: var(--text); font-size: 11px; font-weight: 600; }
       .data-table td { color: #4b5058; }
       .data-table tr:last-child td { border-bottom: 0; }
       .toc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 18px; margin: 18px 0 28px; padding: 15px 17px; border: 1px solid var(--border); background: var(--surface); }
